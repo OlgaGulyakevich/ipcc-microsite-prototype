@@ -214,7 +214,8 @@ strong { font-weight: 600; }
 @media (hover: hover) and (pointer: fine) {
   .button--secondary:hover { background: var(--surface-hover); }
 }
-.button--ghost { background: transparent; color: var(--ink); }
+/* Outline: no fill, a hairline in the line colour, so at rest it still reads as a button, a step below secondary. */
+.button--ghost { background: transparent; color: var(--ink); border-color: var(--line); }
 @media (hover: hover) and (pointer: fine) {
   .button--ghost:hover { background: var(--surface); }
 }

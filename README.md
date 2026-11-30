@@ -27,6 +27,8 @@ The dark bar at the top of every page links the overview, the three reports and 
 | Statement cards with the SPM code, confidence and a link to the chapter section | Scan the headline findings and check where each one comes from | Same |
 | Click-to-load video (`youtube-nocookie.com`) | Watch the report video without tracking or a heavy player on page open | Link to the video on YouTube |
 
+Next step, not in this prototype: on phones the contents sit above the chapter. A sticky line with the current section, opening the contents on a press (native `<details>`, the same scroll position logic), would keep the reader oriented in long chapters.
+
 ## What the template guarantees
 
 - Pages work without JavaScript. Scripts: theme preview (all pages, about 2 KB), lightbox, term definitions and contents marker (chapter pages, about 6 KB in total), video (on click). Nothing loads from another host before the first click.

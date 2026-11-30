@@ -57,7 +57,7 @@ const FONTS_FOR: Record<Direction, string[]> = {
 ---
 
 <!doctype html>
-<html lang={lang} data-direction={direction}>
+<html lang={lang} data-direction={direction} data-page={isOverview ? "overview" : undefined}>
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
@@ -94,6 +94,15 @@ const FONTS_FOR: Record<Direction, string[]> = {
         const type = params.get("type");
         if (d === "a" || d === "b" || d === "c") root.setAttribute("data-direction", d);
         if (type === "serif" || type === "plex" || type === "city") root.setAttribute("data-type", type);
+        // The overview arrives once per visit (motion.md: an entrance plays once); coming back it is just there.
+        if (root.getAttribute("data-page") === "overview") {
+          try {
+            if (!sessionStorage.getItem("ipcc-entrance")) {
+              root.setAttribute("data-entrance", "");
+              sessionStorage.setItem("ipcc-entrance", "1");
+            }
+          } catch { root.setAttribute("data-entrance", ""); }
+        }
       })();
     </script>
   </head>

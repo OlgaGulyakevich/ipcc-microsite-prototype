@@ -370,8 +370,13 @@ em.calibrated { font-style: italic; }
 .lookup__back:focus-visible { outline: var(--focus-ring); outline-offset: 2px; border-radius: 2px; }
 /* While the definition is open the term is pressed: a solid line in the report colour instead of dots. */
 .lookup[data-open="true"] .lookup__copy { text-decoration-style: solid; text-decoration-color: var(--accent); }
-/* The way back is there from the first frame: who opened a term by mistake leaves at once.
-   The letters already hold their places, so the button never moves while they type in. */
+/* Source and the way back arrive with the last letter (a delay set per definition), with one soft
+   fade, not letter by letter. They hold their places from the start, so nothing moves. */
+.lookup__definition > .lookup__source,
+.lookup__back { opacity: 0; animation: lookup-arrive 240ms var(--ease-out) forwards; }
+@keyframes lookup-arrive { to { opacity: 1; } } /* explicit end: the resting opacity here is 0 */
+.lookup[data-motion="keyboard"] :is(.lookup__source, .lookup__back),
+.lookup[data-motion="reduced"] :is(.lookup__source, .lookup__back) { animation: none; opacity: 1; }
 .lookup[data-motion="keyboard"] .lookup__definition > span,
 .lookup[data-motion="reduced"] .lookup__definition > span { animation: none; opacity: 1; }
 .lookup[data-motion="keyboard"] .lookup__text { transition: none; }
@@ -659,3 +664,23 @@ html:not([data-js]) .switcher { display: none; }
 .try__list li { display: grid; grid-template-columns: var(--space-4) minmax(0, 1fr); gap: 2px var(--space-1); counter-increment: try; }
 .try__list li::before { content: counter(try); grid-row: span 2; font-family: var(--font-label); font-size: var(--small-size); line-height: var(--text-leading); color: var(--ink-2); font-variant-numeric: tabular-nums; }
 .try__list .meta { font-size: var(--small-size); line-height: var(--small-leading); }
+
+/* ---------- Overview entrance: once per visit, in reading order ----------
+   Kicker, title, lead, button, then the three reports, 80ms apart: each comes out of a light blur
+   and 8px below (Paco's site arrives line by line the same way). Under a second in all; the prototype
+   strip and the header do not move, the notice is there from the first frame. No JS: no entrance. */
+@keyframes overview-arrive { from { opacity: 0; translate: 0 8px; filter: blur(2px); } } /* 2px: the reports are large layers, and blur cost grows with size and radius */
+@keyframes overview-fade { from { opacity: 0; } }
+@media (prefers-reduced-motion: no-preference) {
+  [data-entrance] :is(.overview__head > *, .directions > li) { animation: overview-arrive 560ms var(--ease-out) backwards; }
+}
+/* Reduced motion: softened, not removed. Only the fade, quicker, the same order. */
+@media (prefers-reduced-motion: reduce) {
+  [data-entrance] :is(.overview__head > *, .directions > li) { animation: overview-fade 300ms var(--ease-out) backwards; }
+}
+[data-entrance] .overview__head > :nth-child(2) { animation-delay: 80ms; }
+[data-entrance] .overview__head > :nth-child(3) { animation-delay: 160ms; }
+[data-entrance] .overview__head > :nth-child(4) { animation-delay: 240ms; }
+[data-entrance] .directions > li:nth-child(1) { animation-delay: 320ms; }
+[data-entrance] .directions > li:nth-child(2) { animation-delay: 400ms; }
+[data-entrance] .directions > li:nth-child(3) { animation-delay: 480ms; }

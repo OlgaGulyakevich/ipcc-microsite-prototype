@@ -22,7 +22,10 @@ const labels = { source: t(lang).source, back: t(lang).backToText };
     }
   })();
 
+  // 12 ms a letter, but never more than 1.6 s for the whole definition (Rauno types about 2 s for
+  // three lines): the way back below waits for the last letter, and it must not wait long.
   const TYPE_STEP_MS = 12;
+  const TYPE_MAX_MS = 1600;
   let openBox: HTMLElement | null = null;
 
   const definitionFor = (id: string): { text: string; source: string } | null => {
@@ -108,22 +111,27 @@ const labels = { source: t(lang).source, back: t(lang).backToText };
     definition.id = `def-${id}`;
 
     const text = `: ${entry.text} `;
+    const step = Math.min(TYPE_STEP_MS, TYPE_MAX_MS / text.length);
+    const typed = Math.round(text.length * step);
     [...text].forEach((char, index) => {
       const span = document.createElement("span");
       span.textContent = char;
       // Per-letter delay is the one inline style here: each letter has its own value.
-      span.style.animationDelay = `${index * TYPE_STEP_MS}ms`;
+      span.style.animationDelay = `${Math.round(index * step)}ms`;
       definition.append(span);
     });
     const source = document.createElement("span");
     source.className = "lookup__source";
     source.textContent = `${labels.source}: ${entry.source}`;
+    // One rhythm: the definition types in first, its source and the way back arrive with the last letter.
+    source.style.animationDelay = `${typed}ms`;
     definition.append(source);
     // The way back is visible, not only Escape or a second press on the term.
     const back = document.createElement("button");
     back.type = "button";
     back.className = "lookup__back";
     back.textContent = labels.back;
+    back.style.animationDelay = `${typed}ms`;
     back.addEventListener("click", (event) => {
       event.stopPropagation();
       close(box, modeOf(event));
