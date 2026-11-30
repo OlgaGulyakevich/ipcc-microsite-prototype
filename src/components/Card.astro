@@ -32,6 +32,8 @@ type ChapterProps = Base & {
   title: string;
   description: string;
   diagram: "temperature" | "atmosphere" | "water" | "city" | "people";
+  /** Language of the chapter itself, when it is not the page's (chapters exist in English only). */
+  contentLang?: Lang | undefined;
 };
 
 type Props = DownloadProps | StatementProps | ChapterProps;
@@ -94,9 +96,9 @@ const ICON = { pdf: "pdf", figures: "figures", slides: "slides" } as const;
   <article class="card card--chapter" data-press="surface">
     <div class="card__plate"><Diagram kind={props.diagram} /></div>
     <div class="card__body">
-      <p class="label">{l.chapter} {props.number}</p>
-      <Heading class="card__title"><a class="card__link" href={props.href}>{props.title}</a></Heading>
-      <p class="card__meta meta">{props.description}</p>
+      <p class="label">{l.chapter} {props.number}{props.contentLang && props.contentLang !== props.lang && <> · {l.inEnglish}</>}</p>
+      <Heading class="card__title"><a class="card__link" href={props.href} hreflang={props.contentLang} lang={props.contentLang && props.contentLang !== props.lang ? props.contentLang : undefined}>{props.title}</a></Heading>
+      <p class="card__meta meta" lang={props.contentLang && props.contentLang !== props.lang ? props.contentLang : undefined}>{props.description}</p>
     </div>
     <span class="card__state label" aria-hidden="true">[Open]</span>
   </article>

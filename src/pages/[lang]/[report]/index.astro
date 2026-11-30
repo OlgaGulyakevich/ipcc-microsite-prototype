@@ -82,7 +82,9 @@ const pageTitle = `${title}: ${r.kicker} (prototype)`;
       </ul>
     </section>
 
-    {lang === "en" && chapters.length > 0 && (
+    {/* Chapters exist in English only. Every language keeps the section, so the page has the same
+        structure as the English one; the card says the chapter is in English. */}
+    {chapters.length > 0 && (
       <section class="section" aria-labelledby="h-chapters">
         <div class="section__head"><h2 id="h-chapters">{l.chapters}</h2></div>
         <ul class="card-grid">
@@ -96,6 +98,7 @@ const pageTitle = `${title}: ${r.kicker} (prototype)`;
                 title={c.data.title}
                 description={c.data.description}
                 diagram={c.data.diagram}
+                contentLang="en"
               />
             </li>
           ))}
