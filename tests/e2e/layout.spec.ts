@@ -25,3 +25,25 @@ for (const path of ["/en/wg1/", "/en/wg2/", "/en/cities/"]) {
     }
   });
 }
+
+// With the contents beside the text, SPM codes hang in the margin: the first line of a coded
+// paragraph starts at the same edge as every other line.
+test("chapter: coded paragraphs start their text at the text edge on a wide screen", async ({ page }, info) => {
+  test.skip(info.project.name !== "desktop", "the codes hang only beside the contents column");
+  await page.setViewportSize({ width: 1440, height: 1000 });
+  await page.goto("/en/wg1/chapter-1/");
+  const offsets = await page.evaluate(() =>
+    [...document.querySelectorAll<HTMLElement>(".prose p[data-code]")].map((p) => {
+      const code = p.querySelector(".spm-code");
+      let next = code?.nextSibling ?? null;
+      while (next && !next.textContent?.trim()) next = next.nextSibling;
+      if (!next) return 0;
+      const range = document.createRange();
+      range.selectNodeContents(next);
+      const first = range.getClientRects()[0];
+      return first ? Math.round(first.left - p.getBoundingClientRect().left) : 0;
+    }),
+  );
+  expect(offsets.length).toBeGreaterThan(3);
+  for (const offset of offsets) expect(Math.abs(offset)).toBeLessThanOrEqual(1);
+});

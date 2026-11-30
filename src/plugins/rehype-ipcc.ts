@@ -123,7 +123,9 @@ export const rehypeIpcc = () => (tree: Node, file: FileLike) => {
       if (code) {
         props["id"] = `spm-${code.replace(/\./g, "-")}`;
         props["dataCode"] = code;
-        inner.unshift(el("span", { className: ["spm-code"] }, [text(code)]), text(" "));
+        // The space lives inside the code: read aloud and copied as "A.1 It is…", and when the code
+        // hangs in the margin (an inline-block) the trailing space collapses, so no indent is left.
+        inner.unshift(el("span", { className: ["spm-code"] }, [text(`${code} `)]));
       }
       const p = el("p", props, inner);
       return paragraph.hasLookup ? el("div", { className: ["lookup"] }, [p]) : p;
