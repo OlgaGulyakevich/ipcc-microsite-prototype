@@ -1,0 +1,9 @@
+{
+  "report": "cities",
+  "number": "1.1",
+  "title": "Fall in unit costs, 2010–2019",
+  "chart": "cost-decline",
+  "caption": "Decrease in the unit costs of solar energy, wind energy and lithium-ion batteries between 2010 and 2019, in per cent.",
+  "alt": "Bar chart. Unit costs fell by 85% for solar energy, 55% for wind energy and 85% for lithium-ion batteries from 2010 to 2019.",
+  "credit": "Chart drawn for this prototype, not an IPCC figure. Data: IPCC AR6 Synthesis Report, Summary for Policymakers, statement A.4.2."
+}

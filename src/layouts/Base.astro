@@ -1,0 +1,95 @@
+---
+import "../styles/tokens.css";
+import "../styles/themes.css";
+import "../styles/base.css";
+import "../styles/components.css";
+import Header from "../components/Header.astro";
+import { t, type Lang } from "../lib/i18n.ts";
+import type { Direction } from "../content/schemas.ts";
+
+type Alternate = { lang: Lang; href: string };
+
+type Props = {
+  lang: Lang;
+  title: string;
+  description: string;
+  direction: Direction;
+  ogImage: string;
+  alternates?: Alternate[];
+  homeHref?: string;
+  homeLabel?: string;
+};
+
+const { lang, title, description, direction, ogImage, alternates = [], homeHref = "/", homeLabel = "IPCC report microsite prototype" } = Astro.props;
+const l = t(lang);
+const site = Astro.site ?? new URL("https://ipcc-microsite-prototype.vercel.app");
+const canonical = new URL(Astro.url.pathname, site).href;
+const og = new URL(ogImage, site).href;
+// The fonts a direction shows above the fold. Preloaded, so with font-display: optional they
+// arrive before first paint; if they do not, the page keeps its fallback and never jumps.
+const FONTS_FOR: Record<Direction, string[]> = {
+  a: ["/fonts/sourceserif4-text.woff2", "/fonts/ibmplexmono-medium.woff2"],
+  b: ["/fonts/ibmplexsans.woff2", "/fonts/ibmplexmono-medium.woff2"],
+  c: ["/fonts/manrope.woff2", "/fonts/unbounded.woff2"],
+};
+---
+
+<!doctype html>
+<html lang={lang} data-direction={direction}>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{title}</title>
+    <meta name="description" content={description} />
+    <meta name="robots" content="noindex, nofollow" />
+    <link rel="canonical" href={canonical} />
+    {alternates.map((a) => <link rel="alternate" hreflang={a.lang} href={new URL(a.href, site).href} />)}
+    {alternates.some((a) => a.lang === "en") && (
+      <link rel="alternate" hreflang="x-default" href={new URL(alternates.find((a) => a.lang === "en")?.href ?? "/", site).href} />
+    )}
+    <meta property="og:type" content="website" />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
+    <meta property="og:url" content={canonical} />
+    <meta property="og:image" content={og} />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:locale" content={{ en: "en_GB", fr: "fr_FR", ru: "ru_RU" }[lang]} />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="theme-color" content="#16181d" />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="sitemap" href="/sitemap-index.xml" />
+    {FONTS_FOR[direction].map((href) => <link rel="preload" href={href} as="font" type="font/woff2" crossorigin />)}
+    <script is:inline>
+      // Before first paint: apply a direction or type pair chosen earlier in this session,
+      // or one given in the address (?direction=b). Without JavaScript the report's own direction stays.
+      (function () {
+        const root = document.documentElement;
+        root.setAttribute("data-js", ""); // the theme controls show from the first paint: no late jump
+        const params = new URLSearchParams(location.search);
+        const read = function (key) { try { return sessionStorage.getItem(key); } catch { return null; } };
+        const d = params.get("direction") || read("ipcc-direction");
+        const type = params.get("type") || read("ipcc-type");
+        if (d === "a" || d === "b" || d === "c") root.setAttribute("data-direction", d);
+        if (type === "serif" || type === "plex" || type === "city") root.setAttribute("data-type", type);
+      })();
+    </script>
+  </head>
+  <body>
+    <a class="skip-link" href="#main">{l.skip}</a>
+    <aside class="disclaimer" lang="en" aria-label="Prototype notice"><p>{t("en").disclaimer}</p></aside>
+    <div class="sheet">
+      <Header lang={lang} homeHref={homeHref} homeLabel={homeLabel} alternates={alternates} direction={direction} />
+      <slot />
+      <footer class="site-footer wrap">
+        <p lang="en">
+          {t("en").disclaimer} Built by Olga Gulyakevich as a working sample for the IPCC report microsites consultancy (WMO). No IPCC or WMO logos are used. Statements are quoted from IPCC reports with their codes and source links; charts are redrawn from IPCC data and labelled as such.
+        </p>
+        <p lang="en">
+          Fonts: Source Serif 4, IBM Plex Sans and Mono, Manrope, Unbounded, all under the SIL Open Font License, served from this site. <a href="/ui-kit/">UI kit</a>.
+        </p>
+      </footer>
+    </div>
+    <slot name="after" />
+  </body>
+</html>

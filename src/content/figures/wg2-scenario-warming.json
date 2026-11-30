@@ -1,0 +1,9 @@
+{
+  "report": "wg2",
+  "number": "1.2",
+  "title": "Projected warming by emissions scenario",
+  "chart": "scenario-warming",
+  "caption": "Change in global surface temperature compared with 1850–1900 for five emissions scenarios: best estimates for 2021–2040, 2041–2060 and 2081–2100.",
+  "alt": "Line chart of five scenarios. All reach about 1.5 °C in 2021–2040. By 2081–2100 they spread from 1.4 °C under SSP1-1.9 to 4.4 °C under SSP5-8.5.",
+  "credit": "Chart drawn for this prototype, not an IPCC figure. Data: IPCC AR6 WGI Summary for Policymakers, Table SPM.1."
+}

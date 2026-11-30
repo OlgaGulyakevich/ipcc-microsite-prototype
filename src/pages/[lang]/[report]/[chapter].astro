@@ -1,0 +1,93 @@
+---
+import { getCollection, getEntry, render } from "astro:content";
+import Base from "../../../layouts/Base.astro";
+import Card from "../../../components/Card.astro";
+import Toc from "../../../components/Toc.astro";
+import Lightbox from "../../../components/Lightbox.astro";
+import TermLookup from "../../../components/TermLookup.astro";
+import Icon from "../../../components/Icon.astro";
+import { t, type Lang } from "../../../lib/i18n.ts";
+import { chapterHref, chapterSlug, ogPath, reportHref } from "../../../lib/content.ts";
+
+export const getStaticPaths = async () => {
+  const chapters = await getCollection("chapters");
+  return chapters.map((chapter) => ({
+    params: { lang: chapter.data.lang, report: chapter.data.report, chapter: chapterSlug(chapter) },
+    props: { chapter },
+  }));
+};
+
+const { chapter } = Astro.props as { chapter: Awaited<ReturnType<typeof getStaticPaths>>[number]["props"]["chapter"] };
+const c = chapter.data;
+const lang = c.lang as Lang;
+const l = t(lang);
+const report = await getEntry("reports", c.report);
+if (!report) throw new Error(`Chapter ${chapter.id} names report "${c.report}", which does not exist.`);
+const r = report.data;
+
+const { Content, headings, remarkPluginFrontmatter } = await render(chapter);
+const sections = headings.filter((h) => h.depth === 2).map((h) => ({ slug: h.slug, text: h.text }));
+const usedTerms = (remarkPluginFrontmatter["usedTerms"] as string[] | undefined) ?? [];
+const glossary = (await getCollection("glossary")).filter((g) => usedTerms.includes(g.data.id));
+glossary.sort((a, b) => usedTerms.indexOf(a.data.id) - usedTerms.indexOf(b.data.id));
+
+// Chapters exist in English only: no official translation of chapter text, so no other language.
+const alternates = [{ lang, href: chapterHref(lang, c.report, chapterSlug(chapter)) }];
+---
+
+<Base
+  lang={lang}
+  title={`${l.chapter} ${c.number}: ${c.title}. ${r.title} (prototype)`}
+  description={c.description}
+  direction={r.direction}
+  ogImage={ogPath(Astro.url.pathname)}
+  alternates={alternates}
+  homeHref={reportHref(lang, c.report)}
+  homeLabel={`${r.cycle} · ${r.title}`}
+>
+  <div class="chapter wrap">
+    <Toc lang={lang} headings={sections} />
+    <main id="main">
+      <article>
+        <header class="chapter__head">
+          <p class="kicker"><a href={reportHref(lang, c.report)}>{r.title}</a> · {l.chapter} {c.number}</p>
+          <h1>{c.title}</h1>
+          <p class="sample-note">{c.sampleNote}</p>
+          <div class="chapter__pdf">
+            <p class="label">{l.pdfOfChapter}</p>
+            <Card variant="download" lang={lang} download={c.pdf} headingLevel="h2" />
+          </div>
+        </header>
+        <div class="prose">
+          <Content />
+        </div>
+        {glossary.length > 0 && (
+          <section class="glossary" id="glossary" aria-labelledby="h-glossary">
+            <h2 id="h-glossary">{l.glossary}</h2>
+            <dl>
+              {glossary.map((g) => (
+                <>
+                  <dt id={`term-${g.data.id}`} tabindex="-1">{g.data.term}</dt>
+                  <dd>
+                    <span data-definition>{g.data.definition}</span>{" "}
+                    <span class="meta" data-source>{g.data.source.document}, {g.data.source.section}</span>
+                  </dd>
+                </>
+              ))}
+            </dl>
+          </section>
+        )}
+        <p class="section">
+          <a class="button button--secondary" href={reportHref(lang, c.report)}>
+            {l.reportHome}: {r.title}
+            <Icon name="arrow" />
+          </a>
+        </p>
+      </article>
+    </main>
+  </div>
+  <Fragment slot="after">
+    <Lightbox lang={lang} />
+    <TermLookup lang={lang} />
+  </Fragment>
+</Base>

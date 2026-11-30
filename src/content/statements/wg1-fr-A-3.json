@@ -1,0 +1,12 @@
+{
+  "report": "wg1",
+  "lang": "fr",
+  "code": "A.3",
+  "text": "Le changement climatique d'origine humaine affecte déjà de nombreux extrêmes météorologiques et climatiques dans toutes les régions du monde. Les preuves des changements observés dans les extrêmes tels que les vagues de chaleur, les précipitations extrêmes, les sécheresses et les cyclones tropicaux, et notamment de leur attribution à l’influence humaine, se sont accumulées depuis l’AR5.",
+  "source": {
+    "document": "GIEC, Changement climatique 2021 : les bases scientifiques physiques. Résumé à l’intention des décideurs (traduction officielle)",
+    "url": "https://www.ipcc.ch/report/ar6/wg1/downloads/report/IPCC_AR6_WGI_SummaryVolume_French.pdf",
+    "officialTranslation": true,
+    "section": "A.3"
+  }
+}

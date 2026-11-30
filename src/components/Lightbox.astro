@@ -1,0 +1,107 @@
+---
+// Figure lightbox on the native <dialog>: showModal() gives the focus trap, Escape and the
+// top layer. Without JavaScript the "Open full screen" link simply opens the SVG file.
+import Icon from "./Icon.astro";
+import { t, type Lang } from "../lib/i18n.ts";
+
+type Props = { lang: Lang };
+const { lang } = Astro.props;
+const l = t(lang);
+---
+
+<dialog class="lightbox" aria-labelledby="lightbox-title" data-lightbox>
+  <div class="lightbox__inner">
+    <div class="lightbox__bar">
+      <h2 class="label" id="lightbox-title" data-lightbox-title></h2>
+      <form method="dialog">
+        <button class="button button--ghost" type="submit" data-lightbox-close>
+          <Icon name="close" />
+          {l.close}
+        </button>
+      </form>
+    </div>
+    <div class="lightbox__chart" data-lightbox-chart role="img"></div>
+    <p class="lightbox__caption" data-lightbox-caption></p>
+    <p class="lightbox__actions">
+      <a class="button button--primary" data-lightbox-png download>
+        <Icon name="download" />
+        <span data-lightbox-png-label>{l.downloadPng}</span>
+      </a>
+      <a class="button button--secondary" data-lightbox-svg download>
+        <Icon name="download" />
+        {l.downloadSvg}
+      </a>
+    </p>
+  </div>
+</dialog>
+
+<script>
+  const dialog = document.querySelector<HTMLDialogElement>("[data-lightbox]");
+  let trigger: HTMLElement | null = null;
+
+  const fill = (figure: HTMLElement): void => {
+    if (!dialog) return;
+    const id = figure.dataset["figureId"] ?? "";
+    const frame = figure.querySelector(".figure__frame");
+    const chart = dialog.querySelector<HTMLElement>("[data-lightbox-chart]");
+    const title = dialog.querySelector("[data-lightbox-title]");
+    const caption = dialog.querySelector("[data-lightbox-caption]");
+    const png = dialog.querySelector<HTMLAnchorElement>("[data-lightbox-png]");
+    const pngLabel = dialog.querySelector("[data-lightbox-png-label]");
+    const svg = dialog.querySelector<HTMLAnchorElement>("[data-lightbox-svg]");
+    const figureLabel = figure.querySelector(".figure__caption .label")?.textContent ?? "";
+    const pageDownload = figure.querySelector<HTMLAnchorElement>("a[download]");
+
+    if (chart && frame) {
+      chart.replaceChildren(...Array.from(frame.childNodes, (n) => n.cloneNode(true)));
+      chart.setAttribute("aria-label", frame.getAttribute("aria-label") ?? "");
+    }
+    if (title) title.textContent = figureLabel;
+    if (caption) caption.textContent = figure.querySelector(".figure__caption")?.textContent?.replace(figureLabel, "").trim() ?? "";
+    if (png && pageDownload) png.href = pageDownload.href;
+    if (pngLabel && pageDownload) pngLabel.textContent = pageDownload.firstChild?.textContent?.trim() ?? "";
+    if (png) png.setAttribute("aria-label", `${pageDownload?.textContent?.trim() ?? "Download PNG"}`);
+    if (svg) {
+      svg.href = `/figures/${id}.svg`;
+      svg.setAttribute("aria-label", `${svg.textContent?.trim() ?? "Download SVG"}, ${figureLabel}`);
+    }
+  };
+
+  const openFor = (figure: HTMLElement, from: HTMLElement, isKeyboard: boolean): void => {
+    if (!dialog) return;
+    fill(figure);
+    trigger = from;
+    // Keyboard actions are not animated (motion.md §9).
+    dialog.dataset["instant"] = String(isKeyboard);
+    dialog.showModal();
+    dialog.querySelector<HTMLElement>("[data-lightbox-close]")?.focus();
+  };
+
+  const handleClick = (event: MouseEvent): void => {
+    const target = event.target instanceof Element ? event.target : null;
+    const opener = target?.closest<HTMLElement>("[data-lightbox-open], .figure__frame, [data-figure-ref]");
+    if (!opener) return;
+    const id = opener.dataset["lightboxOpen"] ?? opener.dataset["figureRef"] ?? opener.closest<HTMLElement>(".figure")?.dataset["figureId"];
+    const figure = id ? document.getElementById(`fig-${id}`) : null;
+    if (!figure) return;
+    event.preventDefault();
+    const from = opener.matches(".figure__frame") ? figure.querySelector<HTMLElement>("[data-lightbox-open]") ?? opener : opener;
+    openFor(figure, from, event.detail === 0);
+  };
+
+  const handleClose = (): void => {
+    // Focus goes back to whatever opened the dialog.
+    trigger?.focus();
+    trigger = null;
+  };
+
+  const handleBackdropClick = (event: MouseEvent): void => {
+    if (event.target === dialog) dialog?.close();
+  };
+
+  if (dialog) {
+    document.addEventListener("click", handleClick);
+    dialog.addEventListener("close", handleClose);
+    dialog.addEventListener("click", handleBackdropClick);
+  }
+</script>

@@ -1,0 +1,49 @@
+import { expect, test } from "@playwright/test";
+import { PAGES } from "./pages.ts";
+
+const DISCLAIMER = "Unofficial prototype for a consultancy application. Not an IPCC product.";
+
+for (const page of PAGES) {
+  test(`${page.path}: visible disclaimer, noindex, lang, title and description`, async ({ page: tab }) => {
+    await tab.goto(page.path);
+    await expect(tab.getByText(DISCLAIMER).first()).toBeVisible();
+    await expect(tab.locator('meta[name="robots"]')).toHaveAttribute("content", /noindex/);
+    await expect(tab.locator("html")).toHaveAttribute("lang", page.lang);
+    await expect(tab.locator('meta[name="description"]')).toHaveAttribute("content", /.{50,}/);
+    await expect(tab.locator('meta[property="og:image"]')).toHaveAttribute("content", /\/og\/.+\.png$/);
+    expect(await tab.locator("h1").count()).toBe(1);
+    await expect(tab.locator("main#main")).toHaveCount(1);
+  });
+
+  test(`${page.path}: no request leaves the site before the first click`, async ({ page: tab, baseURL }) => {
+    const foreign: string[] = [];
+    tab.on("request", (request) => {
+      const url = new URL(request.url());
+      if (url.origin !== new URL(baseURL ?? "").origin && url.protocol !== "data:") foreign.push(url.href);
+    });
+    await tab.goto(page.path, { waitUntil: "networkidle" });
+    expect(foreign).toEqual([]);
+  });
+}
+
+test("no IPCC or WMO logo files are referenced", async ({ page }) => {
+  for (const p of PAGES) {
+    await page.goto(p.path);
+    const sources = await page.locator("img").evaluateAll((imgs) => imgs.map((img) => (img as HTMLImageElement).src));
+    expect(sources.filter((src) => /ipcc|wmo|logo/i.test(new URL(src).pathname))).toEqual([]);
+  }
+});
+
+test("hreflang lists only languages with official text", async ({ page }) => {
+  await page.goto("/en/wg1/");
+  const langs = await page.locator('link[rel="alternate"][hreflang]').evaluateAll((links) => links.map((l) => l.getAttribute("hreflang")));
+  expect(langs.sort()).toEqual(["en", "fr", "ru", "x-default"]);
+  await page.goto("/en/wg2/");
+  const wg2 = await page.locator('link[rel="alternate"][hreflang]').evaluateAll((links) => links.map((l) => l.getAttribute("hreflang")));
+  expect(wg2.sort()).toEqual(["en", "x-default"]);
+});
+
+test("PDF links show size and page count", async ({ page }) => {
+  await page.goto("/en/wg1/");
+  await expect(page.locator(".card--download .card__meta").first()).toHaveText(/PDF, [\d.]+\s?MB, \d+ pages/);
+});

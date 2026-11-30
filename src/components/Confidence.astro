@@ -1,0 +1,25 @@
+---
+// IPCC calibrated confidence: the words carry it, the five dots repeat it for scanning.
+import type { Confidence as Level } from "../content/schemas.ts";
+
+type Props = { level: Level };
+
+const LEVELS: Record<Level, { label: string; dots: number }> = {
+  "very-high-confidence": { label: "very high confidence", dots: 5 },
+  "high-confidence": { label: "high confidence", dots: 4 },
+  "medium-confidence": { label: "medium confidence", dots: 3 },
+  "virtually-certain": { label: "virtually certain", dots: 5 },
+  "very-likely": { label: "very likely", dots: 4 },
+  likely: { label: "likely", dots: 3 },
+};
+
+const { level } = Astro.props;
+const { label, dots } = LEVELS[level];
+---
+
+<span class="confidence">
+  <span class="confidence__dots" aria-hidden="true">
+    {[1, 2, 3, 4, 5].map((n) => <i class={n <= dots ? "on" : undefined} />)}
+  </span>
+  <em>{label}</em>
+</span>

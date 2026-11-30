@@ -1,0 +1,92 @@
+[
+  {
+    "id": "very-high-confidence",
+    "term": "very high confidence",
+    "definition": "The highest of five confidence levels. Each finding is grounded in an evaluation of underlying evidence and agreement. A level of confidence is expressed using five qualifiers: very low, low, medium, high and very high.",
+    "source": {
+      "document": "IPCC AR6 Working Group I, Climate Change 2021: The Physical Science Basis. Summary for Policymakers",
+      "url": "https://www.ipcc.ch/report/ar6/wg1/downloads/report/IPCC_AR6_WGI_SPM.pdf",
+      "section": "footnote 4"
+    }
+  },
+  {
+    "id": "high-confidence",
+    "term": "high confidence",
+    "definition": "The second highest of five confidence levels. Each finding is grounded in an evaluation of underlying evidence and agreement. A level of confidence is expressed using five qualifiers: very low, low, medium, high and very high.",
+    "source": {
+      "document": "IPCC AR6 Working Group I, Climate Change 2021: The Physical Science Basis. Summary for Policymakers",
+      "url": "https://www.ipcc.ch/report/ar6/wg1/downloads/report/IPCC_AR6_WGI_SPM.pdf",
+      "section": "footnote 4"
+    }
+  },
+  {
+    "id": "medium-confidence",
+    "term": "medium confidence",
+    "definition": "The middle of five confidence levels. Each finding is grounded in an evaluation of underlying evidence and agreement. A level of confidence is expressed using five qualifiers: very low, low, medium, high and very high.",
+    "source": {
+      "document": "IPCC AR6 Working Group I, Climate Change 2021: The Physical Science Basis. Summary for Policymakers",
+      "url": "https://www.ipcc.ch/report/ar6/wg1/downloads/report/IPCC_AR6_WGI_SPM.pdf",
+      "section": "footnote 4"
+    }
+  },
+  {
+    "id": "low-confidence",
+    "term": "low confidence",
+    "definition": "The second lowest of five confidence levels. Each finding is grounded in an evaluation of underlying evidence and agreement. A level of confidence is expressed using five qualifiers: very low, low, medium, high and very high.",
+    "source": {
+      "document": "IPCC AR6 Working Group I, Climate Change 2021: The Physical Science Basis. Summary for Policymakers",
+      "url": "https://www.ipcc.ch/report/ar6/wg1/downloads/report/IPCC_AR6_WGI_SPM.pdf",
+      "section": "footnote 4"
+    }
+  },
+  {
+    "id": "virtually-certain",
+    "term": "virtually certain",
+    "definition": "Assessed likelihood of 99–100% probability.",
+    "source": {
+      "document": "IPCC AR6 Working Group I, Climate Change 2021: The Physical Science Basis. Summary for Policymakers",
+      "url": "https://www.ipcc.ch/report/ar6/wg1/downloads/report/IPCC_AR6_WGI_SPM.pdf",
+      "section": "footnote 4"
+    }
+  },
+  {
+    "id": "extremely-likely",
+    "term": "extremely likely",
+    "definition": "Assessed likelihood of 95–100% probability.",
+    "source": {
+      "document": "IPCC AR6 Working Group I, Climate Change 2021: The Physical Science Basis. Summary for Policymakers",
+      "url": "https://www.ipcc.ch/report/ar6/wg1/downloads/report/IPCC_AR6_WGI_SPM.pdf",
+      "section": "footnote 4"
+    }
+  },
+  {
+    "id": "very-likely",
+    "term": "very likely",
+    "definition": "Assessed likelihood of 90–100% probability.",
+    "source": {
+      "document": "IPCC AR6 Working Group I, Climate Change 2021: The Physical Science Basis. Summary for Policymakers",
+      "url": "https://www.ipcc.ch/report/ar6/wg1/downloads/report/IPCC_AR6_WGI_SPM.pdf",
+      "section": "footnote 4"
+    }
+  },
+  {
+    "id": "likely",
+    "term": "likely",
+    "definition": "Assessed likelihood of 66–100% probability.",
+    "source": {
+      "document": "IPCC AR6 Working Group I, Climate Change 2021: The Physical Science Basis. Summary for Policymakers",
+      "url": "https://www.ipcc.ch/report/ar6/wg1/downloads/report/IPCC_AR6_WGI_SPM.pdf",
+      "section": "footnote 4"
+    }
+  },
+  {
+    "id": "very-likely-range",
+    "term": "very likely range",
+    "definition": "Square brackets [x to y] give the assessed very likely range, or 90% interval.",
+    "source": {
+      "document": "IPCC AR6 Working Group I, Climate Change 2021: The Physical Science Basis. Summary for Policymakers",
+      "url": "https://www.ipcc.ch/report/ar6/wg1/downloads/report/IPCC_AR6_WGI_SPM.pdf",
+      "section": "footnote 4"
+    }
+  }
+]

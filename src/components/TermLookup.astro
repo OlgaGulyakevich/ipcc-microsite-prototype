@@ -1,0 +1,133 @@
+---
+// Calibrated terms explained in the line (inline-definition recipe, after Rauno's Word Lookup).
+// Without JavaScript a term is a link to its entry in "Terms on this page".
+// With it, the term becomes a button: the paragraph fades back and the definition starts right
+// after the word, wrapping like the paragraph itself, because an invisible copy of the text
+// before the word holds its place in the same grid cell.
+import { t, type Lang } from "../lib/i18n.ts";
+type Props = { lang: Lang };
+const { lang } = Astro.props;
+const sourceLabel = t(lang).source;
+---
+
+<script is:inline type="application/json" id="lookup-labels" set:html={JSON.stringify({ source: sourceLabel })} />
+
+<script>
+  type Labels = { source: string };
+  const labels: Labels = (() => {
+    try {
+      return JSON.parse(document.getElementById("lookup-labels")?.textContent ?? "{}") as Labels;
+    } catch {
+      return { source: "Source" };
+    }
+  })();
+
+  const TYPE_STEP_MS = 12;
+  let openBox: HTMLElement | null = null;
+
+  const definitionFor = (id: string): { text: string; source: string } | null => {
+    const dd = document.querySelector(`#term-${CSS.escape(id)} + dd`);
+    if (!dd) return null;
+    const text = dd.querySelector("[data-definition]")?.textContent ?? "";
+    const source = dd.querySelector("[data-source]")?.textContent ?? "";
+    return { text, source };
+  };
+
+  const close = (box: HTMLElement): void => {
+    box.dataset["open"] = "false";
+    box.querySelector(".lookup__layer")?.remove();
+    box.querySelector<HTMLElement>(".term[aria-expanded]")?.setAttribute("aria-expanded", "false");
+    if (openBox === box) openBox = null;
+  };
+
+  const open = (box: HTMLElement, term: HTMLElement, isInstant: boolean): void => {
+    const paragraph = box.querySelector<HTMLElement>(".lookup__text");
+    const id = term.dataset["term"] ?? "";
+    const entry = definitionFor(id);
+    if (!paragraph || !entry) return;
+
+    const before = document.createRange();
+    before.setStart(paragraph, 0);
+    before.setEndBefore(term);
+
+    const layer = document.createElement("p");
+    layer.className = "lookup__layer";
+    const ghost = document.createElement("span");
+    ghost.className = "lookup__ghost";
+    ghost.setAttribute("aria-hidden", "true");
+    ghost.append(before.cloneContents());
+    const copy = term.cloneNode(true) as HTMLElement;
+    copy.className = "term lookup__copy";
+    copy.removeAttribute("href");
+    copy.removeAttribute("id");
+    copy.removeAttribute("role");
+    copy.removeAttribute("aria-expanded");
+    copy.removeAttribute("aria-controls");
+    copy.setAttribute("aria-hidden", "true");
+    const definition = document.createElement("span");
+    definition.className = "lookup__definition";
+    definition.id = `def-${id}`;
+
+    const text = `: ${entry.text} `;
+    [...text].forEach((char, index) => {
+      const span = document.createElement("span");
+      span.textContent = char;
+      // Per-letter delay is the one inline style here: each letter has its own value.
+      span.style.animationDelay = `${index * TYPE_STEP_MS}ms`;
+      definition.append(span);
+    });
+    const source = document.createElement("span");
+    source.className = "lookup__source";
+    source.textContent = `${labels.source}: ${entry.source}`;
+    definition.append(source);
+
+    layer.append(ghost, copy, definition);
+    box.append(layer);
+    box.dataset["instant"] = String(isInstant);
+    box.dataset["open"] = "true";
+    term.setAttribute("aria-expanded", "true");
+    openBox = box;
+  };
+
+  const handleTermClick = (event: MouseEvent): void => {
+    const term = event.currentTarget;
+    if (!(term instanceof HTMLElement)) return;
+    const box = term.closest<HTMLElement>(".lookup");
+    if (!box) return;
+    event.preventDefault();
+    const wasOpen = box.dataset["open"] === "true";
+    if (openBox && openBox !== box) close(openBox);
+    if (wasOpen) {
+      close(box);
+      return;
+    }
+    const isInstant = event.detail === 0 || matchMedia("(prefers-reduced-motion: reduce)").matches;
+    open(box, term, isInstant);
+  };
+
+  const handleKeyDown = (event: KeyboardEvent): void => {
+    if (event.key !== "Escape" || !openBox) return;
+    const term = openBox.querySelector<HTMLElement>(".lookup__text .term");
+    close(openBox);
+    term?.focus();
+  };
+
+  document.querySelectorAll<HTMLElement>(".lookup").forEach((box) => {
+    const paragraph = box.querySelector("p");
+    paragraph?.classList.add("lookup__text");
+    const term = paragraph?.querySelector<HTMLElement>(".term");
+    if (!term) return;
+    term.setAttribute("role", "button");
+    term.setAttribute("aria-expanded", "false");
+    term.setAttribute("aria-controls", `def-${term.dataset["term"] ?? ""}`);
+    term.addEventListener("click", handleTermClick);
+    term.addEventListener("keydown", (event) => {
+      // A link answers Enter only; as a button it answers Space too.
+      if (event.key === " ") {
+        event.preventDefault();
+        term.click();
+      }
+    });
+  });
+  document.addEventListener("keydown", handleKeyDown);
+</script>

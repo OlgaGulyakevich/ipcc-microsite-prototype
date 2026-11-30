@@ -1,0 +1,23 @@
+{
+  "report": "cities",
+  "lang": "en",
+  "code": "A.4.2",
+  "text": "From 2010 to 2019 there have been sustained decreases in the unit costs of solar energy (85%), wind energy (55%), and lithium-ion batteries (85%).",
+  "stat": {
+    "value": "85",
+    "unit": "%",
+    "label": "fall in the unit cost of solar energy, 2010–2019",
+    "series": [
+      85,
+      55,
+      85
+    ],
+    "seriesLabel": "Fall in unit costs: solar 85%, wind 55%, batteries 85%"
+  },
+  "chapterAnchor": "cheaper-clean-energy",
+  "source": {
+    "document": "IPCC AR6 Synthesis Report, Climate Change 2023. Summary for Policymakers",
+    "url": "https://www.ipcc.ch/report/ar6/syr/downloads/report/IPCC_AR6_SYR_SPM.pdf",
+    "section": "A.4.2"
+  }
+}

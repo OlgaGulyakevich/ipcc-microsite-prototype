@@ -1,0 +1,13 @@
+{
+  "report": "cities",
+  "lang": "en",
+  "code": "C.3.4",
+  "text": "Urban systems are critical for achieving deep emissions reductions and advancing climate resilient development (high confidence).",
+  "confidence": "high-confidence",
+  "chapterAnchor": "urban-systems",
+  "source": {
+    "document": "IPCC AR6 Synthesis Report, Climate Change 2023. Summary for Policymakers",
+    "url": "https://www.ipcc.ch/report/ar6/syr/downloads/report/IPCC_AR6_SYR_SPM.pdf",
+    "section": "C.3.4"
+  }
+}

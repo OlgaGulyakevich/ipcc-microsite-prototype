@@ -1,0 +1,12 @@
+{
+  "report": "wg1",
+  "lang": "fr",
+  "code": "B.1",
+  "text": "La température à la surface du globe continuera à augmenter au moins jusqu'au milieu de ce siècle, dans tous les scénarios d’émissions considérés. Un réchauffement planétaire de 1,5 °C et 2 °C sera dépassé au cours du 21e siècle, sauf si des réductions importantes des émissions de CO₂ et d'autres gaz à effet de serre ont lieu au cours des prochaines décennies.",
+  "source": {
+    "document": "GIEC, Changement climatique 2021 : les bases scientifiques physiques. Résumé à l’intention des décideurs (traduction officielle)",
+    "url": "https://www.ipcc.ch/report/ar6/wg1/downloads/report/IPCC_AR6_WGI_SummaryVolume_French.pdf",
+    "officialTranslation": true,
+    "section": "B.1"
+  }
+}

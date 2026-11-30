@@ -1,0 +1,5 @@
+# Unofficial prototype for a consultancy application. Not an IPCC product.
+User-agent: *
+Disallow: /
+
+Sitemap: https://ipcc-microsite-prototype.vercel.app/sitemap-index.xml

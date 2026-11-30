@@ -1,0 +1,122 @@
+---
+import { getCollection } from "astro:content";
+import Base from "../../../layouts/Base.astro";
+import Card from "../../../components/Card.astro";
+import Cover from "../../../components/Cover.astro";
+import Video from "../../../components/Video.astro";
+import { t, type Lang } from "../../../lib/i18n.ts";
+import { typo } from "../../../lib/typo.ts";
+import { chapterHref, chapterSlug, chaptersFor, ogPath, reportHref, reportLangs, statementsFor } from "../../../lib/content.ts";
+
+export const getStaticPaths = async () => {
+  const reports = await getCollection("reports");
+  return reports.flatMap((report) => reportLangs(report).map((lang) => ({ params: { lang, report: report.data.code }, props: { report, lang } })));
+};
+
+const { report, lang } = Astro.props as { report: Awaited<ReturnType<typeof getStaticPaths>>[number]["props"]["report"]; lang: Lang };
+const l = t(lang);
+const r = report.data;
+const translation = r.translations.find((tr) => tr.lang === lang);
+const title = translation?.title ?? r.title;
+const downloads = lang === "en" ? r.downloads : (translation?.downloads ?? []);
+const video = lang === "en" ? r.video : translation?.video ? { ...translation.video, lang } : r.video;
+
+const statements = await statementsFor(r.code, lang);
+const hero = statements.find((s) => s.data.code === r.heroStatement) ?? statements[0];
+const cards = statements.filter((s) => s !== hero);
+const chapters = await chaptersFor(r.code, "en");
+const alternates = reportLangs(report).map((code) => ({ lang: code, href: reportHref(code, r.code) }));
+const firstChapter = chapters[0];
+const chapterLink = (anchor?: string): string | undefined =>
+  lang === "en" && firstChapter && anchor ? `${chapterHref("en", r.code, chapterSlug(firstChapter))}#${anchor}` : undefined;
+const pageTitle = `${title}: ${r.kicker} (prototype)`;
+---
+
+<Base
+  lang={lang}
+  title={pageTitle}
+  description={r.description}
+  direction={r.direction}
+  ogImage={ogPath(Astro.url.pathname)}
+  alternates={alternates}
+  homeHref={reportHref(lang, r.code)}
+  homeLabel={`${r.cycle} · ${title}`}
+>
+  <main id="main" class="wrap">
+    <section class="hero" aria-labelledby="report-title">
+      <div class="hero__cover"><Cover seed={r.coverSeed} /></div>
+      <div class="hero__text">
+        <p class="kicker" lang="en">{r.kicker}</p>
+        <h1 id="report-title">{title}</h1>
+        {hero && (
+          <blockquote class="hero__statement" cite={hero.data.source.url}>
+            <p>{typo(hero.data.text, lang)}</p>
+            <footer class="hero__source label">
+              {l.source}: <a href={hero.data.source.url} hreflang={lang}>SPM {hero.data.code}</a>
+            </footer>
+          </blockquote>
+        )}
+        <p class="sample-note" lang="en">{r.sampleNote}</p>
+      </div>
+    </section>
+
+    <section class="section" aria-labelledby="h-statements">
+      <div class="section__head">
+        <h2 id="h-statements">{l.headline}</h2>
+        {hero && <p class="label">{hero.data.source.document}</p>}
+      </div>
+      <ul class="stat-grid">
+        {cards.map((s) => (
+          <li>
+            <Card
+              variant="statement"
+              lang={lang}
+              code={s.data.code}
+              text={typo(s.data.text, lang)}
+              confidence={s.data.confidence}
+              stat={s.data.stat}
+              href={chapterLink(s.data.chapterAnchor)}
+            />
+          </li>
+        ))}
+      </ul>
+    </section>
+
+    {lang === "en" && chapters.length > 0 && (
+      <section class="section" aria-labelledby="h-chapters">
+        <div class="section__head"><h2 id="h-chapters">{l.chapters}</h2></div>
+        <ul class="card-grid">
+          {chapters.map((c) => (
+            <li>
+              <Card
+                variant="chapter"
+                lang={lang}
+                href={chapterHref("en", r.code, chapterSlug(c))}
+                number={c.data.number}
+                title={c.data.title}
+                description={c.data.description}
+                diagram={c.data.diagram}
+              />
+            </li>
+          ))}
+        </ul>
+      </section>
+    )}
+
+    {downloads.length > 0 && (
+      <section class="section" aria-labelledby="h-downloads">
+        <div class="section__head"><h2 id="h-downloads">{l.downloads}</h2></div>
+        <ul class="card-grid">
+          {downloads.map((d) => (
+            <li><Card variant="download" lang={lang} download={d} /></li>
+          ))}
+        </ul>
+      </section>
+    )}
+
+    <section class="section" aria-labelledby="h-video">
+      <div class="section__head"><h2 id="h-video">{l.video}</h2></div>
+      <Video youtubeId={video.youtubeId} title={video.title} seed={r.coverSeed} lang={lang} videoLang={video.lang} />
+    </section>
+  </main>
+</Base>

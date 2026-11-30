@@ -1,0 +1,54 @@
+import Typograf from "typograf";
+
+/**
+ * Typography at build time, by page language. Only spacing changes: no-break spaces after
+ * short words and between a number and its unit. Dashes and quotes are never rewritten,
+ * because statements are verbatim IPCC text.
+ */
+
+type Lang = "en" | "fr" | "ru";
+
+const LOCALE: Record<Lang, string> = { en: "en-US", fr: "fr", ru: "ru" };
+
+const KEEP_TEXT_AS_WRITTEN = [
+  "*dash*",
+  "common/punctuation/quote",
+  "common/punctuation/quoteLink",
+  "ru/optalign/*",
+  "common/space/delBeforePunctuation", // French needs the space before : ; ! ?
+  "common/space/trimLeft", // text nodes inside a paragraph keep their edge spaces
+  "common/space/trimRight",
+  "common/space/insertFinalNewline",
+  "common/symbols/*",
+  "common/other/*",
+];
+
+const engines = new Map<Lang, Typograf>();
+
+const engine = (lang: Lang): Typograf => {
+  const cached = engines.get(lang);
+  if (cached) return cached;
+  // English does not bind short words to the next one: that is a Russian convention.
+  const disableRule = lang === "en" ? [...KEEP_TEXT_AS_WRITTEN, "common/nbsp/afterShortWord", "common/nbsp/afterShortWordByList"] : KEEP_TEXT_AS_WRITTEN;
+  const created = new Typograf({ locale: [LOCALE[lang]], disableRule });
+  engines.set(lang, created);
+  return created;
+};
+
+const NARROW_NBSP = "\u202F";
+
+// French: narrow no-break space before ; : ! ? and inside « ». Typograf removes it, so we set it ourselves.
+const frenchSpacing = (text: string): string =>
+  text
+    .replace(/[ \u00A0]?([;:!?])(?=\s|$)/g, (_m, mark: string) => `${NARROW_NBSP}${mark}`)
+    .replace(/«[ \u00A0]?/g, `«${NARROW_NBSP}`)
+    .replace(/[ \u00A0]?»/g, `${NARROW_NBSP}»`);
+
+// A number never wraps away from its unit: "1.5 °C", "3.7 mm".
+const numberAndUnit = (text: string): string =>
+  text.replace(/(\d) (°C|%|mm|m|ppm|ppb|billion|million)(?=[\s.,;)\]]|$)/g, "$1\u00A0$2");
+
+export const typo = (text: string, lang: Lang): string => {
+  const set = numberAndUnit(engine(lang).execute(text));
+  return lang === "fr" ? frenchSpacing(set) : set;
+};

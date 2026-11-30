@@ -1,0 +1,34 @@
+{
+  "code": "wg2",
+  "direction": "b",
+  "cycle": "AR7",
+  "kicker": "Working Group II contribution to AR7",
+  "title": "Impacts, Adaptation and Vulnerability",
+  "description": "Prototype report home for the Working Group II contribution to AR7: findings and figures first, dense chapter navigation.",
+  "sampleNote": "Sample content: statements on impacts and adaptation from the AR6 Synthesis Report, Summary for Policymakers (2023).",
+  "coverSeed": "wg2-impacts-adaptation",
+  "heroStatement": "A.2",
+  "video": {
+    "youtubeId": "T9CeECpxtx8",
+    "title": "Climate Change 2023: Synthesis Report, trailer",
+    "lang": "en"
+  },
+  "downloads": [
+    {
+      "kind": "pdf",
+      "title": "Synthesis Report, Summary for Policymakers",
+      "href": "https://www.ipcc.ch/report/ar6/syr/downloads/report/IPCC_AR6_SYR_SPM.pdf",
+      "lang": "en",
+      "sizeBytes": 5552060,
+      "pages": 42
+    },
+    {
+      "kind": "pdf",
+      "title": "Synthesis Report, Longer Report",
+      "href": "https://www.ipcc.ch/report/ar6/syr/downloads/report/IPCC_AR6_SYR_LongerReport.pdf",
+      "lang": "en",
+      "sizeBytes": 5218936,
+      "pages": 81
+    }
+  ]
+}

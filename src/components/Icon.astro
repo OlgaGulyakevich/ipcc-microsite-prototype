@@ -1,0 +1,21 @@
+---
+// Own line icons on one 24px grid, 1.5px stroke, inlined in the markup. No icon font.
+// Next to text they are decorative (aria-hidden); the text gives the name.
+import pdf from "../icons/file-pdf.svg?raw";
+import figures from "../icons/figures.svg?raw";
+import slides from "../icons/slides.svg?raw";
+import download from "../icons/download.svg?raw";
+import close from "../icons/close.svg?raw";
+import play from "../icons/play.svg?raw";
+import arrow from "../icons/arrow.svg?raw";
+import expand from "../icons/expand.svg?raw";
+
+const ICONS = { pdf, figures, slides, download, close, play, arrow, expand } as const;
+
+type Props = { name: keyof typeof ICONS };
+
+const { name } = Astro.props;
+const svg = ICONS[name].replace("<svg ", '<svg aria-hidden="true" focusable="false" ');
+---
+
+<Fragment set:html={svg} />

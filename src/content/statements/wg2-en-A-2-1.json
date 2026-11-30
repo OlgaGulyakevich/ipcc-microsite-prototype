@@ -1,0 +1,24 @@
+{
+  "report": "wg2",
+  "lang": "en",
+  "code": "A.2.1",
+  "text": "The average rate of sea level rise was 1.3 [0.6 to 2.1] mm yr⁻¹ between 1901 and 1971, increasing to 1.9 [0.8 to 2.9] mm yr⁻¹ between 1971 and 2006, and further increasing to 3.7 [3.2 to 4.2] mm yr⁻¹ between 2006 and 2018 (high confidence).",
+  "confidence": "high-confidence",
+  "stat": {
+    "value": "3.7",
+    "unit": "mm a year",
+    "label": "sea level rise, 2006–2018",
+    "series": [
+      1.3,
+      1.9,
+      3.7
+    ],
+    "seriesLabel": "Rate of sea level rise: 1.3, 1.9 and 3.7 mm a year"
+  },
+  "chapterAnchor": "observed-impacts",
+  "source": {
+    "document": "IPCC AR6 Synthesis Report, Climate Change 2023. Summary for Policymakers",
+    "url": "https://www.ipcc.ch/report/ar6/syr/downloads/report/IPCC_AR6_SYR_SPM.pdf",
+    "section": "A.2.1"
+  }
+}

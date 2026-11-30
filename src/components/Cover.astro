@@ -1,0 +1,17 @@
+---
+// Generated cover: isotherm-like contours from the report key, coloured by theme tokens.
+// Decorative: the report title next to it carries the meaning.
+import { makeCover } from "../lib/cover.ts";
+
+type Props = { seed: string; width?: number; height?: number };
+
+const { seed, width = 1200, height = 630 } = Astro.props;
+const cover = makeCover(seed, width, height);
+const [px, py] = cover.peak;
+---
+
+<svg viewBox={`0 0 ${cover.width} ${cover.height}`} preserveAspectRatio="xMidYMid slice" aria-hidden="true" focusable="false">
+  {cover.lines.map((d) => <path class="cover-line" d={d} />)}
+  <path class="cover-accent" d={cover.accentLine} />
+  <circle class="cover-dot" cx={Math.round(px)} cy={Math.round(py)} r="7" />
+</svg>

@@ -1,0 +1,442 @@
+/* Components. Grouped by meaning: layout, then states, then motion. */
+
+/* ---------- Hero: a slot that can be swapped for a slider later without relayout ---------- */
+.hero {
+  display: grid;
+  gap: var(--space-4) var(--space-6);
+  padding-block: var(--space-6) 0;
+}
+.hero__cover {
+  position: relative;
+  overflow: clip;
+  background: var(--cover-bg, var(--surface));
+  --cover-line: color-mix(in oklab, var(--ink) 22%, transparent);
+  --cover-accent: var(--accent);
+}
+.hero__cover svg { inline-size: 100%; block-size: 100%; }
+.hero__text { display: grid; gap: var(--space-3); align-content: end; }
+.hero__statement { margin: 0; max-inline-size: 40ch; }
+[data-direction="b"] .hero__statement,
+[data-direction="c"] .hero__statement { max-inline-size: 52ch; }
+.hero__statement p { font-size: var(--lead-size); line-height: var(--lead-leading); }
+.hero__source { margin-block-start: var(--space-2); }
+
+.cover-line { fill: none; stroke: var(--cover-line); stroke-width: 1.5; }
+.cover-accent { fill: none; stroke: var(--cover-accent); stroke-width: 3; }
+.cover-dot { fill: var(--cover-accent); }
+
+/* ---------- Cards: one component, three variants ---------- */
+.card-grid {
+  display: grid;
+  gap: var(--space-3);
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 17rem), 1fr));
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+.stat-grid { display: grid; gap: var(--space-3); list-style: none; margin: 0; padding: 0; grid-template-columns: repeat(auto-fit, minmax(min(100%, 16rem), 1fr)); }
+
+.card-grid > li,
+.stat-grid > li { display: grid; } /* the card fills its cell: no gaps under short cards */
+
+.card {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  padding: var(--space-3);
+  background: var(--sheet);
+  border: 1px solid var(--line);
+  border-radius: var(--card-radius);
+  transition: background-color var(--dur-small) var(--ease-out);
+}
+.card__link { text-decoration: none; }
+.card__link::after { content: ""; position: absolute; inset: 0; border-radius: inherit; }
+.card__link:focus-visible { outline: none; }
+.card:has(.card__link:focus-visible) { outline: var(--focus-ring); outline-offset: var(--focus-offset); }
+.card :is(a, button):not(.card__link) { position: relative; z-index: 1; }
+
+@media (hover: hover) and (pointer: fine) {
+  .card:has(.card__link):hover { background: var(--surface-hover); }
+}
+
+.card__title { font-family: var(--font-display); font-weight: var(--display-weight); font-size: var(--text-size); line-height: var(--text-leading); letter-spacing: 0; }
+.card__meta { font-size: var(--small-size); line-height: var(--small-leading); }
+
+/* The [OPEN] mark: shown on hover and on keyboard focus, never the only cue (the title is a link). */
+.card__state {
+  position: absolute;
+  inset-block-start: var(--space-3);
+  inset-inline-end: var(--space-3);
+  opacity: 0;
+  transition: opacity var(--dur-small) var(--ease-out);
+}
+.card:has(.card__link:focus-visible) .card__state { opacity: 1; transition: none; }
+@media (hover: hover) and (pointer: fine) {
+  .card:hover .card__state { opacity: 1; }
+}
+
+/* Statement variant */
+.card--statement { gap: var(--space-2); }
+.card__stat { display: flex; align-items: end; justify-content: space-between; gap: var(--space-2); }
+.card__stat-value {
+  font-family: var(--font-display);
+  font-size: var(--stat-size);
+  line-height: 1;
+  font-weight: var(--display-weight);
+  letter-spacing: -0.02em;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+.card__stat-unit { font-size: var(--small-size); line-height: var(--small-leading); color: var(--ink-2); margin-inline-start: var(--space-1); letter-spacing: 0; }
+.card__stat-label { font-size: var(--small-size); line-height: var(--small-leading); font-weight: 500; }
+.card__quote { margin: 0; font-size: var(--small-size); line-height: var(--small-leading); color: var(--ink-2); }
+.card__thesis { margin: 0; font-family: var(--font-display); font-size: var(--text-size); line-height: var(--text-leading); }
+.card__foot { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-1) var(--space-2); margin-block-start: auto; padding-block-start: var(--space-1); }
+.spark { flex: none; fill: var(--chart-bar); }
+.spark rect { fill: color-mix(in oklab, var(--chart-bar) 38%, var(--sheet)); }
+.spark rect.on { fill: var(--chart-bar); } /* the bar that is the big number */
+
+/* Confidence: words first, the dots only repeat them (colour is never the only cue). */
+.confidence {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-family: var(--font-label);
+  font-size: var(--label-size);
+  line-height: var(--label-leading);
+  color: var(--ink-2);
+}
+.confidence__dots { display: inline-flex; gap: 3px; }
+.confidence__dots i { inline-size: 6px; block-size: 6px; border-radius: 50%; border: 1px solid var(--ink-2); }
+.confidence__dots i.on { background: var(--ink-2); }
+
+/* Download variant */
+.card--download { flex-direction: row; align-items: start; gap: var(--space-2); }
+.card__icon { flex: none; inline-size: 40px; block-size: 40px; display: grid; place-items: center; border-radius: var(--radius-m); background: var(--surface); color: var(--ink); }
+.card__icon svg { inline-size: 24px; block-size: 24px; }
+.card--download .card__title { font-family: var(--font-text); font-weight: 600; font-size: var(--small-size); line-height: var(--small-leading); }
+
+/* Chapter variant: a line diagram on a soft plate, mono caption below */
+.card--chapter { padding: var(--space-2); gap: var(--space-2); }
+.card__plate {
+  aspect-ratio: 4 / 3;
+  display: grid;
+  place-items: center;
+  background: var(--surface);
+  border-radius: calc(var(--card-radius) - 4px);
+  color: var(--ink);
+}
+.card__plate svg { inline-size: 60%; block-size: auto; }
+.diagram-line { fill: none; stroke: currentColor; stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round; }
+.diagram-accent { fill: var(--accent); stroke: none; }
+.card--chapter .card__body { padding: 0 var(--space-1) var(--space-1); display: grid; gap: var(--space-1); }
+
+/* ---------- Chapter page ---------- */
+.chapter {
+  display: grid;
+  gap: var(--space-4) var(--space-6);
+  padding-block: var(--space-5) 0;
+}
+@media (min-width: 64rem) {
+  .chapter { grid-template-columns: 14rem minmax(0, 1fr); }
+}
+.chapter__head { display: grid; gap: var(--space-3); max-inline-size: var(--measure); padding-block-end: var(--space-5); }
+.chapter__pdf { max-inline-size: 28rem; }
+
+.prose { max-inline-size: var(--measure); }
+.prose h2 { margin-block: var(--space-6) var(--space-3); scroll-margin-block-start: var(--space-4); }
+.prose h2:first-child { margin-block-start: 0; }
+.prose p, .prose .lookup { margin-block-start: var(--text-leading); }
+.prose h2 + p, .prose h2 + .lookup { margin-block-start: 0; }
+.prose p + p { margin-block-start: var(--text-leading); }
+.prose sub, .prose sup { line-height: 0; }
+.spm-code {
+  font-family: var(--font-label);
+  font-size: var(--label-size);
+  letter-spacing: 0.02em;
+  color: var(--ink-2);
+  margin-inline-end: 0.25em;
+  font-variant-numeric: tabular-nums;
+  line-height: 1; /* a smaller mono label must not stretch the line box */
+}
+.prose [data-code] { scroll-margin-block-start: var(--space-5); }
+.prose [data-code]:target { background: var(--accent-soft); box-shadow: 0 0 0 var(--space-1) var(--accent-soft); border-radius: 2px; }
+em.calibrated { font-style: italic; }
+
+/* ---------- On this page: lines with the active section marked ---------- */
+.toc { font-size: var(--small-size); line-height: var(--small-leading); }
+.toc__title { margin-block-end: var(--space-2); }
+.toc ol { list-style: none; margin: 0; padding: 0; display: grid; }
+.toc a {
+  display: grid;
+  grid-template-columns: 28px 1fr;
+  align-items: center;
+  gap: var(--space-1);
+  min-block-size: 36px;
+  padding-block: 2px;
+  color: var(--ink-2);
+  text-decoration: none;
+}
+.toc a::before {
+  content: "";
+  justify-self: start;
+  inline-size: 12px;
+  block-size: 1px;
+  background: currentColor;
+}
+.toc a:hover { color: var(--ink); }
+.toc a[aria-current="true"] { color: var(--ink); font-weight: 600; }
+.toc a[aria-current="true"]::before { inline-size: 28px; block-size: 2px; background: var(--accent); }
+@media (min-width: 64rem) {
+  .toc { position: sticky; inset-block-start: var(--space-4); align-self: start; }
+}
+.toc__progress { margin-block-start: var(--space-3); }
+
+/* ---------- Figures ---------- */
+.figure {
+  margin-block: var(--space-5);
+  padding: var(--space-3);
+  background: var(--surface);
+  border-radius: var(--card-radius);
+  scroll-margin-block-start: var(--space-4);
+}
+.figure__frame {
+  aspect-ratio: 640 / 360; /* the space is reserved before the chart paints: no layout shift */
+  background: var(--sheet);
+  border-radius: var(--radius-m);
+  overflow: clip;
+}
+.figure__caption { margin-block-start: var(--space-2); font-size: var(--small-size); line-height: var(--small-leading); }
+.figure__credit { display: block; margin-block-start: var(--space-1); color: var(--ink-2); }
+.figure__actions { display: flex; flex-wrap: wrap; gap: var(--space-1); margin-block-start: var(--space-2); }
+
+.chart { inline-size: 100%; block-size: auto; }
+.chart .chart-grid { stroke: var(--line); stroke-width: 1; }
+.chart .chart-axis { fill: var(--ink-2); font: 14px var(--font-label); }
+.chart .chart-value { fill: var(--ink); font: 600 15px var(--font-text); }
+.chart .chart-bar { fill: var(--chart-bar); }
+.chart .chart-range { stroke: var(--ink); stroke-width: 1.5; }
+.chart .chart-line { fill: none; stroke-width: 2.5; stroke-linecap: round; stroke-linejoin: round; }
+.chart .chart-dot { stroke: var(--sheet); stroke-width: 2; }
+.chart .chart-observed { fill: var(--ink); }
+.chart .chart-label { font: 600 13px var(--font-text); }
+.chart .s-ssp-1 { stroke: #0a7f99; } .chart .f-ssp-1 { fill: #0a7f99; }
+.chart .s-ssp-2 { stroke: #173c66; } .chart .f-ssp-2 { fill: #173c66; }
+.chart .s-ssp-3 { stroke: #b45f06; } .chart .f-ssp-3 { fill: #b45f06; }
+.chart .s-ssp-4 { stroke: #c81d25; } .chart .f-ssp-4 { fill: #c81d25; }
+.chart .s-ssp-5 { stroke: #7a1518; } .chart .f-ssp-5 { fill: #7a1518; }
+
+/* Highlight one scenario: native radios and :has(), no script. Instant, like reading a table. */
+.figure:has(.chart-controls input:not([value="all"]):checked) .chart-series { opacity: 0.18; }
+.figure:has(input[value="ssp1-19"]:checked) [data-series="ssp1-19"],
+.figure:has(input[value="ssp1-26"]:checked) [data-series="ssp1-26"],
+.figure:has(input[value="ssp2-45"]:checked) [data-series="ssp2-45"],
+.figure:has(input[value="ssp3-70"]:checked) [data-series="ssp3-70"],
+.figure:has(input[value="ssp5-85"]:checked) [data-series="ssp5-85"] { opacity: 1; }
+.figure:has(input[value="ssp1-19"]:checked) tr[data-series="ssp1-19"],
+.figure:has(input[value="ssp1-26"]:checked) tr[data-series="ssp1-26"],
+.figure:has(input[value="ssp2-45"]:checked) tr[data-series="ssp2-45"],
+.figure:has(input[value="ssp3-70"]:checked) tr[data-series="ssp3-70"],
+.figure:has(input[value="ssp5-85"]:checked) tr[data-series="ssp5-85"] { background: var(--accent-soft); }
+
+/* Segmented control on native radios */
+.seg { border: 0; margin: var(--space-2) 0 0; padding: 0; min-inline-size: 0; }
+.seg legend { padding: 0; margin-block-end: var(--space-1); }
+.seg__track { display: flex; flex-wrap: wrap; gap: 4px; }
+.seg__item { position: relative; display: inline-flex; }
+.seg__item input { position: absolute; inset: 0; opacity: 0; margin: 0; cursor: pointer; }
+.seg__item span {
+  display: inline-grid;
+  place-items: center;
+  min-block-size: 36px;
+  padding-inline: var(--space-2);
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  background: var(--sheet);
+  font: 500 var(--label-size) / var(--label-leading) var(--font-label);
+  letter-spacing: 0.02em;
+  transition: background-color var(--dur-press) var(--ease-out);
+}
+.seg__item input:hover + span { background: var(--surface-hover); }
+.seg__item input:checked + span { background: var(--ink); border-color: var(--ink); color: var(--sheet); }
+.seg__item input:focus-visible + span { outline: var(--focus-ring); outline-offset: 2px; }
+
+.table-wrap { overflow-x: auto; margin-block-start: var(--space-2); border-radius: var(--radius-s); }
+.table-wrap:focus-visible { outline: var(--focus-ring); outline-offset: 2px; }
+.data-table { inline-size: 100%; border-collapse: collapse; font-size: var(--small-size); line-height: var(--small-leading); font-variant-numeric: tabular-nums; }
+.data-table caption { text-align: start; margin-block-end: var(--space-1); }
+.data-table th, .data-table td { padding: var(--space-1) var(--space-1); border-block-end: 1px solid var(--line); text-align: end; white-space: nowrap; }
+.data-table th:first-child { text-align: start; }
+.data-table thead th { font-weight: 500; color: var(--ink-2); }
+
+/* ---------- "Figure 1.2" in the text grows a preview card (Rauno, Visual Writing) ---------- */
+.fig-ref {
+  position: relative;
+  text-decoration-style: dotted;
+  text-decoration-thickness: 1.5px;
+}
+.fig-ref__card {
+  position: absolute;
+  inset-block-end: calc(100% + 8px);
+  inset-inline-start: 50%;
+  z-index: 5;
+  inline-size: 240px;
+  padding: 6px;
+  background: var(--sheet);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-m);
+  box-shadow: 0 1px 2px rgb(0 0 0 / 0.06), 0 8px 24px rgb(0 0 0 / 0.10);
+  opacity: 0;
+  translate: -50% 0;
+  scale: 0.96;
+  transform-origin: 50% 100%;
+  pointer-events: none;
+  transition: opacity var(--dur-small) var(--ease-out), scale var(--dur-small) var(--ease-out);
+}
+.fig-ref__card img { inline-size: 100%; block-size: auto; aspect-ratio: 16 / 9; border-radius: 4px; background: var(--surface); }
+.fig-ref__title { display: block; margin-block-start: 4px; font: 500 12px / 16px var(--font-label); color: var(--ink-2); text-decoration: none; }
+@media (hover: hover) and (pointer: fine) {
+  .fig-ref:hover .fig-ref__card { opacity: 1; scale: 1; }
+}
+/* Keyboard: the card is there at once, no transition (Tab is repeated). */
+.fig-ref:focus-visible .fig-ref__card { opacity: 1; scale: 1; transition: none; }
+
+/* ---------- Term defined in the line (Rauno, Word Lookup) ---------- */
+.term {
+  text-decoration-line: underline;
+  text-decoration-style: dotted;
+  text-decoration-thickness: 1.5px;
+  text-underline-offset: 0.22em;
+  cursor: pointer;
+}
+.lookup { display: grid; }
+.lookup > * { grid-area: 1 / 1; margin: 0; }
+.prose .lookup > p { margin: 0; }
+.lookup__text { transition: opacity var(--dur-small) var(--ease-out), filter var(--dur-small) var(--ease-out); }
+.lookup__layer { pointer-events: none; margin: 0; }
+.lookup__ghost, .lookup__copy { visibility: hidden; }
+.lookup[data-open="true"] .lookup__text { opacity: 0.25; filter: blur(3px); }
+.lookup[data-open="true"] .lookup__copy { visibility: visible; }
+.lookup__definition { color: var(--ink); }
+.lookup__definition > span { opacity: 0; animation: lookup-type 200ms var(--ease-out) forwards; }
+.lookup__definition .lookup__source { display: inline; color: var(--ink-2); font-size: var(--small-size); }
+.lookup[data-instant="true"] .lookup__definition > span { animation: none; opacity: 1; }
+@keyframes lookup-type { from { opacity: 0; filter: blur(2px); } to { opacity: 1; filter: none; } }
+@media (prefers-reduced-motion: reduce) {
+  .lookup[data-open="true"] .lookup__text { filter: none; }
+  .lookup__definition > span { animation: none; opacity: 1; }
+  .fig-ref__card { scale: 1; transition-property: opacity; }
+}
+
+.glossary { margin-block-start: var(--space-6); padding-block-start: var(--space-4); border-block-start: 1px solid var(--line); max-inline-size: var(--measure); }
+.glossary dl { margin: var(--space-3) 0 0; display: grid; gap: var(--space-3); }
+.glossary dt { font-weight: 600; font-style: italic; }
+.glossary dd { margin: 0; font-size: var(--small-size); line-height: var(--small-leading); }
+.glossary dt:target, .glossary dt:target + dd { background: var(--accent-soft); }
+
+/* ---------- Lightbox on the native <dialog> ---------- */
+.lightbox {
+  inline-size: min(100vw - 2 * var(--gutter), 72rem);
+  max-block-size: calc(100svh - 2 * var(--gutter));
+  padding: 0;
+  border: 0;
+  border-radius: var(--radius-l);
+  background: var(--sheet);
+  color: var(--ink);
+  box-shadow: 0 24px 64px rgb(0 0 0 / 0.24);
+}
+.lightbox::backdrop { background: rgb(10 12 16 / 0.72); }
+.lightbox__inner { display: grid; gap: var(--space-2); padding: var(--space-3); }
+.lightbox__bar { display: flex; align-items: center; justify-content: space-between; gap: var(--space-2); }
+.lightbox__chart { background: var(--sheet); }
+.lightbox__chart svg { inline-size: 100%; block-size: auto; max-block-size: 70svh; }
+.lightbox__caption { font-size: var(--small-size); line-height: var(--small-leading); max-inline-size: var(--measure); }
+.lightbox__actions { display: flex; flex-wrap: wrap; gap: var(--space-1); }
+
+@media (prefers-reduced-motion: no-preference) {
+  .lightbox[open] { animation: dialog-in var(--dur-dialog) var(--ease-out); }
+  .lightbox[open]::backdrop { animation: fade-in var(--dur-dialog) var(--ease-out); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .lightbox[open], .lightbox[open]::backdrop { animation: fade-in 150ms var(--ease-out); }
+}
+.lightbox[data-instant="true"][open],
+.lightbox[data-instant="true"][open]::backdrop { animation: none; }
+@keyframes dialog-in { from { opacity: 0; scale: 0.99; } }
+@keyframes fade-in { from { opacity: 0; } }
+
+/* ---------- Video: poster and button, the player loads on click ---------- */
+.video { display: grid; gap: var(--space-2); max-inline-size: 56rem; }
+.video__frame {
+  position: relative;
+  aspect-ratio: 16 / 9;
+  overflow: clip;
+  border-radius: var(--card-radius);
+  background: var(--ink);
+}
+.video__poster { position: absolute; inset: 0; --cover-bg: var(--ink); --cover-line: rgb(255 255 255 / 0.22); --cover-accent: var(--accent-soft); }
+.video__poster svg { inline-size: 100%; block-size: 100%; }
+.video__play {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-content: center;
+  justify-items: center;
+  gap: var(--space-2);
+  border: 0;
+  background: transparent;
+  color: #ffffff;
+  font: 600 var(--small-size) / var(--small-leading) var(--font-text);
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+  text-decoration: none;
+}
+/* The label sits on a plate: text over a busy drawing needs its own ground. */
+.video__label {
+  max-inline-size: min(36rem, calc(100% - 2 * var(--space-3)));
+  padding: var(--space-1) var(--space-2);
+  border-radius: var(--radius-m);
+  background: rgb(10 12 16 / 0.82);
+  text-align: center;
+}
+.video__icon {
+  display: grid;
+  place-items: center;
+  inline-size: 72px;
+  block-size: 72px;
+  border-radius: 50%;
+  background: #ffffff;
+  color: #111111;
+  transition: background-color var(--dur-press) var(--ease-out);
+}
+.video__icon svg { inline-size: 28px; block-size: 28px; margin-inline-start: 4px; }
+.video__play:hover .video__icon { background: var(--accent-soft); }
+.video__play:focus-visible { outline: none; }
+.video__play:focus-visible .video__icon { outline: 3px solid #ffffff; outline-offset: 4px; }
+.video__frame iframe { position: absolute; inset: 0; inline-size: 100%; block-size: 100%; border: 0; }
+.video__note { font-size: var(--small-size); line-height: var(--small-leading); color: var(--ink-2); }
+
+/* ---------- Direction and type pair controls ---------- */
+/* They need JavaScript, so without it they are not shown at all. */
+html:not([data-js]) .switcher { display: none; }
+.switcher { display: flex; flex-direction: column; align-items: start; gap: var(--space-2); max-inline-size: 100%; }
+@media (min-width: 40rem) { .switcher { flex-direction: row; align-items: end; } }
+.switcher .seg__track { flex-wrap: nowrap; }
+.switcher .seg__item span { white-space: nowrap; }
+.switcher select { max-inline-size: 15rem; }
+.switcher .seg { margin: 0; }
+.switcher select {
+  min-block-size: 36px;
+  padding-inline: var(--space-1);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-m);
+  background: var(--sheet);
+  color: var(--ink);
+  font: 500 var(--label-size) / var(--label-leading) var(--font-label);
+}
+.switcher__field { display: grid; gap: 4px; }
+.switcher__hint { font-size: 12px; line-height: 16px; color: var(--ink-2); max-inline-size: 22rem; }
+
+/* ---------- Report list (site home) ---------- */
+.report-list { display: grid; gap: var(--space-3); grid-template-columns: repeat(auto-fit, minmax(min(100%, 20rem), 1fr)); list-style: none; padding: 0; margin: 0; }

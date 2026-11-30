@@ -1,0 +1,114 @@
+---
+import { LANG_NAMES, t, type Lang } from "../lib/i18n.ts";
+import type { Direction } from "../content/schemas.ts";
+
+type Alternate = { lang: Lang; href: string };
+
+type Props = {
+  lang: Lang;
+  homeHref: string;
+  homeLabel: string;
+  alternates: Alternate[];
+  direction: Direction;
+};
+
+const { lang, homeHref, homeLabel, alternates, direction } = Astro.props;
+const l = t(lang);
+
+const DIRECTIONS: { id: Direction; name: string }[] = [
+  { id: "a", name: "A Editorial" },
+  { id: "b", name: "B Data" },
+  { id: "c", name: "C Cover" },
+];
+const PAIRS = [
+  { id: "auto", name: `${l.recommended} for the direction` },
+  { id: "serif", name: "Source Serif 4 + IBM Plex Mono" },
+  { id: "plex", name: "IBM Plex Sans + IBM Plex Mono" },
+  { id: "city", name: "Manrope + Unbounded" },
+];
+---
+
+<header class="site-header wrap">
+  <a class="site-header__brand" href={homeHref}>
+    <span class="site-header__mark" aria-hidden="true"></span>
+    <span class="site-header__report">{homeLabel}</span>
+  </a>
+  <div class="site-header__tools">
+    {alternates.length > 1 && (
+      <nav aria-label={l.languages}>
+        <ul class="lang-switch">
+          {alternates.map((a) => (
+            <li>
+              <a href={a.href} hreflang={a.lang} lang={a.lang} aria-current={a.lang === lang ? "page" : undefined}>
+                <span aria-hidden="true">{a.lang}</span>
+                <span class="visually-hidden">{LANG_NAMES[a.lang]}</span>
+              </a>
+            </li>
+          ))}
+        </ul>
+      </nav>
+    )}
+    <form class="switcher" data-switcher data-default={direction} lang="en" aria-label="Theme preview">
+      <fieldset class="seg">
+        <legend class="label">{l.direction}</legend>
+        <div class="seg__track">
+          {DIRECTIONS.map((d) => (
+            <label class="seg__item">
+              <input type="radio" name="direction" value={d.id} checked={d.id === direction} />
+              <span>{d.name}</span>
+            </label>
+          ))}
+        </div>
+      </fieldset>
+      <label class="switcher__field">
+        <span class="label">{l.typePair}</span>
+        <select name="type">
+          {PAIRS.map((p) => <option value={p.id}>{p.name}</option>)}
+        </select>
+      </label>
+    </form>
+  </div>
+</header>
+
+<script>
+  // Direction and type pair preview. The report's own direction is the default; a choice here
+  // lasts for the session so a chapter can be read in another direction too.
+  const form = document.querySelector<HTMLFormElement>("[data-switcher]");
+  const root = document.documentElement;
+
+  const store = (key: string, value: string | null): void => {
+    try {
+      if (value === null) sessionStorage.removeItem(key);
+      else sessionStorage.setItem(key, value);
+    } catch {
+      // Storage can be blocked (private mode); the choice then lasts until the next page only.
+      root.dataset["storage"] = "off";
+    }
+  };
+
+  if (form) {
+    const fallback = form.dataset["default"] ?? "a";
+    const radios = form.querySelectorAll<HTMLInputElement>('input[name="direction"]');
+    const select = form.querySelector<HTMLSelectElement>('select[name="type"]');
+    radios.forEach((radio) => {
+      radio.checked = radio.value === (root.dataset["direction"] ?? fallback);
+    });
+    if (select) select.value = root.dataset["type"] ?? "auto";
+
+    const handleDirectionChange = (event: Event): void => {
+      const input = event.target;
+      if (!(input instanceof HTMLInputElement) || input.name !== "direction") return;
+      root.dataset["direction"] = input.value;
+      store("ipcc-direction", input.value === fallback ? null : input.value);
+    };
+    const handleTypeChange = (): void => {
+      if (!select) return;
+      if (select.value === "auto") delete root.dataset["type"];
+      else root.dataset["type"] = select.value;
+      store("ipcc-type", select.value === "auto" ? null : select.value);
+    };
+    form.addEventListener("change", handleDirectionChange);
+    select?.addEventListener("change", handleTypeChange);
+    form.addEventListener("submit", (event) => event.preventDefault());
+  }
+</script>

@@ -1,0 +1,166 @@
+import { z } from "astro/zod";
+
+/**
+ * Content rules that stop the build. Editors see these messages in the build log,
+ * so every message says what to fix, not what went wrong inside the code.
+ */
+
+export const LANGS = ["en", "fr", "ru"] as const;
+export const langSchema = z.enum(LANGS);
+export type Lang = z.infer<typeof langSchema>;
+
+export const DIRECTIONS = ["a", "b", "c"] as const;
+export const directionSchema = z.enum(DIRECTIONS);
+export type Direction = z.infer<typeof directionSchema>;
+
+export const CONFIDENCE = [
+  "very-high-confidence",
+  "high-confidence",
+  "medium-confidence",
+  "virtually-certain",
+  "very-likely",
+  "likely",
+] as const;
+export const confidenceSchema = z.enum(CONFIDENCE);
+export type Confidence = z.infer<typeof confidenceSchema>;
+
+const httpsUrl = z.url({ protocol: /^https$/, error: "Use a full https:// address." });
+const localOrHttps = z.union([
+  httpsUrl,
+  z.string().regex(/^\/[^\s]*$/, { error: "Use a site path starting with / or a full https:// address." }),
+]);
+
+export const sourceSchema = z.object({
+  document: z.string().min(3),
+  section: z.string().min(1, { error: "Give the section code, for example A.1." }),
+  url: httpsUrl,
+  officialTranslation: z.boolean().default(false),
+});
+
+const pdfDownload = z.object({
+  kind: z.literal("pdf"),
+  title: z.string().min(3),
+  href: localOrHttps,
+  lang: langSchema,
+  sizeBytes: z
+    .number({ error: "A PDF needs its file size in bytes (sizeBytes), shown next to the link." })
+    .int()
+    .positive(),
+  pages: z
+    .number({ error: "A PDF needs its page count (pages), shown next to the link." })
+    .int()
+    .positive(),
+});
+
+const figuresDownload = z.object({
+  kind: z.literal("figures"),
+  title: z.string().min(3),
+  href: localOrHttps,
+  lang: langSchema,
+  sizeBytes: z.number({ error: "A figure set needs its file size in bytes (sizeBytes)." }).int().positive(),
+  count: z.number().int().positive(),
+});
+
+const slidesDownload = z.object({
+  kind: z.literal("slides"),
+  title: z.string().min(3),
+  href: localOrHttps,
+  lang: langSchema,
+  sizeBytes: z.number({ error: "A presentation needs its file size in bytes (sizeBytes)." }).int().positive(),
+  slides: z.number().int().positive(),
+});
+
+export const downloadSchema = z.discriminatedUnion("kind", [pdfDownload, figuresDownload, slidesDownload]);
+export type Download = z.infer<typeof downloadSchema>;
+
+export const reportSchema = z.object({
+  code: z.string().regex(/^[a-z0-9-]+$/),
+  direction: directionSchema,
+  cycle: z.string(),
+  kicker: z.string(),
+  title: z.string().min(3),
+  description: z.string().min(50).max(170, { error: "Keep the description under 170 characters for search results." }),
+  sampleNote: z.string(),
+  coverSeed: z.string().min(1),
+  heroStatement: z.string(),
+  video: z.object({
+    youtubeId: z.string().regex(/^[\w-]{11}$/, { error: "Give the 11-character YouTube video id." }),
+    title: z.string().min(3),
+    lang: langSchema,
+  }),
+  downloads: z.array(downloadSchema).min(1),
+  translations: z
+    .array(
+      z.object({
+        lang: langSchema,
+        title: z.string(),
+        video: z.object({ youtubeId: z.string().regex(/^[\w-]{11}$/), title: z.string() }).optional(),
+        downloads: z.array(downloadSchema).default([]),
+      }),
+    )
+    .default([]),
+});
+export type Report = z.infer<typeof reportSchema>;
+
+export const statementSchema = z
+  .object({
+    report: z.string(),
+    lang: langSchema,
+    code: z.string().regex(/^[A-DАБВГ]\.\d+(\.\d+)?$/, { error: "Use the SPM code, for example A.1 or A.1.2." }),
+    text: z.string().min(20),
+    confidence: confidenceSchema.optional(),
+    stat: z
+      .object({
+        value: z.string(),
+        unit: z.string(),
+        label: z.string(),
+        series: z.array(z.number()).min(2).optional(),
+        seriesLabel: z.string().optional(),
+      })
+      .optional(),
+    chapterAnchor: z.string().optional(),
+    source: sourceSchema,
+  })
+  .refine((s) => s.lang === "en" || s.source.officialTranslation, {
+    error: "French and Russian text must come from an official IPCC translation: set source.officialTranslation to true and link the translated document.",
+    path: ["source", "officialTranslation"],
+  });
+export type Statement = z.infer<typeof statementSchema>;
+
+export const CHARTS = ["scenario-warming", "observed-warming", "sea-level-rate", "cost-decline"] as const;
+
+export const figureSchema = z.object({
+  report: z.string(),
+  number: z.string().regex(/^[0-9A-Z]+\.\d+$/),
+  title: z.string().min(3),
+  caption: z.string().min(10),
+  alt: z
+    .string({ error: "Every figure needs alt text (alt). Describe what the figure shows in one or two sentences." })
+    .trim()
+    .min(20, { error: "Alt text is too short. Describe what the figure shows, at least 20 characters." }),
+  longDescription: z.string().optional(),
+  credit: z.string().min(5, { error: "Every figure needs a credit line (credit)." }),
+  chart: z.enum(CHARTS),
+});
+export type Figure = z.infer<typeof figureSchema>;
+
+export const glossarySchema = z.object({
+  id: z.string(),
+  term: z.string(),
+  definition: z.string().min(10),
+  source: sourceSchema,
+});
+export type GlossaryEntry = z.infer<typeof glossarySchema>;
+
+export const chapterSchema = z.object({
+  report: z.string(),
+  lang: langSchema,
+  number: z.number().int().positive(),
+  title: z.string().min(3),
+  description: z.string().min(50).max(170),
+  diagram: z.enum(["temperature", "atmosphere", "water", "city", "people"]),
+  figures: z.array(z.string()).default([]),
+  sampleNote: z.string(),
+  pdf: pdfDownload,
+});
+export type Chapter = z.infer<typeof chapterSchema>;

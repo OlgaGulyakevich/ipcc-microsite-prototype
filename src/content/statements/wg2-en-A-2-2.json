@@ -1,0 +1,17 @@
+{
+  "report": "wg2",
+  "lang": "en",
+  "code": "A.2.2",
+  "text": "Approximately 3.3 to 3.6 billion people live in contexts that are highly vulnerable to climate change.",
+  "stat": {
+    "value": "3.3–3.6",
+    "unit": "billion people",
+    "label": "live in contexts highly vulnerable to climate change"
+  },
+  "chapterAnchor": "vulnerability",
+  "source": {
+    "document": "IPCC AR6 Synthesis Report, Climate Change 2023. Summary for Policymakers",
+    "url": "https://www.ipcc.ch/report/ar6/syr/downloads/report/IPCC_AR6_SYR_SPM.pdf",
+    "section": "A.2.2"
+  }
+}

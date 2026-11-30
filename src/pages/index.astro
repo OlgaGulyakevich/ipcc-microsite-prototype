@@ -1,0 +1,58 @@
+---
+import { getCollection } from "astro:content";
+import Base from "../layouts/Base.astro";
+import Cover from "../components/Cover.astro";
+import { chapterHref, chapterSlug, chaptersFor, reportHref, reportLangs } from "../lib/content.ts";
+import { LANG_NAMES } from "../lib/i18n.ts";
+
+const ORDER = ["wg1", "wg2", "cities"];
+const reports = (await getCollection("reports")).sort((a, b) => ORDER.indexOf(a.data.code) - ORDER.indexOf(b.data.code));
+const NAMES = { a: "A, editorial", b: "B, data first", c: "C, cover first" } as const;
+const items = await Promise.all(
+  reports.map(async (report) => ({ report, chapter: (await chaptersFor(report.data.code, "en"))[0] })),
+);
+---
+
+<Base
+  lang="en"
+  title="IPCC report microsite prototype: one template, three directions"
+  description="Working prototype for the IPCC report microsites consultancy: one Astro template with a theme per report, shown in three visual directions."
+  direction="a"
+  ogImage="/og/home.png"
+  alternates={[{ lang: "en", href: "/" }]}
+>
+  <main id="main" class="wrap">
+    <section class="hero" aria-labelledby="title">
+      <div class="hero__text">
+        <p class="kicker">Prototype · 30 November 2026</p>
+        <h1 id="title">One template, a theme per report</h1>
+        <p class="hero__statement"><span>Three report microsites built from the same pages and components. Only the theme changes: type, density, colour and the role of the cover. Use the direction control at the top of any page to see the same report in another direction.</span></p>
+      </div>
+    </section>
+
+    <section class="section" aria-labelledby="h-reports">
+      <div class="section__head"><h2 id="h-reports">Directions</h2></div>
+      <ul class="report-list">
+        {items.map(({ report, chapter }) => (
+          <li>
+            <article class="card card--chapter" data-direction={report.data.direction}>
+              <div class="card__plate hero__cover"><Cover seed={report.data.coverSeed} width={800} height={600} /></div>
+              <div class="card__body">
+                <p class="label">Direction {NAMES[report.data.direction]}</p>
+                <h3 class="card__title"><a class="card__link" href={reportHref("en", report.data.code)}>{report.data.title}</a></h3>
+                <p class="card__meta meta">{report.data.kicker}. {report.data.description}</p>
+                <p class="card__meta meta">Languages: {reportLangs(report).map((code) => LANG_NAMES[code]).join(", ")}</p>
+                {chapter && <p class="card__meta"><a href={chapterHref("en", report.data.code, chapterSlug(chapter))}>Sample chapter: {chapter.data.title}</a></p>}
+              </div>
+            </article>
+          </li>
+        ))}
+      </ul>
+    </section>
+
+    <section class="section" aria-labelledby="h-kit">
+      <div class="section__head"><h2 id="h-kit">Components</h2></div>
+      <p class="sample-note">Every component and its states on one page: <a href="/ui-kit/">UI kit</a>.</p>
+    </section>
+  </main>
+</Base>

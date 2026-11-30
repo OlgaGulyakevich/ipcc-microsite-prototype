@@ -1,0 +1,13 @@
+{
+  "report": "wg2",
+  "lang": "en",
+  "code": "A.2",
+  "text": "Widespread and rapid changes in the atmosphere, ocean, cryosphere and biosphere have occurred. Human-caused climate change is already affecting many weather and climate extremes in every region across the globe. This has led to widespread adverse impacts and related losses and damages to nature and people (high confidence).",
+  "confidence": "high-confidence",
+  "chapterAnchor": "observed-impacts",
+  "source": {
+    "document": "IPCC AR6 Synthesis Report, Climate Change 2023. Summary for Policymakers",
+    "url": "https://www.ipcc.ch/report/ar6/syr/downloads/report/IPCC_AR6_SYR_SPM.pdf",
+    "section": "A.2"
+  }
+}

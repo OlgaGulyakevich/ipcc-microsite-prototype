@@ -1,0 +1,212 @@
+/*
+ * Three directions on one template. Each is a set of tokens plus a few layout rules.
+ * Markup order never changes between directions, so reading and focus order stay the same.
+ *
+ * A  Editorial (Working Group I): a quiet sheet on a grey backdrop, serif text, mono labels,
+ *    one accent in a few small places.
+ * B  Data first (Working Group II): white, sans, numbers and charts lead, dense chapter navigation.
+ * C  Cover first (Cities): the cover and report colour set the tone, short blocks, phone first.
+ */
+
+:root,
+[data-direction="a"] {
+  --backdrop: #ececea;
+  --sheet: #fcfcfc;
+  --surface: #f2f2f0;
+  --surface-hover: #e9e9e6;
+  --ink: #16181d;
+  --ink-2: #4b505a;
+  --line: #d9dad8;
+  --accent: #1f5fa8;
+  --accent-ink: #ffffff;
+  --accent-soft: #e6eef8;
+  --chart-bar: #1f5fa8;
+
+  --font-text: var(--pair-serif-text);
+  --font-display: var(--pair-serif-display);
+  --font-label: var(--pair-serif-label);
+  --display-weight: 600;
+  --display-tracking: -0.02em;
+  --label-case: uppercase;
+  --label-tracking: 0.06em;
+
+  --text-size: 1.25rem;
+  --text-leading: calc(var(--u) * 8);
+  --measure: 66ch;
+  --section-gap: var(--space-7);
+  --card-radius: var(--radius-l);
+  --sheet-radius: var(--radius-m);
+}
+
+[data-direction="b"] {
+  --backdrop: #ffffff;
+  --sheet: #ffffff;
+  --surface: #f4f6f8;
+  --surface-hover: #e9edf1;
+  --ink: #111827;
+  --ink-2: #4b5563;
+  --line: #e1e5ea;
+  --accent: #0f766e;
+  --accent-ink: #ffffff;
+  --accent-soft: #e3f3f1;
+  --chart-bar: #0f766e;
+
+  --font-text: var(--pair-plex-text);
+  --font-display: var(--pair-plex-display);
+  --font-label: var(--pair-plex-label);
+  --display-weight: 600;
+  --display-tracking: -0.02em;
+  --label-case: uppercase;
+  --label-tracking: 0.05em;
+
+  --text-size: 1.125rem;
+  --text-leading: calc(var(--u) * 7);
+  --lead-size: 1.5rem;
+  --lead-leading: calc(var(--u) * 8);
+  --h1-size: clamp(2.25rem, 1.6rem + 2.4vw, 3.25rem);
+  --measure: 68ch;
+  --section-gap: var(--space-6);
+  --card-radius: var(--radius-m);
+  --sheet-radius: 0;
+}
+
+[data-direction="c"] {
+  --backdrop: #fbf7f2;
+  --sheet: #fbf7f2;
+  --surface: #f3ebe1;
+  --surface-hover: #ecdfd1;
+  --ink: #1c1917;
+  --ink-2: #57534e;
+  --line: #e4d9cc;
+  --accent: #9a3412;
+  --accent-ink: #ffffff;
+  --accent-soft: #f7e3d6;
+  --chart-bar: #9a3412;
+
+  --font-text: var(--pair-city-text);
+  --font-display: var(--pair-city-display);
+  --font-label: var(--pair-city-label);
+  --display-weight: 700;
+  --display-tracking: -0.01em;
+  --label-case: uppercase;
+  --label-tracking: 0.06em;
+
+  --text-size: 1.1875rem;
+  --text-leading: calc(var(--u) * 7);
+  --h1-size: clamp(2.25rem, 1.4rem + 3.4vw, 3.75rem);
+  --h1-leading: 1.1;
+  --measure: 62ch;
+  --section-gap: var(--space-6);
+  --card-radius: 20px;
+  --sheet-radius: 0;
+}
+
+/* The "Type pair" control overrides the direction's pair. */
+[data-type="serif"] { --font-text: var(--pair-serif-text); --font-display: var(--pair-serif-display); --font-label: var(--pair-serif-label); }
+[data-type="plex"] { --font-text: var(--pair-plex-text); --font-display: var(--pair-plex-display); --font-label: var(--pair-plex-label); }
+[data-type="city"] { --font-text: var(--pair-city-text); --font-display: var(--pair-city-display); --font-label: var(--pair-city-label); }
+
+/* ---------- A: the sheet on a backdrop ---------- */
+@media (min-width: 64rem) {
+  [data-direction="a"] .sheet {
+    margin-inline: var(--gutter);
+    border: 1px solid var(--line);
+    border-radius: var(--sheet-radius);
+  }
+}
+
+[data-direction="a"] .hero {
+  grid-template-columns: minmax(0, 1fr);
+}
+@media (min-width: 64rem) {
+  [data-direction="a"] .hero {
+    grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
+    align-items: end;
+  }
+  [data-direction="a"] .hero__cover { order: 0; }
+}
+[data-direction="a"] .hero__cover {
+  aspect-ratio: 4 / 3;
+  border-radius: var(--radius-m);
+}
+[data-direction="a"] .hero__statement p {
+  font-family: var(--font-display);
+  font-size: var(--lead-size);
+  line-height: var(--lead-leading);
+}
+
+/* ---------- B: numbers lead ---------- */
+[data-direction="b"] .hero {
+  grid-template-columns: minmax(0, 1fr);
+  padding-block: var(--space-5) var(--space-4);
+}
+[data-direction="b"] .hero__cover {
+  aspect-ratio: 16 / 3;
+  border-radius: var(--radius-s);
+}
+[data-direction="b"] .hero__statement {
+  border-inline-start: 3px solid var(--accent);
+  padding-inline-start: var(--space-3);
+}
+[data-direction="b"] .stat-grid {
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 15rem), 1fr));
+  gap: 1px;
+  background: var(--line);
+  border: 1px solid var(--line);
+  border-radius: var(--card-radius);
+  overflow: clip;
+}
+[data-direction="b"] .stat-grid .card {
+  border: 0;
+  border-radius: 0;
+  background: var(--sheet);
+}
+[data-direction="b"] .card__stat-value { color: var(--accent); }
+[data-direction="b"] { --stat-size: clamp(2.5rem, 2rem + 1.5vw, 3.25rem); }
+/* B: the statement steps back so the numbers below lead */
+[data-direction="b"] .hero__statement p { font-size: var(--text-size); line-height: var(--text-leading); }
+[data-direction="b"] .toc { --toc-dense: 1; }
+
+/* ---------- C: the cover leads ---------- */
+[data-direction="c"] .hero {
+  grid-template-columns: minmax(0, 1fr);
+  padding: 0;
+  gap: 0;
+}
+[data-direction="c"] .hero__cover {
+  aspect-ratio: auto;
+  min-block-size: min(72svh, 40rem);
+  border-radius: 0 0 28px 28px;
+  margin-inline: calc(var(--gutter) * -1);
+  --cover-bg: var(--accent);
+  --cover-line: rgb(255 255 255 / 0.32);
+  --cover-accent: #ffffff;
+}
+[data-direction="c"] .hero__text {
+  margin-block-start: calc(var(--space-7) * -2);
+  position: relative;
+  padding: var(--space-4) var(--space-3);
+  background: var(--sheet);
+  border-radius: var(--card-radius);
+  margin-inline: 0;
+  box-shadow: 0 1px 2px rgb(28 25 23 / 0.06), 0 8px 24px rgb(28 25 23 / 0.08);
+}
+@media (min-width: 64rem) {
+  [data-direction="c"] .hero__text {
+    max-inline-size: 46rem;
+    margin-inline-start: var(--space-6);
+  }
+}
+[data-direction="c"] h1,
+[data-direction="c"] h2 {
+  text-wrap: balance;
+}
+[data-direction="c"] .stat-grid {
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 18rem), 1fr));
+}
+[data-direction="c"] .card {
+  border: 0;
+  background: var(--surface);
+}
+/* Unbounded is for short display lines; a thesis of three lines reads better in Manrope. */
+[data-direction="c"] .card__thesis { font-family: var(--font-text); font-weight: 600; }

@@ -1,0 +1,24 @@
+{
+  "report": "wg1",
+  "lang": "en",
+  "code": "A.2.1",
+  "text": "Since 1750, increases in CO₂ (47%) and CH₄ (156%) concentrations far exceed – and increases in N₂O (23%) are similar to – the natural multi-millennial changes between glacial and interglacial periods over at least the past 800,000 years (very high confidence).",
+  "confidence": "very-high-confidence",
+  "stat": {
+    "value": "47",
+    "unit": "%",
+    "label": "rise in CO₂ concentration since 1750",
+    "series": [
+      47,
+      156,
+      23
+    ],
+    "seriesLabel": "Increase since 1750: CO₂ 47%, CH₄ 156%, N₂O 23%"
+  },
+  "chapterAnchor": "unprecedented-changes",
+  "source": {
+    "document": "IPCC AR6 Working Group I, Climate Change 2021: The Physical Science Basis. Summary for Policymakers",
+    "url": "https://www.ipcc.ch/report/ar6/wg1/downloads/report/IPCC_AR6_WGI_SPM.pdf",
+    "section": "A.2.1"
+  }
+}

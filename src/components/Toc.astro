@@ -1,0 +1,68 @@
+---
+// "On this page" as lines: one tick per section, the current one long and in the report
+// colour. Without JavaScript it is a plain list of links. The script only marks the
+// current section, counted from geometry (scroll-spy-toc recipe), not from observer events.
+import { t, type Lang } from "../lib/i18n.ts";
+
+type Props = { lang: Lang; headings: { slug: string; text: string }[] };
+const { lang, headings } = Astro.props;
+const l = t(lang);
+---
+
+<nav class="toc" aria-labelledby="toc-title" data-toc>
+  <p class="toc__title label" id="toc-title">{l.contents}</p>
+  <ol>
+    {headings.map((h) => (
+      <li><a href={`#${h.slug}`}>{h.text}</a></li>
+    ))}
+  </ol>
+</nav>
+
+<script>
+  const ACTIVATION_RATIO = 1 / 3;
+  const toc = document.querySelector<HTMLElement>("[data-toc]");
+  const links = Array.from(toc?.querySelectorAll<HTMLAnchorElement>("a") ?? []);
+  const sections = links
+    .map((link) => document.getElementById(decodeURIComponent(link.hash.slice(1))))
+    .filter((section): section is HTMLElement => section !== null);
+
+  let current = "";
+  let frameId = 0;
+
+  const setCurrent = (id: string): void => {
+    if (id === current) return;
+    current = id;
+    links.forEach((link) => {
+      if (link.hash === `#${id}`) link.setAttribute("aria-current", "true");
+      else link.removeAttribute("aria-current");
+    });
+  };
+
+  const getCurrentSection = (): HTMLElement | undefined => {
+    const line = window.innerHeight * ACTIVATION_RATIO;
+    let found = sections[0];
+    for (const section of sections) {
+      if (section.getBoundingClientRect().top > line) break;
+      found = section;
+    }
+    return found;
+  };
+
+  const scheduleUpdate = (): void => {
+    if (frameId) return;
+    frameId = requestAnimationFrame(() => {
+      frameId = 0;
+      const section = getCurrentSection();
+      if (section) setCurrent(section.id);
+    });
+  };
+
+  const handleScroll = (): void => scheduleUpdate();
+  const handleResize = (): void => scheduleUpdate();
+
+  if (sections.length > 0) {
+    scheduleUpdate();
+    window.addEventListener("scroll", handleScroll, { passive: true });
+    window.addEventListener("resize", handleResize, { passive: true });
+  }
+</script>

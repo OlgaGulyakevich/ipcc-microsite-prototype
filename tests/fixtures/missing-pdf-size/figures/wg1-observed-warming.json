@@ -1,0 +1,9 @@
+{
+  "report": "wg1",
+  "number": "1.1",
+  "title": "Observed warming, 2011–2020",
+  "chart": "observed-warming",
+  "caption": "Global surface temperature in 2011–2020 compared with 1850–1900, over land, for the globe and over the ocean. Bars show the best estimate, lines the very likely range.",
+  "alt": "Bar chart. Warming in 2011–2020 compared with 1850–1900: 1.59 °C over land, 1.09 °C for the globe and 0.88 °C over the ocean.",
+  "credit": "Chart drawn for this prototype, not an IPCC figure. Data: IPCC AR6 WGI Summary for Policymakers, statement A.1.2."
+}

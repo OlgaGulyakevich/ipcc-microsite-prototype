@@ -1,0 +1,182 @@
+---
+import Base from "../layouts/Base.astro";
+import Card from "../components/Card.astro";
+import Icon from "../components/Icon.astro";
+import Video from "../components/Video.astro";
+import Lightbox from "../components/Lightbox.astro";
+import TermLookup from "../components/TermLookup.astro";
+import ConfidenceLabel from "../components/Confidence.astro";
+import { figureHtml } from "../lib/figure-html.ts";
+import { t } from "../lib/i18n.ts";
+
+const l = t("en");
+const STATES = ["default", "hover", "focus", "active", "disabled"] as const;
+const TOKENS = [
+  { name: "--ink", note: "text" },
+  { name: "--ink-2", note: "secondary text" },
+  { name: "--accent", note: "report colour" },
+  { name: "--surface", note: "plates" },
+  { name: "--line", note: "rules" },
+  { name: "--sheet", note: "page" },
+];
+const sampleDownload = { kind: "pdf", title: "Summary for Policymakers", href: "https://www.ipcc.ch/report/ar6/wg1/downloads/report/IPCC_AR6_WGI_SPM.pdf", lang: "en", sizeBytes: 3361797, pages: 32 } as const;
+const sampleSlides = { kind: "slides", title: "Headline statements, presentation", href: "#slides-example", lang: "en", sizeBytes: 2400000, slides: 18 } as const;
+const sampleFigures = { kind: "figures", title: "All figures, high resolution", href: "#figures-example", lang: "en", sizeBytes: 12800000, count: 14 } as const;
+---
+
+<Base
+  lang="en"
+  title="UI kit: components and states (IPCC microsite prototype)"
+  description="Every component of the IPCC report microsite template with its states: buttons, cards, figure, lightbox, terms, video, contents. Unofficial prototype."
+  direction="a"
+  ogImage="/og/ui-kit.png"
+  alternates={[{ lang: "en", href: "/ui-kit/" }]}
+>
+  <main id="main" class="wrap kit">
+    <header class="chapter__head">
+      <p class="kicker">Template</p>
+      <h1>UI kit</h1>
+      <p class="sample-note">Components and their states. Switch the direction at the top: every component below takes the theme's tokens, nothing else changes. States are shown side by side; on this page they are forced with a <code>data-state</code> attribute.</p>
+    </header>
+
+    <section class="section" aria-labelledby="k-tokens">
+      <div class="section__head"><h2 id="k-tokens">Tokens</h2><p class="label">Contrast checked on every theme</p></div>
+      <ul class="kit-swatches">
+        {TOKENS.map((token) => (
+          <li><span class="kit-swatch" data-token={token.name}></span><code>{token.name}</code><span class="meta">{token.note}</span></li>
+        ))}
+      </ul>
+      <div class="kit-type">
+        <p class="kicker">Kicker, label size</p>
+        <h3 class="kit-h1">Report title, display</h3>
+        <p class="kit-lead">Headline statement, lead size on the 4px rhythm.</p>
+        <p>Body text at the measure of the direction, 60 to 75 characters a line, with <em class="calibrated">calibrated terms</em> in italics as IPCC typesets them.</p>
+        <p class="meta">Meta text with tabular figures: 1.09 °C, 3.7 mm, 2011–2020</p>
+      </div>
+    </section>
+
+    <section class="section" aria-labelledby="k-buttons">
+      <div class="section__head"><h2 id="k-buttons">Buttons</h2><p class="label">Primary, secondary, ghost</p></div>
+      {(["primary", "secondary", "ghost"] as const).map((variant) => (
+        <div class="kit-row">
+          {STATES.map((state) => (
+            <div class="kit-cell">
+              <button
+                class={`button button--${variant}`}
+                type="button"
+                data-state={state}
+                aria-disabled={state === "disabled" ? "true" : undefined}
+                tabindex={state === "default" ? undefined : -1}
+              >
+                <Icon name="download" />
+                Download
+                <span class="visually-hidden">, {variant} button, {state} state example</span>
+              </button>
+              <span class="label">{state}</span>
+            </div>
+          ))}
+        </div>
+      ))}
+    </section>
+
+    <section class="section" aria-labelledby="k-cards">
+      <div class="section__head"><h2 id="k-cards">Cards</h2><p class="label">One component, three variants</p></div>
+      <h3 class="kit-sub">Download: PDF, figure set, presentation</h3>
+      <ul class="card-grid">
+        <li><Card variant="download" lang="en" download={sampleDownload} /></li>
+        <li><Card variant="download" lang="en" download={sampleFigures} /></li>
+        <li><Card variant="download" lang="en" download={sampleSlides} /></li>
+      </ul>
+      <h3 class="kit-sub">Statement: number with chart, thesis only</h3>
+      <ul class="stat-grid">
+        <li>
+          <Card variant="statement" lang="en" code="A.1.2" text="Global surface temperature was 1.09 [0.95 to 1.20] °C higher in 2011–2020 than 1850–1900." stat={{ value: "1.09", unit: "°C", label: "warmer in 2011–2020 than in 1850–1900", series: [1.59, 1.09, 0.88], seriesLabel: "Land 1.59, global 1.09, ocean 0.88 °C" }} href="/en/wg1/chapter-1/#observed-warming" />
+        </li>
+        <li>
+          <Card variant="statement" lang="en" code="A.2" confidence="high-confidence" text="This has led to widespread adverse impacts and related losses and damages to nature and people (high confidence)." />
+        </li>
+      </ul>
+      <h3 class="kit-sub">Chapter: default and with the [Open] mark (hover, keyboard focus)</h3>
+      <ul class="card-grid">
+        <li><Card variant="chapter" lang="en" href="/en/wg1/chapter-1/" number={1} title="The current state of the climate" description="Observed warming, greenhouse gases, ice, ocean and extremes." diagram="temperature" /></li>
+        <li class="kit-forced-open"><Card variant="chapter" lang="en" href="/en/cities/chapter-1/" number={1} title="Cities in a changing climate" description="What climate change already does to cities." diagram="city" /></li>
+        <li><Card variant="chapter" lang="en" href="/en/wg2/chapter-1/" number={1} title="Observed impacts and adaptation" description="Losses and damages, vulnerability, adaptation." diagram="people" /></li>
+      </ul>
+      <p class="sample-note">Schematics for other chapters: atmosphere and water.</p>
+      <ul class="card-grid kit-plates">
+        <li><Card variant="chapter" lang="en" href="/en/wg1/chapter-1/#water-ice-and-ocean" number={2} title="Water, ice and ocean" description="Schematic: water cycle." diagram="water" /></li>
+        <li><Card variant="chapter" lang="en" href="/en/wg1/chapter-1/#human-influence" number={3} title="Greenhouse gases" description="Schematic: layers of the atmosphere." diagram="atmosphere" /></li>
+      </ul>
+    </section>
+
+    <section class="section" aria-labelledby="k-confidence">
+      <div class="section__head"><h2 id="k-confidence">Confidence and likelihood</h2></div>
+      <p class="kit-row">
+        <ConfidenceLabel level="very-high-confidence" />
+        <ConfidenceLabel level="high-confidence" />
+        <ConfidenceLabel level="medium-confidence" />
+        <ConfidenceLabel level="virtually-certain" />
+        <ConfidenceLabel level="very-likely" />
+        <ConfidenceLabel level="likely" />
+      </p>
+    </section>
+
+    <section class="section prose" aria-labelledby="k-reading">
+      <h2 id="k-reading">Reading aids in the text</h2>
+      <div class="lookup">
+        <p><span class="spm-code">A.1.6</span> There is <a class="term" href="#term-high-confidence" data-term="high-confidence"><em class="calibrated">high confidence</em></a> that oxygen levels have dropped in many upper ocean regions since the mid-20th century. Press the dotted term: the definition starts right after it.</p>
+      </div>
+      <p>A figure reference grows a preview on hover or keyboard focus, and opens the lightbox: <a class="fig-ref" href="#fig-wg1-scenario-warming" data-figure-ref="wg1-scenario-warming">Figure 1.2<span class="fig-ref__card" aria-hidden="true"><img src="/figures/wg1-scenario-warming.svg" alt="" width="240" height="135" loading="lazy" decoding="async" /><span class="fig-ref__title">Figure 1.2. Projected warming by emissions scenario</span></span></a>.</p>
+      <Fragment set:html={figureHtml("wg1-scenario-warming", "en")} />
+      <section class="glossary" aria-labelledby="k-glossary">
+        <h3 id="k-glossary">{l.glossary}</h3>
+        <dl>
+          <dt id="term-high-confidence" tabindex="-1">high confidence</dt>
+          <dd><span data-definition>The second highest of five confidence levels. Each finding is grounded in an evaluation of underlying evidence and agreement.</span> <span class="meta" data-source>IPCC AR6 WGI SPM, footnote 4</span></dd>
+        </dl>
+      </section>
+    </section>
+
+    <section class="section" aria-labelledby="k-video">
+      <div class="section__head"><h2 id="k-video">Video, before the click</h2></div>
+      <Video youtubeId="I1Vx_a6F57Q" title="Climate Change 2021: The Physical Science Basis, trailer" seed="ui-kit" lang="en" videoLang="en" />
+    </section>
+
+    <section class="section" aria-labelledby="k-empty">
+      <div class="section__head"><h2 id="k-empty">Empty state: no official translation</h2></div>
+      <p class="kit-empty"><span class="label">FR · RU</span> {l.notTranslated}</p>
+    </section>
+  </main>
+  <Fragment slot="after">
+    <Lightbox lang="en" />
+    <TermLookup lang="en" />
+  </Fragment>
+</Base>
+
+<style is:global>
+  .kit-row { display: flex; flex-wrap: wrap; gap: var(--space-2) var(--space-3); align-items: center; margin-block-end: var(--space-3); }
+  .kit-cell { display: grid; gap: var(--space-1); justify-items: start; }
+  .kit-sub { margin-block: var(--space-4) var(--space-2); }
+  .kit-swatches { list-style: none; padding: 0; margin: 0 0 var(--space-4); display: grid; gap: var(--space-2); grid-template-columns: repeat(auto-fill, minmax(10rem, 1fr)); }
+  .kit-swatches li { display: grid; gap: 4px; font-size: var(--small-size); line-height: var(--small-leading); }
+  .kit-swatch { display: block; block-size: var(--space-6); border-radius: var(--radius-m); border: 1px solid var(--line); }
+  .kit-swatch[data-token="--ink"] { background: var(--ink); }
+  .kit-swatch[data-token="--ink-2"] { background: var(--ink-2); }
+  .kit-swatch[data-token="--accent"] { background: var(--accent); }
+  .kit-swatch[data-token="--surface"] { background: var(--surface); }
+  .kit-swatch[data-token="--line"] { background: var(--line); }
+  .kit-swatch[data-token="--sheet"] { background: var(--sheet); }
+  .kit-type { display: grid; gap: var(--space-2); max-inline-size: var(--measure); }
+  .kit-h1 { font-size: var(--h1-size); line-height: var(--h1-leading); letter-spacing: var(--display-tracking); }
+  .kit-lead { font-family: var(--font-display); font-size: var(--lead-size); line-height: var(--lead-leading); }
+  .kit-empty { display: flex; gap: var(--space-2); align-items: baseline; padding: var(--space-3); background: var(--surface); border-radius: var(--card-radius); max-inline-size: var(--measure); }
+  .button[data-state="hover"].button--primary { background: color-mix(in oklab, var(--accent), black 14%); }
+  .button[data-state="hover"].button--secondary { background: var(--surface-hover); }
+  .button[data-state="hover"].button--ghost { background: var(--surface); }
+  .button[data-state="focus"] { outline: var(--focus-ring); outline-offset: var(--focus-offset); }
+  .button[data-state="active"] { background: var(--surface-hover); }
+  .button[data-state="active"].button--primary { background: color-mix(in oklab, var(--accent), black 24%); }
+  .kit-forced-open .card { background: var(--surface-hover); }
+  .kit-forced-open .card__state { opacity: 1; }
+  code { font-family: var(--font-label); font-size: 0.875em; }
+</style>

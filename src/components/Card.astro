@@ -1,0 +1,107 @@
+---
+/**
+ * Card: one component, three variants. The whole card is clickable, but there is exactly one
+ * link inside, with a clear name; its ::after covers the card (clickable-card recipe).
+ *   download  - file icon, title, size and page count
+ *   statement - big number or short thesis, small chart, confidence, link to the chapter section
+ *   chapter   - line diagram on a plate, number, title, [OPEN] mark on hover and focus
+ */
+import Icon from "./Icon.astro";
+import Diagram from "./Diagram.astro";
+import ConfidenceLabel from "./Confidence.astro";
+import { sparkBars } from "../lib/charts.ts";
+import { formatBytes, t, type Lang } from "../lib/i18n.ts";
+import type { Confidence, Download } from "../content/schemas.ts";
+
+type Base = { lang: Lang; headingLevel?: "h2" | "h3" | "h4" };
+
+type DownloadProps = Base & { variant: "download"; download: Download };
+
+type StatementProps = Base & {
+  variant: "statement";
+  code: string;
+  text: string;
+  href?: string | undefined;
+  confidence?: Confidence | undefined;
+  stat?: { value: string; unit: string; label: string; series?: number[] | undefined; seriesLabel?: string | undefined } | undefined;
+};
+
+type ChapterProps = Base & {
+  variant: "chapter";
+  href: string;
+  number: number;
+  title: string;
+  description: string;
+  diagram: "temperature" | "atmosphere" | "water" | "city" | "people";
+};
+
+type Props = DownloadProps | StatementProps | ChapterProps;
+
+const props = Astro.props;
+const l = t(props.lang);
+const Heading = props.headingLevel ?? "h3";
+
+const fileMeta = (d: Download): string => {
+  const size = formatBytes(d.sizeBytes, props.lang);
+  if (d.kind === "pdf") return `PDF, ${size}, ${d.pages} ${l.pages}`;
+  if (d.kind === "figures") return `ZIP, ${size}, ${d.count} ${l.figuresCount}`;
+  return `PPTX, ${size}, ${d.slides} ${l.slides}`;
+};
+const ICON = { pdf: "pdf", figures: "figures", slides: "slides" } as const;
+---
+
+{props.variant === "download" && (
+  <article class="card card--download">
+    <span class="card__icon"><Icon name={ICON[props.download.kind]} /></span>
+    <div>
+      <Heading class="card__title">
+        <a class="card__link" href={props.download.href} hreflang={props.download.lang} lang={props.download.lang === props.lang ? undefined : props.download.lang}>
+          {props.download.title}
+        </a>
+      </Heading>
+      <p class="card__meta meta">{fileMeta(props.download)}</p>
+    </div>
+  </article>
+)}
+
+{props.variant === "statement" && (
+  <article class="card card--statement">
+    {props.stat ? (
+      <>
+        <div class="card__stat">
+          <p>
+            <span class="card__stat-value">{props.stat.value}</span>
+            <span class="card__stat-unit">{props.stat.unit}</span>
+          </p>
+          {props.stat.series && <Fragment set:html={sparkBars(props.stat.series, props.stat.series.indexOf(Number.parseFloat(props.stat.value)))} />}
+        </div>
+        <Heading class="card__stat-label">{props.stat.label}</Heading>
+        {props.stat.seriesLabel && <p class="visually-hidden">{props.stat.seriesLabel}</p>}
+        <blockquote class="card__quote"><p>{props.text}</p></blockquote>
+      </>
+    ) : (
+      <blockquote class="card__thesis"><p>{props.text}</p></blockquote>
+    )}
+    <div class="card__foot">
+      <span class="label">SPM {props.code}</span>
+      {props.confidence && <ConfidenceLabel level={props.confidence} />}
+    </div>
+    {props.href && (
+      <a class="card__link label" href={props.href}>
+        {l.openSection} <span class="visually-hidden">: SPM {props.code}</span>
+      </a>
+    )}
+  </article>
+)}
+
+{props.variant === "chapter" && (
+  <article class="card card--chapter">
+    <div class="card__plate"><Diagram kind={props.diagram} /></div>
+    <div class="card__body">
+      <p class="label">{l.chapter} {props.number}</p>
+      <Heading class="card__title"><a class="card__link" href={props.href}>{props.title}</a></Heading>
+      <p class="card__meta meta">{props.description}</p>
+    </div>
+    <span class="card__state label" aria-hidden="true">[Open]</span>
+  </article>
+)}

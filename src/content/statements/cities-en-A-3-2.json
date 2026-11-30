@@ -1,0 +1,13 @@
+{
+  "report": "cities",
+  "lang": "en",
+  "code": "A.3.2",
+  "text": "Ecosystem-based adaptation approaches such as urban greening, restoration of wetlands and upstream forest ecosystems have been effective in reducing flood risks and urban heat (high confidence).",
+  "confidence": "high-confidence",
+  "chapterAnchor": "adaptation-in-cities",
+  "source": {
+    "document": "IPCC AR6 Synthesis Report, Climate Change 2023. Summary for Policymakers",
+    "url": "https://www.ipcc.ch/report/ar6/syr/downloads/report/IPCC_AR6_SYR_SPM.pdf",
+    "section": "A.3.2"
+  }
+}
