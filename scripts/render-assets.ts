@@ -23,9 +23,9 @@ const FONTS = `
 type FigureJson = { number: string; title: string; credit: string; chart: ChartKind };
 
 const THEMES = {
-  a: { bg: "#fcfcfc", ink: "#16181d", ink2: "#4b505a", accent: "#1f5fa8", line: "rgba(22,24,29,0.18)", display: '"Source Serif 4"', label: '"IBM Plex Mono"' },
-  b: { bg: "#ffffff", ink: "#111827", ink2: "#4b5563", accent: "#0f766e", line: "rgba(17,24,39,0.16)", display: '"IBM Plex Sans"', label: '"IBM Plex Mono"' },
-  c: { bg: "#9a3412", ink: "#ffffff", ink2: "rgba(255,255,255,0.86)", accent: "#ffffff", line: "rgba(255,255,255,0.3)", display: '"Unbounded"', label: '"Manrope"' },
+  a: { bg: "#fbfcfd", ink: "#393745", ink2: "#5c5c6a", accent: "#2367a1", line: "rgba(57,55,69,0.18)", display: '"Source Serif 4"', label: '"IBM Plex Mono"' },
+  b: { bg: "#ffffff", ink: "#393745", ink2: "#5c5c6a", accent: "#107460", line: "rgba(57,55,69,0.16)", display: '"IBM Plex Sans"', label: '"IBM Plex Mono"' },
+  c: { bg: "#9e441d", ink: "#ffffff", ink2: "rgba(255,255,255,0.86)", accent: "#ffffff", line: "rgba(255,255,255,0.3)", display: '"Unbounded"', label: '"Manrope"' },
 } as const;
 
 type Og = { file: string; kicker: string; title: string; seed: string; direction: keyof typeof THEMES };

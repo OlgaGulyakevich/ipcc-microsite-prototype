@@ -25,7 +25,7 @@ const FILE_STYLE = `
   .chart-grid { stroke: #d9dde3; stroke-width: 1; }
   .chart-axis { fill: #4a5361; font: 14px "IBM Plex Sans", Arial, sans-serif; }
   .chart-value { fill: #1b2230; font: 600 15px "IBM Plex Sans", Arial, sans-serif; }
-  .chart-bar { fill: #1f5fa8; }
+  .chart-bar { fill: #2367a1; }
   .chart-range { stroke: #1b2230; stroke-width: 1.5; }
   .chart-line { fill: none; stroke-width: 2.5; stroke-linecap: round; stroke-linejoin: round; }
   .chart-dot { stroke: #ffffff; stroke-width: 2; }
