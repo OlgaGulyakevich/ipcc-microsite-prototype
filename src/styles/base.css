@@ -10,6 +10,11 @@ html {
   text-size-adjust: 100%;
   font-synthesis: none; /* no fake italics or bold: a missing file shows at once */
   scroll-padding-block-start: var(--space-4);
+  /* A focused link or a jumped-to heading never lands under the haze at the bottom (or the pill). */
+  scroll-padding-block-end: 72px;
+}
+@media (max-width: 63.99rem) {
+  html:has([data-reader-bar]) { scroll-padding-block-end: 120px; }
 }
 
 /* Jumps within a page glide, so the reader sees where the contents or the arrow took them. Not
@@ -152,6 +157,9 @@ strong { font-weight: 600; }
 }
 .site-header__brand { min-inline-size: 0; }
 .site-header__report { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+@media (max-width: 39.99rem) {
+  .site-header__report { white-space: normal; } /* a long report name wraps on a phone instead of being cut */
+}
 .site-header__tools {
   display: flex;
   flex-direction: column;

@@ -4,9 +4,9 @@
   "code": "B.1",
   "text": "Global surface temperature will continue to increase until at least mid-century under all emissions scenarios considered. Global warming of 1.5°C and 2°C will be exceeded during the 21st century unless deep reductions in CO₂ and other greenhouse gas emissions occur in the coming decades.",
   "stat": {
-    "value": "1.5",
+    "value": "1.5–1.6",
     "unit": "°C",
-    "label": "best estimate for 2021–2040 in every scenario",
+    "label": "best estimate for 2021–2040, across all five scenarios",
     "series": [
       1.5,
       2.0,

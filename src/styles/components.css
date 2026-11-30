@@ -404,6 +404,7 @@ em.calibrated { font-style: italic; }
     max-inline-size: 22rem;
     max-block-size: 60svh;
     overflow: auto;
+    overscroll-behavior: contain; /* the end of the menu does not scroll the chapter behind it */
     padding: var(--space-1);
     border: 1px solid var(--line);
     border-radius: var(--card-radius);
@@ -428,7 +429,9 @@ em.calibrated { font-style: italic; }
     text-decoration: none;
   }
   .reader-menu li:first-child a { color: var(--ink); }
-  .reader-menu a[aria-current="true"] { color: var(--accent); }
+  /* The current section: a dot as well as the colour (colour alone is 1.4:1 against the rest). */
+  .reader-menu a[aria-current="true"] { color: var(--accent); gap: var(--space-1); }
+  .reader-menu a[aria-current="true"]::before { content: ""; flex: none; inline-size: 8px; block-size: 8px; border-radius: 50%; background: currentColor; }
   .reader-menu a:focus-visible { outline: var(--focus-ring); outline-offset: -2px; }
   /* The last lines of the page stay readable above the pill. */
   body:has([data-reader-bar]) .site-footer { padding-block-end: calc(104px + env(safe-area-inset-bottom)); }
@@ -473,9 +476,9 @@ em.calibrated { font-style: italic; }
 .chart .chart-dot { stroke: var(--sheet); stroke-width: 2; }
 .chart .chart-observed { fill: var(--ink); }
 .chart .chart-label { font: 600 13px var(--font-text); }
-.chart .s-ssp-1 { stroke: #0a7f99; } .chart .f-ssp-1 { fill: #0a7f99; }
+.chart .s-ssp-1 { stroke: #08758d; } .chart .f-ssp-1 { fill: #08758d; }
 .chart .s-ssp-2 { stroke: #173c66; } .chart .f-ssp-2 { fill: #173c66; }
-.chart .s-ssp-3 { stroke: #b45f06; } .chart .f-ssp-3 { fill: #b45f06; }
+.chart .s-ssp-3 { stroke: #a85805; } .chart .f-ssp-3 { fill: #a85805; }
 .chart .s-ssp-4 { stroke: #c81d25; } .chart .f-ssp-4 { fill: #c81d25; }
 .chart .s-ssp-5 { stroke: #7a1518; } .chart .f-ssp-5 { fill: #7a1518; }
 
@@ -660,8 +663,10 @@ em.calibrated { font-style: italic; }
   .lightbox__inner { grid-template-rows: auto auto auto; block-size: auto; padding: var(--space-2); }
   .lightbox__actions { flex-basis: 100%; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .lightbox__actions .button { padding-inline: var(--space-1); }
-  .lightbox__chart { min-block-size: 0; }
-  .lightbox__chart svg { position: static; block-size: auto; }
+  /* The chart at its own size, 13–15px text, scrolled sideways: shrunk to the phone, its labels
+     were 6–7px, and reading a figure large is what the lightbox is for. */
+  .lightbox__chart { min-block-size: 0; overflow-x: auto; overscroll-behavior-x: contain; }
+  .lightbox__chart svg { position: static; block-size: auto; min-inline-size: 640px; }
 }
 
 @media (prefers-reduced-motion: no-preference) {
@@ -807,6 +812,7 @@ em.calibrated { font-style: italic; }
   inset-block-start: 0;
   z-index: 5;
   display: grid;
+  grid-template-columns: minmax(0, 1fr); /* at 320px the select pushed the panel past the screen */
   gap: var(--space-1);
   padding: var(--space-3) var(--space-4);
   border-radius: var(--card-radius);
@@ -844,16 +850,20 @@ html:not([data-js]) .switcher { display: none; }
 }
 .switcher .seg__item input:checked + span { background: #f4f5f7; color: #16181d; }
 .switcher .seg__item input:focus-visible + span { outline: 2px solid #f4f5f7; outline-offset: 2px; }
-.switcher__field { display: flex; align-items: center; gap: var(--space-1); }
+.switcher__field { display: flex; align-items: center; gap: var(--space-1); min-inline-size: 0; max-inline-size: 100%; }
+.switcher__field select { min-inline-size: 0; flex: 0 1 auto; }
 .switcher select {
   min-block-size: 32px;
-  max-inline-size: 15rem;
+  max-inline-size: min(15rem, 100%);
   padding-inline: var(--space-1);
   border: 1px solid rgb(255 255 255 / 0.28);
   border-radius: var(--radius-m);
   background: #16181d;
   color: #f4f5f7;
   font: inherit;
+}
+@media (hover: none) {
+  .switcher select { font-size: max(16px, 1em); } /* iOS zooms the page into a smaller field */
 }
 .switcher select:focus-visible { outline: 2px solid #f4f5f7; outline-offset: 2px; }
 

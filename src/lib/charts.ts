@@ -29,8 +29,8 @@ const FILE_STYLE = `
   .chart-range { stroke: #1b2230; stroke-width: 1.5; }
   .chart-line { fill: none; stroke-width: 2.5; stroke-linecap: round; stroke-linejoin: round; }
   .chart-dot { stroke: #ffffff; stroke-width: 2; }
-  .s-ssp-1 { stroke: #0a7f99; } .s-ssp-2 { stroke: #173c66; } .s-ssp-3 { stroke: #b45f06; } .s-ssp-4 { stroke: #c81d25; } .s-ssp-5 { stroke: #7a1518; }
-  .f-ssp-1 { fill: #0a7f99; } .f-ssp-2 { fill: #173c66; } .f-ssp-3 { fill: #b45f06; } .f-ssp-4 { fill: #c81d25; } .f-ssp-5 { fill: #7a1518; }
+  .s-ssp-1 { stroke: #08758d; } .s-ssp-2 { stroke: #173c66; } .s-ssp-3 { stroke: #a85805; } .s-ssp-4 { stroke: #c81d25; } .s-ssp-5 { stroke: #7a1518; }
+  .f-ssp-1 { fill: #08758d; } .f-ssp-2 { fill: #173c66; } .f-ssp-3 { fill: #a85805; } .f-ssp-4 { fill: #c81d25; } .f-ssp-5 { fill: #7a1518; }
   .chart-label { font: 600 13px "IBM Plex Sans", Arial, sans-serif; }
   .chart-credit { fill: #4a5361; font: 11px "IBM Plex Sans", Arial, sans-serif; }
 `;

@@ -27,6 +27,7 @@ const labels = { source: t(lang).source, back: t(lang).backToText };
   const TYPE_STEP_MS = 12;
   const TYPE_MAX_MS = 1600;
   let openBox: HTMLElement | null = null;
+  let openTerm: HTMLElement | null = null;
 
   const definitionFor = (id: string): { text: string; source: string } | null => {
     const dd = document.querySelector(`#term-${CSS.escape(id)} + dd`);
@@ -40,8 +41,12 @@ const labels = { source: t(lang).source, back: t(lang).backToText };
     const layer = box.querySelector(".lookup__layer");
     const from = box.offsetHeight;
     box.dataset["open"] = "false";
-    box.querySelector<HTMLElement>(".term[aria-expanded]")?.setAttribute("aria-expanded", "false");
-    if (openBox === box) openBox = null;
+    box.querySelectorAll<HTMLElement>(".term[aria-expanded]").forEach((term) => term.setAttribute("aria-expanded", "false"));
+    delete box.dataset["term"];
+    if (openBox === box) {
+      openBox = null;
+      openTerm = null;
+    }
     if (!layer) return;
     // Measure the height without the definition, then shrink to it and remove the layer.
     layer.remove();
@@ -146,7 +151,9 @@ const labels = { source: t(lang).source, back: t(lang).backToText };
     box.dataset["open"] = "true";
     growFrom(box, before, mode);
     term.setAttribute("aria-expanded", "true");
+    box.dataset["term"] = id;
     openBox = box;
+    openTerm = term;
   };
 
   const handleTermClick = (event: MouseEvent): void => {
@@ -156,18 +163,21 @@ const labels = { source: t(lang).source, back: t(lang).backToText };
     if (!box) return;
     event.preventDefault();
     const wasOpen = box.dataset["open"] === "true";
+    const sameTerm = box.dataset["term"] === term.dataset["term"];
     const mode = modeOf(event);
     if (openBox && openBox !== box) close(openBox, mode);
-    if (wasOpen) {
+    if (wasOpen && sameTerm) {
       close(box, mode);
       return;
     }
+    // Another term of the same paragraph: its definition replaces the open one at once.
+    if (wasOpen) close(box, "keyboard");
     open(box, term, mode);
   };
 
   const handleKeyDown = (event: KeyboardEvent): void => {
     if (event.key !== "Escape" || !openBox) return;
-    const term = openBox.querySelector<HTMLElement>(".lookup__text .term");
+    const term = openTerm;
     close(openBox, "keyboard");
     term?.focus();
   };
@@ -175,18 +185,20 @@ const labels = { source: t(lang).source, back: t(lang).backToText };
   document.querySelectorAll<HTMLElement>(".lookup").forEach((box) => {
     const paragraph = box.querySelector("p");
     paragraph?.classList.add("lookup__text");
-    const term = paragraph?.querySelector<HTMLElement>(".term");
-    if (!term) return;
-    term.setAttribute("role", "button");
-    term.setAttribute("aria-expanded", "false");
-    term.setAttribute("aria-controls", `def-${term.dataset["term"] ?? ""}`);
-    term.addEventListener("click", handleTermClick);
-    term.addEventListener("keydown", (event) => {
-      // A link answers Enter only; as a button it answers Space too.
-      if (event.key === " ") {
-        event.preventDefault();
-        term.click();
-      }
+    // Every term of the paragraph opens in the line: one that looks the same must act the same
+    // (before, only the first did, and the next one jumped to the glossary far below).
+    paragraph?.querySelectorAll<HTMLElement>(".term").forEach((term) => {
+      term.setAttribute("role", "button");
+      term.setAttribute("aria-expanded", "false");
+      term.setAttribute("aria-controls", `def-${term.dataset["term"] ?? ""}`);
+      term.addEventListener("click", handleTermClick);
+      term.addEventListener("keydown", (event) => {
+        // A link answers Enter only; as a button it answers Space too.
+        if (event.key === " ") {
+          event.preventDefault();
+          term.click();
+        }
+      });
     });
   });
   document.addEventListener("keydown", handleKeyDown);
