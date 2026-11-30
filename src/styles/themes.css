@@ -217,3 +217,14 @@
 [data-direction="c"] .card__icon { background: var(--sheet); }
 /* Unbounded is for short display lines; a thesis of three lines reads better in Manrope. */
 [data-direction="c"] .card__thesis { font-family: var(--font-text); font-weight: 600; }
+/* C reads in short theses under a large cover, B in numbers: here every statement is its thesis.
+   The number stays in the quoted sentence, so nothing from the report is lost. */
+[data-direction="c"] .card--statement > :is(.card__stat, .card__stat-label) { display: none; }
+[data-direction="c"] .card--statement > .card__quote {
+  grid-row: 1 / 4;
+  font-family: var(--font-text);
+  font-weight: 600;
+  font-size: var(--text-size);
+  line-height: var(--text-leading);
+  color: var(--ink);
+}

@@ -105,6 +105,25 @@
 .card__action svg { inline-size: 16px; block-size: 16px; }
 .card__foot { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-1) var(--space-2); margin: auto 0 0; padding-block-start: var(--space-1); }
 
+/* Cards in a row share their rows: number, what it means, quote, code, action. Each row is as tall as
+   its tallest cell in the row, so a unit that wraps or a missing confidence level never shifts the
+   neighbours. Five rows per card; the space between cards stays the grid's own gap. */
+@supports (grid-template-rows: subgrid) {
+  .stat-grid > li,
+  .stat-grid > li > .card--statement {
+    grid-row: span 5;
+    display: grid;
+    grid-template-rows: subgrid;
+    row-gap: var(--space-2);
+  }
+  .card--statement > .card__stat { grid-row: 1; }
+  .card--statement > .card__stat-label { grid-row: 2; }
+  .card--statement > .card__quote { grid-row: 3; }
+  .card--statement > .card__thesis { grid-row: 1 / 4; }
+  .card--statement > .card__foot { grid-row: 4; margin: 0; align-self: start; }
+  .card--statement > .card__action { grid-row: 5; align-self: start; }
+}
+
 /* Confidence: words first, the dots only repeat them (colour is never the only cue). */
 .confidence {
   display: inline-flex;
