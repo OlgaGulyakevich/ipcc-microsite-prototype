@@ -97,17 +97,6 @@ strong { font-weight: 600; }
 }
 .skip-link:focus-visible { transform: none; }
 
-.disclaimer {
-  margin: 0;
-  padding: var(--space-1) var(--gutter);
-  background: var(--ink);
-  color: var(--sheet);
-  font-family: var(--font-label);
-  font-size: var(--label-size);
-  line-height: var(--label-leading);
-  letter-spacing: 0.02em;
-  text-align: center;
-}
 
 .sheet {
   background: var(--sheet);

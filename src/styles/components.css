@@ -417,26 +417,57 @@ em.calibrated { font-style: italic; }
 .video__frame iframe { position: absolute; inset: 0; inline-size: 100%; block-size: 100%; border: 0; }
 .video__note { font-size: var(--small-size); line-height: var(--small-leading); color: var(--ink-2); }
 
-/* ---------- Direction and type pair controls ---------- */
+/* ---------- Prototype bar: notice and preview controls ----------
+   Fixed colours, not theme tokens: it belongs to the prototype, not to any report theme.
+   Its height never depends on text width, so a font swap cannot push the page (CLS). */
+.proto-bar {
+  background: #16181d;
+  color: #f4f5f7;
+  font-family: "IBM Plex Mono", ui-monospace, monospace;
+  font-size: 0.8125rem;
+  line-height: 1.25rem;
+}
+.proto-bar__inner {
+  display: grid;
+  gap: var(--space-1);
+  padding-block: var(--space-1);
+}
+@media (min-width: 64rem) {
+  .proto-bar__inner { grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: var(--space-3); }
+}
+.proto-bar__note { margin: 0; letter-spacing: 0.02em; }
+
 /* They need JavaScript, so without it they are not shown at all. */
 html:not([data-js]) .switcher { display: none; }
-.switcher { display: flex; flex-direction: column; align-items: start; gap: var(--space-2); max-inline-size: 100%; }
-@media (min-width: 40rem) { .switcher { flex-direction: row; align-items: end; } }
-.switcher .seg__track { flex-wrap: nowrap; }
-.switcher .seg__item span { white-space: nowrap; }
-.switcher select { max-inline-size: 15rem; }
-.switcher .seg { margin: 0; }
-.switcher select {
-  min-block-size: 36px;
+.switcher { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-1) var(--space-3); }
+.switcher .seg { display: flex; align-items: center; gap: var(--space-1); margin: 0; }
+.switcher legend { float: left; margin: 0 var(--space-1) 0 0; padding: 0; }
+.switcher .label { color: #c9ccd3; font-family: inherit; }
+.switcher .seg__track { flex-wrap: nowrap; gap: 2px; }
+.switcher .seg__item span {
+  min-block-size: 32px;
   padding-inline: var(--space-1);
-  border: 1px solid var(--line);
-  border-radius: var(--radius-m);
-  background: var(--sheet);
-  color: var(--ink);
-  font: 500 var(--label-size) / var(--label-leading) var(--font-label);
+  border-color: rgb(255 255 255 / 0.28);
+  background: transparent;
+  color: #f4f5f7;
+  font-family: inherit;
+  white-space: nowrap;
 }
-.switcher__field { display: grid; gap: 4px; }
-.switcher__hint { font-size: 12px; line-height: 16px; color: var(--ink-2); max-inline-size: 22rem; }
+.switcher .seg__item input:hover + span { background: rgb(255 255 255 / 0.10); }
+.switcher .seg__item input:checked + span { background: #f4f5f7; border-color: #f4f5f7; color: #16181d; }
+.switcher .seg__item input:focus-visible + span { outline: 2px solid #f4f5f7; outline-offset: 2px; }
+.switcher__field { display: flex; align-items: center; gap: var(--space-1); }
+.switcher select {
+  min-block-size: 32px;
+  max-inline-size: 15rem;
+  padding-inline: var(--space-1);
+  border: 1px solid rgb(255 255 255 / 0.28);
+  border-radius: var(--radius-m);
+  background: #16181d;
+  color: #f4f5f7;
+  font: inherit;
+}
+.switcher select:focus-visible { outline: 2px solid #f4f5f7; outline-offset: 2px; }
 
 /* ---------- Report list (site home) ---------- */
 .report-list { display: grid; gap: var(--space-3); grid-template-columns: repeat(auto-fit, minmax(min(100%, 20rem), 1fr)); list-style: none; padding: 0; margin: 0; }

@@ -1,0 +1,91 @@
+---
+// Everything that belongs to the prototype, not to the report site, in one dark strip:
+// the "Unofficial prototype" line and the preview controls (direction, type pair).
+// The header below it stays the report's own.
+import { t } from "../lib/i18n.ts";
+import type { Direction } from "../content/schemas.ts";
+
+type Props = { direction: Direction };
+const { direction } = Astro.props;
+const l = t("en");
+
+const DIRECTIONS: { id: Direction; name: string }[] = [
+  { id: "a", name: "A Editorial" },
+  { id: "b", name: "B Data" },
+  { id: "c", name: "C Cover" },
+];
+const PAIRS = [
+  { id: "auto", name: "Recommended pair" },
+  { id: "serif", name: "Source Serif 4 + IBM Plex Mono" },
+  { id: "plex", name: "IBM Plex Sans + IBM Plex Mono" },
+  { id: "city", name: "Manrope + Unbounded" },
+];
+---
+
+<aside class="proto-bar" lang="en" aria-label="Prototype notice and theme preview">
+  <div class="proto-bar__inner wrap">
+    <p class="proto-bar__note">{l.disclaimer}</p>
+    <form class="switcher" data-switcher data-default={direction} lang="en" aria-label="Theme preview">
+      <fieldset class="seg">
+        <legend class="label">{l.direction}</legend>
+        <div class="seg__track">
+          {DIRECTIONS.map((d) => (
+            <label class="seg__item">
+              <input type="radio" name="direction" value={d.id} checked={d.id === direction} />
+              <span>{d.name}</span>
+            </label>
+          ))}
+        </div>
+      </fieldset>
+      <label class="switcher__field">
+        <span class="label">{l.typePair}</span>
+        <select name="type">
+          {PAIRS.map((p) => <option value={p.id}>{p.name}</option>)}
+        </select>
+      </label>
+    </form>
+  </div>
+</aside>
+
+<script>
+  // Direction and type pair preview. The report's own direction is the default; a choice here
+  // lasts for the session so a chapter can be read in another direction too.
+  const form = document.querySelector<HTMLFormElement>("[data-switcher]");
+  const root = document.documentElement;
+
+  const store = (key: string, value: string | null): void => {
+    try {
+      if (value === null) sessionStorage.removeItem(key);
+      else sessionStorage.setItem(key, value);
+    } catch {
+      // Storage can be blocked (private mode); the choice then lasts until the next page only.
+      root.dataset["storage"] = "off";
+    }
+  };
+
+  if (form) {
+    const fallback = form.dataset["default"] ?? "a";
+    const radios = form.querySelectorAll<HTMLInputElement>('input[name="direction"]');
+    const select = form.querySelector<HTMLSelectElement>('select[name="type"]');
+    radios.forEach((radio) => {
+      radio.checked = radio.value === (root.dataset["direction"] ?? fallback);
+    });
+    if (select) select.value = root.dataset["type"] ?? "auto";
+
+    const handleDirectionChange = (event: Event): void => {
+      const input = event.target;
+      if (!(input instanceof HTMLInputElement) || input.name !== "direction") return;
+      root.dataset["direction"] = input.value;
+      store("ipcc-direction", input.value === fallback ? null : input.value);
+    };
+    const handleTypeChange = (): void => {
+      if (!select) return;
+      if (select.value === "auto") delete root.dataset["type"];
+      else root.dataset["type"] = select.value;
+      store("ipcc-type", select.value === "auto" ? null : select.value);
+    };
+    form.addEventListener("change", handleDirectionChange);
+    select?.addEventListener("change", handleTypeChange);
+    form.addEventListener("submit", (event) => event.preventDefault());
+  }
+</script>

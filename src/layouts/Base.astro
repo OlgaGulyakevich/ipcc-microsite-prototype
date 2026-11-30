@@ -5,6 +5,7 @@ import "../styles/themes.css";
 import "../styles/base.css";
 import "../styles/components.css";
 import Header from "../components/Header.astro";
+import PrototypeBar from "../components/PrototypeBar.astro";
 import { t, type Lang } from "../lib/i18n.ts";
 import type { Direction } from "../content/schemas.ts";
 
@@ -94,9 +95,9 @@ const FONTS_FOR: Record<Direction, string[]> = {
   </head>
   <body>
     <a class="skip-link" href="#main">{l.skip}</a>
-    <aside class="disclaimer" lang="en" aria-label="Prototype notice"><p>{t("en").disclaimer}</p></aside>
+    <PrototypeBar direction={direction} />
     <div class="sheet">
-      <Header lang={lang} homeHref={homeHref} homeLabel={homeLabel} alternates={alternates} direction={direction} />
+      <Header lang={lang} homeHref={homeHref} homeLabel={homeLabel} alternates={alternates} />
       <slot />
       <footer class="site-footer wrap">
         <p lang="en">
