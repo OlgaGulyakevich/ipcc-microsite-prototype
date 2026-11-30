@@ -72,6 +72,7 @@ const sampleFigures = { kind: "figures", title: "All figures, high resolution", 
               <button
                 class={`button button--${variant}`}
                 type="button"
+                data-press="large"
                 data-state={state}
                 aria-disabled={state === "disabled" ? "true" : undefined}
                 tabindex={state === "default" ? undefined : -1}
@@ -183,6 +184,8 @@ const sampleFigures = { kind: "figures", title: "All figures, high resolution", 
   .button[data-state="hover"].button--primary { background: color-mix(in oklab, var(--accent), black 14%); }
   .button[data-state="hover"].button--secondary { background: var(--surface-hover); }
   .button[data-state="hover"].button--ghost { background: var(--surface); }
+  .button[data-state="hover"] { transform: scale(1.05); }
+  .button[data-state="active"] { transform: scale(0.97); }
   .button[data-state="focus"] { outline: var(--focus-ring); outline-offset: var(--focus-offset); }
   .button[data-state="active"] { background: var(--surface-hover); }
   .button[data-state="active"].button--primary { background: color-mix(in oklab, var(--accent), black 24%); }

@@ -1,0 +1,98 @@
+/* Press physics: one description for everything that is pressed; a component sets data-press.
+   Ported from the author's own system (UGC portfolio, interactions.css) and the press overlay
+   recipe: two channels of one press.
+     force   - the thing gives under the finger: transform
+     contact - the pad meets the glass: an overlay between the fill and the text, opacity 0 -> 0.08
+   Hover is a hint, press is the answer.
+
+   data-press="large"   text buttons: hover grows 1.05, press 0.97 (0.95 by finger)
+   data-press="compact" chips, tabs, small links: hover is colour only; a mouse press moves 2px
+                        down in whole pixels (scale would re-raster 13px text), a finger 0.9
+   data-press="surface" cards: contact only. Scale on a card 400px wide moves its edges 12px,
+                        which reads as a jolt, not a press
+
+   Press fast, release soft: down in --dur-press, back in --dur-release (small bodies faster). */
+
+[data-press] {
+  position: relative;
+  isolation: isolate; /* the overlay sits between the fill and the text, not under the element */
+  -webkit-tap-highlight-color: transparent;
+}
+[data-press="large"],
+[data-press="compact"] {
+  transition: transform var(--dur-release) var(--ease-out), background-color var(--dur-press) var(--ease-out), border-color var(--dur-press) var(--ease-out), color var(--dur-press) var(--ease-out);
+  transform: translateZ(0); /* the layer lives all the time: no re-raster on every frame */
+  will-change: transform;
+  backface-visibility: hidden;
+}
+[data-press="compact"] { transition-duration: var(--dur-release-small), var(--dur-press), var(--dur-press), var(--dur-press); }
+
+/* Contact: the overlay takes the element's own text colour, so a light button darkens
+   and the dark strip lightens, with one rule. */
+[data-press]::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  border-radius: inherit;
+  background: currentColor;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity var(--dur-release-small) var(--ease-out);
+}
+[data-press]:active::before { opacity: 0.08; transition-duration: var(--dur-press); }
+/* White text on the accent would lighten it: a lighter press reads as a highlight, not contact. */
+.button--primary[data-press]::before { background: #000000; }
+.button--primary[data-press]:active::before { opacity: 0.15; }
+[data-press="surface"]:active::before { opacity: 0.05; }
+
+@media (hover: hover) and (pointer: fine) {
+  [data-press="large"]:hover { transform: scale(1.05) translateZ(0); }
+  /* :hover:active, not :active: the mouse moves it in whole pixels; the keyboard and the finger
+     get the scale below, from rest */
+  [data-press="compact"]:hover:active { transform: translateY(2px) translateZ(0); }
+}
+
+[data-press]:active { transition-duration: var(--dur-press); }
+[data-press="large"]:active { transform: scale(0.97) translateZ(0); }
+[data-press="compact"]:active { transform: scale(0.92) translateZ(0); }
+
+/* A finger has no hover: from rest to press is half the way, so the press goes deeper. */
+@media (hover: none) {
+  [data-press="large"]:active { transform: scale(0.95) translateZ(0); }
+  [data-press="compact"]:active { transform: scale(0.9) translateZ(0); }
+}
+
+/* Chips: an invisible radio lies over the pill, so the radio is what is pressed. :active reaches
+   the label (its ancestor) and not the pill beside it; the label hands the press on. */
+/* The pill's own transition (.seg__item span) outweighs [data-press]; restate it here. */
+.seg .seg__item > [data-press] { transition: transform var(--dur-release-small) var(--ease-out), background-color var(--dur-press) var(--ease-out); }
+.seg__item:active > [data-press]::before { opacity: 0.08; transition-duration: var(--dur-press); }
+.seg__item:active > [data-press="compact"] { transform: scale(0.92) translateZ(0); transition-duration: var(--dur-press); }
+@media (hover: hover) and (pointer: fine) {
+  .seg__item:hover:active > [data-press="compact"] { transform: translateY(2px) translateZ(0); }
+}
+@media (hover: none) {
+  .seg__item:active > [data-press="compact"] { transform: scale(0.9) translateZ(0); }
+}
+
+/* The play button: the circle gives, the link over the whole poster stays put. */
+.video__icon { transition: transform var(--dur-release-small) var(--ease-out), background-color var(--dur-press) var(--ease-out); }
+.video__play:active .video__icon { transform: scale(0.92); transition-duration: var(--dur-press); }
+@media (hover: none) {
+  .video__play:active .video__icon { transform: scale(0.9); }
+}
+
+/* Reduced motion: no scale and no shift, but the press still answers. Contact stays (it is a
+   change of density, not movement); the play circle dims instead of shrinking. */
+@media (prefers-reduced-motion: reduce) {
+  [data-press],
+  [data-press]:hover,
+  [data-press]:active,
+  .seg__item:active > [data-press],
+  .seg__item:hover:active > [data-press] {
+    transform: none;
+    will-change: auto;
+  }
+  .video__play:active .video__icon { transform: none; opacity: 0.7; }
+}

@@ -1,11 +1,13 @@
 ---
 import "../styles/tokens.css";
-import { withBase } from "../lib/base.ts";
+import { withBase, withoutBase } from "../lib/base.ts";
 import "../styles/themes.css";
 import "../styles/base.css";
 import "../styles/components.css";
+import "../styles/interactions.css";
 import Header from "../components/Header.astro";
 import PrototypeBar from "../components/PrototypeBar.astro";
+import Icon from "../components/Icon.astro";
 import { t, type Lang } from "../lib/i18n.ts";
 import type { Direction } from "../content/schemas.ts";
 
@@ -26,6 +28,9 @@ const { lang, title, description, direction, ogImage, alternates = [], homeHref 
 const l = t(lang);
 const site = Astro.site ?? new URL("http://localhost:4321");
 const canonical = new URL(Astro.url.pathname, site).href;
+const isOverview = withoutBase(Astro.url.pathname) === "/";
+// The kit opens in the theme of the page the reader came from.
+const kitHref = withBase(direction === "a" ? "/ui-kit/" : `/ui-kit/?direction=${direction}`);
 const og = new URL(ogImage, site).href;
 // Self-hosted fonts. Declared here, not in the stylesheet, so their address follows the base path.
 const FONT_FACES: [string, string, string, string][] = [
@@ -99,11 +104,16 @@ const FONTS_FOR: Record<Direction, string[]> = {
       <Header lang={lang} homeHref={homeHref} homeLabel={homeLabel} alternates={alternates} />
       <slot />
       <footer class="site-footer wrap">
+        {!isOverview && (
+          <p class="site-footer__back" lang="en">
+            <a class="button button--secondary" href={withBase("/")} data-press="large"><span class="site-footer__arrow"><Icon name="arrow" /></span>Back to the overview</a>
+          </p>
+        )}
         <p lang="en">
           {t("en").disclaimer} Built by Olga Gulyakevich as a working sample for the IPCC report microsites consultancy (WMO). No IPCC or WMO logos are used. Statements are quoted from IPCC reports with their codes and source links; charts are redrawn from IPCC data and labelled as such.
         </p>
         <p lang="en">
-          Fonts: Source Serif 4, IBM Plex Sans and Mono, Manrope, Unbounded, all under the SIL Open Font License, served from this site. <a href={withBase("/ui-kit/")}>UI kit</a>.
+          Fonts: Source Serif 4, IBM Plex Sans and Mono, Manrope, Unbounded, all under the SIL Open Font License, served from this site. <a href={kitHref}>UI kit in this theme</a>.
         </p>
       </footer>
     </div>

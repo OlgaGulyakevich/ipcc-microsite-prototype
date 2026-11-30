@@ -85,7 +85,8 @@
 
 /* Statement variant */
 .card--statement { gap: var(--space-2); }
-.card__stat { display: flex; align-items: end; justify-content: space-between; gap: var(--space-2); }
+/* Number and unit on one baseline; a unit too long for the line moves under the number whole. */
+.card__stat { display: flex; flex-wrap: wrap; align-items: baseline; column-gap: var(--space-1); margin: 0; }
 .card__stat-value {
   font-family: var(--font-display);
   font-size: var(--stat-size);
@@ -95,18 +96,14 @@
   font-variant-numeric: tabular-nums;
   white-space: nowrap;
 }
-.card__stat p { display: flex; flex-wrap: wrap; align-items: baseline; column-gap: var(--space-1); } /* a long unit wraps whole, under the number */
 .card__stat-unit { font-size: var(--small-size); line-height: var(--small-leading); color: var(--ink-2); letter-spacing: 0; white-space: nowrap; }
-.card__stat-label { font-size: var(--small-size); line-height: var(--small-leading); font-weight: 500; }
+.card__stat-label { font-family: var(--font-text); font-size: var(--text-size); line-height: var(--text-leading); font-weight: 600; letter-spacing: 0; text-wrap: balance; } /* what the number means: read second, so it is ink, not grey */
 .card__quote { margin: 0; font-size: var(--small-size); line-height: var(--small-leading); color: var(--ink-2); }
 .card__thesis { margin: 0; font-family: var(--font-display); font-size: var(--text-size); line-height: var(--text-leading); }
 /* The card's action reads as one: the report colour and an arrow, apart from the "SPM A.1.2" label above it. */
-.card__action { display: inline-flex; align-items: center; gap: 4px; justify-self: start; color: var(--accent); }
+.card__action { display: inline-flex; align-items: center; gap: 4px; justify-self: start; color: var(--accent); font-size: var(--small-size); line-height: var(--small-leading); font-weight: 600; text-decoration: none; }
 .card__action svg { inline-size: 16px; block-size: 16px; }
-.card__foot { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-1) var(--space-2); margin-block-start: auto; padding-block-start: var(--space-1); }
-.spark { flex: none; fill: var(--chart-bar); }
-.spark rect { fill: color-mix(in oklab, var(--chart-bar) 38%, var(--sheet)); }
-.spark rect.on { fill: var(--chart-bar); } /* the bar that is the big number */
+.card__foot { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-1) var(--space-2); margin: auto 0 0; padding-block-start: var(--space-1); }
 
 /* Confidence: words first, the dots only repeat them (colour is never the only cue). */
 .confidence {
@@ -386,6 +383,7 @@ em.calibrated { font-style: italic; }
   color: var(--ink);
   box-shadow: 0 24px 64px rgb(0 0 0 / 0.24);
 }
+.lightbox:focus { outline: none; } /* focused only after a pointer open; its edge is already plain */
 .lightbox::backdrop { background: rgb(10 12 16 / 0.72); }
 .lightbox__inner { display: grid; gap: var(--space-2); padding: var(--space-3); }
 .lightbox__bar { display: flex; align-items: center; justify-content: space-between; gap: var(--space-2); }
@@ -481,21 +479,42 @@ em.calibrated { font-style: italic; }
   .proto-bar__inner { grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: var(--space-3); }
 }
 .proto-bar__note { margin: 0; letter-spacing: 0.02em; color: #c9ccd3; }
-.proto-nav ul { display: flex; flex-wrap: wrap; gap: 0 var(--space-1); list-style: none; margin: 0 0 0 calc(-1 * var(--space-1)); padding: 0; }
-.proto-nav a {
+/* Tabs: the reports sit on one track, the current tab is filled. Overview and UI kit stand apart,
+   each behind a rule, so the bar reads as "where am I" and not as a line of text. */
+.proto-nav { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-1) var(--space-2); }
+.proto-nav__group { display: flex; align-items: center; gap: var(--space-1); padding-inline-start: var(--space-2); border-inline-start: 1px solid rgb(255 255 255 / 0.16); }
+.proto-nav__end { padding-inline-start: var(--space-2); border-inline-start: 1px solid rgb(255 255 255 / 0.16); }
+/* Phone: Overview and UI kit share the first line, the reports track takes the second, full width.
+   The rules and the "Reports" label go: the track already says these three belong together. */
+@media (max-width: 39.99rem) {
+  .proto-nav { justify-content: space-between; }
+  .proto-nav__group { order: 3; flex-basis: 100%; padding: 0; border: 0; }
+  .proto-nav__label { display: none; }
+  .proto-nav__track { flex: 1; }
+  .proto-nav__track li { flex: 1; display: flex; }
+  .proto-nav__track .proto-nav__tab { flex: 1; justify-content: center; padding-inline: 4px; }
+  .proto-nav__end { padding: 0; border: 0; }
+  /* the tab's padding would push its text off the edge the notice above keeps */
+  .proto-nav > .proto-nav__tab { margin-inline-start: -10px; }
+  .proto-nav__end .proto-nav__tab { margin-inline-end: -10px; }
+}
+.proto-nav__label { font-size: 0.6875rem; letter-spacing: 0.08em; text-transform: uppercase; color: #a3a8b2; }
+.proto-nav__track { display: flex; gap: 2px; margin: 0; padding: 2px; list-style: none; border: 1px solid rgb(255 255 255 / 0.12); border-radius: 8px; background: rgb(255 255 255 / 0.05); }
+.proto-nav__tab {
   display: inline-flex;
   align-items: center;
-  min-block-size: 32px; /* a target a thumb can hit, in a strip that stays short */
-  padding-inline: var(--space-1);
-  border-radius: var(--radius-m);
+  min-block-size: 28px; /* 32px with the track around it: a target a thumb can hit */
+  padding-inline: 10px;
+  border-radius: 6px;
   color: #c9ccd3;
   text-decoration: none;
   white-space: nowrap;
 }
-.proto-nav a[aria-current] { color: #ffffff; text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 4px; }
-.proto-nav a:focus-visible { outline: 2px solid #f4f5f7; outline-offset: 0; }
+.proto-nav > .proto-nav__tab { min-block-size: 32px; }
+.proto-nav__tab[aria-current] { background: #f4f5f7; color: #16181d; }
+.proto-nav__tab:focus-visible { outline: 2px solid #f4f5f7; outline-offset: 2px; }
 @media (hover: hover) and (pointer: fine) {
-  .proto-nav a:hover { color: #ffffff; background: rgb(255 255 255 / 0.08); }
+  .proto-nav__tab:not([aria-current]):hover { color: #ffffff; background: rgb(255 255 255 / 0.08); }
 }
 
 /* Theme preview on the UI kit page: a prototype tool, so it has the strip's dark ground. */

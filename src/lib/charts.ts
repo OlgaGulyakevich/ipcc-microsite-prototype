@@ -161,20 +161,3 @@ const draw = (kind: ChartKind, mode: Mode, title: string): string => {
       return scenarioChart(mode, title);
   }
 };
-
-/** Small bar sparkline for statement cards. Values only, the card says what they mean. */
-export const sparkBars = (series: readonly number[], highlight: number): string => {
-  const max = Math.max(...series);
-  const w = 96;
-  const h = 40;
-  const gap = 6;
-  const barW = (w - gap * (series.length - 1)) / series.length;
-  const bars = series
-    .map((v, i) => {
-      const bh = Math.max(2, (v / max) * (h - 2));
-      const cls = i === highlight ? ' class="on"' : "";
-      return `<rect${cls} x="${round(i * (barW + gap))}" y="${round(h - bh)}" width="${round(barW)}" height="${round(bh)}" rx="1.5"/>`;
-    })
-    .join("");
-  return `<svg class="spark" viewBox="0 0 ${w} ${h}" width="${w}" height="${h}" aria-hidden="true" focusable="false">${bars}</svg>`;
-};

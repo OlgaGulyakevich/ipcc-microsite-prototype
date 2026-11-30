@@ -28,6 +28,17 @@ test("lightbox: opens from the keyboard, focus inside, Escape closes, focus retu
   await expect(opener).toBeFocused();
 });
 
+test("lightbox opened with a mouse shows no focus ring on Close; Tab reaches Close", async ({ page }) => {
+  await page.goto("/en/wg1/chapter-1/");
+  await page.locator('[data-lightbox-open="wg1-observed-warming"]').click();
+  const dialog = page.locator("dialog[data-lightbox]");
+  await expect(dialog).toBeFocused();
+  const close = dialog.getByRole("button", { name: "Close" });
+  expect(await close.evaluate((b) => b.matches(":focus-visible"))).toBe(false);
+  await page.keyboard.press("Tab");
+  await expect(close).toBeFocused();
+});
+
 test("lightbox opens from a 'Figure 1.2' reference in the text", async ({ page }) => {
   await page.goto("/en/wg1/chapter-1/");
   await page.locator('[data-figure-ref="wg1-scenario-warming"]').first().click();

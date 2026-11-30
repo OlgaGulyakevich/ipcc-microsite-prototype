@@ -55,6 +55,8 @@
   --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
   --ease-in-out: cubic-bezier(0.77, 0, 0.175, 1);
   --dur-press: 120ms;
+  --dur-release: 300ms; /* press fast, release soft */
+  --dur-release-small: 200ms; /* a light body stops sooner */
   --dur-small: 180ms;
   --dur-small-out: 140ms; /* exit about 20% faster than entry (motion.md §4) */
   --dur-dialog: 240ms;

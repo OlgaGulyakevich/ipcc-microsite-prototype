@@ -244,6 +244,8 @@ strong { font-weight: 600; }
 }
 
 /* ---------- Footer ---------- */
+.site-footer__back { margin-block-end: var(--space-4); }
+.site-footer__arrow { display: inline-flex; scale: -1 1; } /* the arrow icon points forward; back points the other way */
 .site-footer {
   margin-block-start: var(--section-gap);
   padding-block: var(--space-5);

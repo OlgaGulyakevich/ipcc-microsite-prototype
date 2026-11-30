@@ -30,7 +30,7 @@ const PAIRS = [
       {DIRECTIONS.map((d) => (
         <label class="seg__item">
           <input type="radio" name="direction" value={d.id} checked={d.id === direction} />
-          <span>{d.name}</span>
+          <span data-press="compact">{d.name}</span>
         </label>
       ))}
     </div>

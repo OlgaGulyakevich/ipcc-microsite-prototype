@@ -50,7 +50,7 @@ const scenarioControls = (id: string, lang: Lang): string => {
   const radios = [{ id: "all", name: l.allScenarios }, ...SCENARIOS.map((s) => ({ id: s.id, name: s.name }))]
     .map(
       (s, i) =>
-        `<label class="seg__item"><input type="radio" name="hl-${id}" value="${s.id}"${i === 0 ? " checked" : ""}><span>${esc(s.name)}</span></label>`,
+        `<label class="seg__item"><input type="radio" name="hl-${id}" value="${s.id}"${i === 0 ? " checked" : ""}><span data-press="compact">${esc(s.name)}</span></label>`,
     )
     .join("");
   const head = PERIODS.map((p) => `<th scope="col">${p}</th>`).join("");
@@ -72,6 +72,6 @@ export const figureHtml = (id: string, lang: Lang): string => {
 <div class="figure__frame" role="img" aria-label="${esc(f.alt)}">${renderChart(f.chart, "inline", f.title)}</div>
 ${f.chart === "scenario-warming" ? scenarioControls(id, lang) : ""}
 <figcaption class="figure__caption"><span class="label">${esc(label)}</span> <strong class="figure__title">${esc(f.title)}.</strong> ${esc(f.caption)} <span class="figure__credit">${esc(f.credit)}</span></figcaption>
-<p class="figure__actions"><a class="button button--secondary" href="${withBase(`/figures/${id}.svg`)}" data-lightbox-open="${id}" aria-haspopup="dialog">${esc(l.openFigure)}<span class="visually-hidden">: ${esc(label)}</span></a> <a class="button button--ghost" href="${png.href}" download>${l.downloadPng}<span class="visually-hidden">, ${esc(label)}</span></a>${pngMeta}</p>
+<p class="figure__actions"><a class="button button--secondary" href="${withBase(`/figures/${id}.svg`)}" data-lightbox-open="${id}" aria-haspopup="dialog" data-press="large">${esc(l.openFigure)}<span class="visually-hidden">: ${esc(label)}</span></a> <a class="button button--ghost" href="${png.href}" download data-press="large">${l.downloadPng}<span class="visually-hidden">, ${esc(label)}</span></a>${pngMeta}</p>
 </figure>`;
 };

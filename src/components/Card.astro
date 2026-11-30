@@ -9,7 +9,6 @@
 import Icon from "./Icon.astro";
 import Diagram from "./Diagram.astro";
 import ConfidenceLabel from "./Confidence.astro";
-import { sparkBars } from "../lib/charts.ts";
 import { formatBytes, t, type Lang } from "../lib/i18n.ts";
 import type { Confidence, Download } from "../content/schemas.ts";
 
@@ -51,7 +50,7 @@ const ICON = { pdf: "pdf", figures: "figures", slides: "slides" } as const;
 ---
 
 {props.variant === "download" && (
-  <article class="card card--download">
+  <article class="card card--download" data-press="surface">
     <span class="card__icon"><Icon name={ICON[props.download.kind]} /></span>
     <div>
       <Heading class="card__title">
@@ -65,29 +64,25 @@ const ICON = { pdf: "pdf", figures: "figures", slides: "slides" } as const;
 )}
 
 {props.variant === "statement" && (
-  <article class="card card--statement">
+  <article class="card card--statement" data-press={props.href ? "surface" : undefined}>
     {props.stat ? (
       <>
-        <div class="card__stat">
-          <p>
-            <span class="card__stat-value">{props.stat.value}</span>
-            <span class="card__stat-unit">{props.stat.unit}</span>
-          </p>
-          {props.stat.series && <Fragment set:html={sparkBars(props.stat.series, props.stat.series.indexOf(Number.parseFloat(props.stat.value)))} />}
-        </div>
+        <p class="card__stat">
+          <span class="card__stat-value">{props.stat.value}</span>
+          <span class="card__stat-unit">{props.stat.unit}</span>
+        </p>
         <Heading class="card__stat-label">{props.stat.label}</Heading>
-        {props.stat.seriesLabel && <p class="visually-hidden">{props.stat.seriesLabel}</p>}
         <blockquote class="card__quote"><p>{props.text}</p></blockquote>
       </>
     ) : (
       <blockquote class="card__thesis"><p>{props.text}</p></blockquote>
     )}
-    <div class="card__foot">
+    <p class="card__foot">
       <span class="label">SPM {props.code}</span>
       {props.confidence && <ConfidenceLabel level={props.confidence} />}
-    </div>
+    </p>
     {props.href && (
-      <a class="card__link card__action label" href={props.href}>
+      <a class="card__link card__action" href={props.href}>
         {l.openSection}<span class="visually-hidden">: SPM {props.code}</span>
         <Icon name="arrow" />
       </a>
@@ -96,7 +91,7 @@ const ICON = { pdf: "pdf", figures: "figures", slides: "slides" } as const;
 )}
 
 {props.variant === "chapter" && (
-  <article class="card card--chapter">
+  <article class="card card--chapter" data-press="surface">
     <div class="card__plate"><Diagram kind={props.diagram} /></div>
     <div class="card__body">
       <p class="label">{l.chapter} {props.number}</p>

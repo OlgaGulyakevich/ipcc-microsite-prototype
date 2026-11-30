@@ -33,7 +33,7 @@ const wg1Chapter = withBase("/en/wg1/chapter-1/");
       <p class="kicker">For the IPCC report microsites consultancy</p>
       <h1>One template, three report themes</h1>
       <p class="overview__lead">The same pages and components, themed per report. Each report has a home page and a sample chapter; the dark bar at the top brings you back here.</p>
-      <p><a class="button button--primary" href={reportHref("en", "wg1")}>Start with report A <Icon name="arrow" /></a></p>
+      <p><a class="button button--primary" href={reportHref("en", "wg1")} data-press="large">Start with report A <Icon name="arrow" /></a></p>
     </header>
 
     <section aria-labelledby="h-reports">
@@ -41,7 +41,7 @@ const wg1Chapter = withBase("/en/wg1/chapter-1/");
       <ol class="directions">
         {items.map(({ report, chapter }) => (
           <li>
-            <article class="direction">
+            <article class="direction" data-press="surface">
               <div class="direction__shot">
                 <img
                   src={withBase(`/previews/${report.data.code}@1x.webp`)}
