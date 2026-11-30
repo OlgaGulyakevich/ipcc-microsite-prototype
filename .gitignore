@@ -10,3 +10,4 @@ playwright-report/
 # Working notes for the application: private, not part of the public repository.
 notes/
 CONSTRAINTS.md
+.vercel

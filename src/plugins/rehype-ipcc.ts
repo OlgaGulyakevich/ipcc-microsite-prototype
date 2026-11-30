@@ -1,3 +1,4 @@
+import { withBase } from "../lib/base.ts";
 import { existsSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import { figureHtml, readFigure } from "../lib/figure-html.ts";
@@ -86,7 +87,7 @@ export const rehypeIpcc = () => (tree: Node, file: FileLike) => {
         el("a", { className: ["fig-ref"], href: `#fig-${id}`, dataFigureRef: id }, [
           text(textOf(node)),
           el("span", { className: ["fig-ref__card"], ariaHidden: "true" }, [
-            el("img", { src: `/figures/${id}.svg`, alt: "", width: 240, height: 135, loading: "lazy", decoding: "async" }, []),
+            el("img", { src: withBase(`/figures/${id}.svg`), alt: "", width: 240, height: 135, loading: "lazy", decoding: "async" }, []),
             el("span", { className: ["fig-ref__title"] }, [text(`${l.figure} ${figure.number}. ${figure.title}`)]),
           ]),
         ]),

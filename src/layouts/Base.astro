@@ -1,5 +1,6 @@
 ---
 import "../styles/tokens.css";
+import { withBase } from "../lib/base.ts";
 import "../styles/themes.css";
 import "../styles/base.css";
 import "../styles/components.css";
@@ -20,17 +21,32 @@ type Props = {
   homeLabel?: string;
 };
 
-const { lang, title, description, direction, ogImage, alternates = [], homeHref = "/", homeLabel = "IPCC report microsite prototype" } = Astro.props;
+const { lang, title, description, direction, ogImage, alternates = [], homeHref = withBase("/"), homeLabel = "IPCC report microsite prototype" } = Astro.props;
 const l = t(lang);
 const site = Astro.site ?? new URL("http://localhost:4321");
 const canonical = new URL(Astro.url.pathname, site).href;
 const og = new URL(ogImage, site).href;
+// Self-hosted fonts. Declared here, not in the stylesheet, so their address follows the base path.
+const FONT_FACES: [string, string, string, string][] = [
+  ["Source Serif 4", "sourceserif4-text.woff2", "400 650", "normal"],
+  ["Source Serif 4", "sourceserif4-textitalic.woff2", "400 600", "italic"],
+  ["IBM Plex Sans", "ibmplexsans.woff2", "400 600", "normal"],
+  ["IBM Plex Mono", "ibmplexmono-regular.woff2", "400", "normal"],
+  ["IBM Plex Mono", "ibmplexmono-medium.woff2", "500", "normal"],
+  ["Manrope", "manrope.woff2", "400 700", "normal"],
+  ["Unbounded", "unbounded.woff2", "500 800", "normal"],
+];
+const fontFaces = FONT_FACES.map(
+  ([family, file, weight, style]) =>
+    `@font-face{font-family:"${family}";src:url("${withBase(`/fonts/${file}`)}") format("woff2");font-weight:${weight};font-style:${style};font-display:optional}`,
+).join("");
+
 // The fonts a direction shows above the fold. Preloaded, so with font-display: optional they
 // arrive before first paint; if they do not, the page keeps its fallback and never jumps.
 const FONTS_FOR: Record<Direction, string[]> = {
-  a: ["/fonts/sourceserif4-text.woff2", "/fonts/ibmplexmono-medium.woff2"],
-  b: ["/fonts/ibmplexsans.woff2", "/fonts/ibmplexmono-medium.woff2"],
-  c: ["/fonts/manrope.woff2", "/fonts/unbounded.woff2"],
+  a: [withBase("/fonts/sourceserif4-text.woff2"), withBase("/fonts/ibmplexmono-medium.woff2")],
+  b: [withBase("/fonts/ibmplexsans.woff2"), withBase("/fonts/ibmplexmono-medium.woff2")],
+  c: [withBase("/fonts/manrope.woff2"), withBase("/fonts/unbounded.woff2")],
 };
 ---
 
@@ -57,8 +73,9 @@ const FONTS_FOR: Record<Direction, string[]> = {
     <meta property="og:locale" content={{ en: "en_GB", fr: "fr_FR", ru: "ru_RU" }[lang]} />
     <meta name="twitter:card" content="summary_large_image" />
     <meta name="theme-color" content="#16181d" />
-    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
-    <link rel="sitemap" href="/sitemap-index.xml" />
+    <link rel="icon" href={withBase("/favicon.svg")} type="image/svg+xml" />
+    <link rel="sitemap" href={withBase("/sitemap-index.xml")} />
+    <style is:inline set:html={fontFaces}></style>
     {FONTS_FOR[direction].map((href) => <link rel="preload" href={href} as="font" type="font/woff2" crossorigin />)}
     <script is:inline>
       // Before first paint: apply a direction or type pair chosen earlier in this session,
@@ -86,7 +103,7 @@ const FONTS_FOR: Record<Direction, string[]> = {
           {t("en").disclaimer} Built by Olga Gulyakevich as a working sample for the IPCC report microsites consultancy (WMO). No IPCC or WMO logos are used. Statements are quoted from IPCC reports with their codes and source links; charts are redrawn from IPCC data and labelled as such.
         </p>
         <p lang="en">
-          Fonts: Source Serif 4, IBM Plex Sans and Mono, Manrope, Unbounded, all under the SIL Open Font License, served from this site. <a href="/ui-kit/">UI kit</a>.
+          Fonts: Source Serif 4, IBM Plex Sans and Mono, Manrope, Unbounded, all under the SIL Open Font License, served from this site. <a href={withBase("/ui-kit/")}>UI kit</a>.
         </p>
       </footer>
     </div>

@@ -1,3 +1,4 @@
+import { withBase } from "./base.ts";
 import { existsSync, readFileSync, statSync } from "node:fs";
 import { join } from "node:path";
 import { renderChart, SCENARIOS, PERIODS, OBSERVED_2011_2020, type ChartKind } from "./charts.ts";
@@ -40,7 +41,8 @@ export const PNG_HEIGHT = 1470;
 
 const pngInfo = (id: string): { href: string; size?: number } => {
   const file = join("public", "figures", `${id}.png`);
-  return existsSync(file) ? { href: `/figures/${id}.png`, size: statSync(file).size } : { href: `/figures/${id}.png` };
+  const href = withBase(`/figures/${id}.png`);
+  return existsSync(file) ? { href, size: statSync(file).size } : { href };
 };
 
 const scenarioControls = (id: string, lang: Lang): string => {
@@ -70,6 +72,6 @@ export const figureHtml = (id: string, lang: Lang): string => {
 <div class="figure__frame" role="img" aria-label="${esc(f.alt)}">${renderChart(f.chart, "inline", f.title)}</div>
 ${f.chart === "scenario-warming" ? scenarioControls(id, lang) : ""}
 <figcaption class="figure__caption"><span class="label">${esc(label)}</span> <strong class="figure__title">${esc(f.title)}.</strong> ${esc(f.caption)} <span class="figure__credit">${esc(f.credit)}</span></figcaption>
-<p class="figure__actions"><a class="button button--secondary" href="/figures/${id}.svg" data-lightbox-open="${id}" aria-haspopup="dialog">${esc(l.openFigure)}<span class="visually-hidden">: ${esc(label)}</span></a> <a class="button button--ghost" href="${png.href}" download>${pngLabel}<span class="visually-hidden">, ${esc(label)}</span></a></p>
+<p class="figure__actions"><a class="button button--secondary" href="${withBase(`/figures/${id}.svg`)}" data-lightbox-open="${id}" aria-haspopup="dialog">${esc(l.openFigure)}<span class="visually-hidden">: ${esc(label)}</span></a> <a class="button button--ghost" href="${png.href}" download>${pngLabel}<span class="visually-hidden">, ${esc(label)}</span></a></p>
 </figure>`;
 };

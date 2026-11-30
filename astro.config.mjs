@@ -11,6 +11,8 @@ const site = process.env.SITE_URL ?? (vercelHost ? `https://${vercelHost}` : "ht
 
 export default defineConfig({
   site,
+  // "/" on Vercel and LAMP hosting; "/<repository>" on GitHub Pages (see .github/workflows/pages.yml).
+  base: process.env.BASE_PATH ?? "/",
   output: "static",
   trailingSlash: "always",
   build: {

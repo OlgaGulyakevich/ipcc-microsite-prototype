@@ -1,5 +1,6 @@
 ---
 import Base from "../layouts/Base.astro";
+import { withBase } from "../lib/base.ts";
 import Card from "../components/Card.astro";
 import Icon from "../components/Icon.astro";
 import Video from "../components/Video.astro";
@@ -29,8 +30,8 @@ const sampleFigures = { kind: "figures", title: "All figures, high resolution", 
   title="UI kit: components and states (IPCC microsite prototype)"
   description="Every component of the IPCC report microsite template with its states: buttons, cards, figure, lightbox, terms, video, contents. Unofficial prototype."
   direction="a"
-  ogImage="/og/ui-kit.png"
-  alternates={[{ lang: "en", href: "/ui-kit/" }]}
+  ogImage={withBase("/og/ui-kit.png")}
+  alternates={[{ lang: "en", href: withBase("/ui-kit/") }]}
 >
   <main id="main" class="wrap kit">
     <header class="chapter__head">
@@ -90,7 +91,7 @@ const sampleFigures = { kind: "figures", title: "All figures, high resolution", 
       <h3 class="kit-sub">Statement: number with chart, thesis only</h3>
       <ul class="stat-grid">
         <li>
-          <Card variant="statement" lang="en" code="A.1.2" text="Global surface temperature was 1.09 [0.95 to 1.20] °C higher in 2011–2020 than 1850–1900." stat={{ value: "1.09", unit: "°C", label: "warmer in 2011–2020 than in 1850–1900", series: [1.59, 1.09, 0.88], seriesLabel: "Land 1.59, global 1.09, ocean 0.88 °C" }} href="/en/wg1/chapter-1/#observed-warming" />
+          <Card variant="statement" lang="en" code="A.1.2" text="Global surface temperature was 1.09 [0.95 to 1.20] °C higher in 2011–2020 than 1850–1900." stat={{ value: "1.09", unit: "°C", label: "warmer in 2011–2020 than in 1850–1900", series: [1.59, 1.09, 0.88], seriesLabel: "Land 1.59, global 1.09, ocean 0.88 °C" }} href={withBase("/en/wg1/chapter-1/#observed-warming")} />
         </li>
         <li>
           <Card variant="statement" lang="en" code="A.2" confidence="high-confidence" text="This has led to widespread adverse impacts and related losses and damages to nature and people (high confidence)." />
@@ -98,14 +99,14 @@ const sampleFigures = { kind: "figures", title: "All figures, high resolution", 
       </ul>
       <h3 class="kit-sub">Chapter: default and with the [Open] mark (hover, keyboard focus)</h3>
       <ul class="card-grid">
-        <li><Card variant="chapter" lang="en" href="/en/wg1/chapter-1/" number={1} title="The current state of the climate" description="Observed warming, greenhouse gases, ice, ocean and extremes." diagram="temperature" /></li>
-        <li class="kit-forced-open"><Card variant="chapter" lang="en" href="/en/cities/chapter-1/" number={1} title="Cities in a changing climate" description="What climate change already does to cities." diagram="city" /></li>
-        <li><Card variant="chapter" lang="en" href="/en/wg2/chapter-1/" number={1} title="Observed impacts and adaptation" description="Losses and damages, vulnerability, adaptation." diagram="people" /></li>
+        <li><Card variant="chapter" lang="en" href={withBase("/en/wg1/chapter-1/")} number={1} title="The current state of the climate" description="Observed warming, greenhouse gases, ice, ocean and extremes." diagram="temperature" /></li>
+        <li class="kit-forced-open"><Card variant="chapter" lang="en" href={withBase("/en/cities/chapter-1/")} number={1} title="Cities in a changing climate" description="What climate change already does to cities." diagram="city" /></li>
+        <li><Card variant="chapter" lang="en" href={withBase("/en/wg2/chapter-1/")} number={1} title="Observed impacts and adaptation" description="Losses and damages, vulnerability, adaptation." diagram="people" /></li>
       </ul>
       <p class="sample-note">Schematics for other chapters: atmosphere and water.</p>
       <ul class="card-grid kit-plates">
-        <li><Card variant="chapter" lang="en" href="/en/wg1/chapter-1/#water-ice-and-ocean" number={2} title="Water, ice and ocean" description="Schematic: water cycle." diagram="water" /></li>
-        <li><Card variant="chapter" lang="en" href="/en/wg1/chapter-1/#human-influence" number={3} title="Greenhouse gases" description="Schematic: layers of the atmosphere." diagram="atmosphere" /></li>
+        <li><Card variant="chapter" lang="en" href={withBase("/en/wg1/chapter-1/#water-ice-and-ocean")} number={2} title="Water, ice and ocean" description="Schematic: water cycle." diagram="water" /></li>
+        <li><Card variant="chapter" lang="en" href={withBase("/en/wg1/chapter-1/#human-influence")} number={3} title="Greenhouse gases" description="Schematic: layers of the atmosphere." diagram="atmosphere" /></li>
       </ul>
     </section>
 
@@ -126,7 +127,7 @@ const sampleFigures = { kind: "figures", title: "All figures, high resolution", 
       <div class="lookup">
         <p><span class="spm-code">A.1.6</span> There is <a class="term" href="#term-high-confidence" data-term="high-confidence"><em class="calibrated">high confidence</em></a> that oxygen levels have dropped in many upper ocean regions since the mid-20th century. Press the dotted term: the definition starts right after it.</p>
       </div>
-      <p>A figure reference grows a preview on hover or keyboard focus, and opens the lightbox: <a class="fig-ref" href="#fig-wg1-scenario-warming" data-figure-ref="wg1-scenario-warming">Figure 1.2<span class="fig-ref__card" aria-hidden="true"><img src="/figures/wg1-scenario-warming.svg" alt="" width="240" height="135" loading="lazy" decoding="async" /><span class="fig-ref__title">Figure 1.2. Projected warming by emissions scenario</span></span></a>.</p>
+      <p>A figure reference grows a preview on hover or keyboard focus, and opens the lightbox: <a class="fig-ref" href="#fig-wg1-scenario-warming" data-figure-ref="wg1-scenario-warming">Figure 1.2<span class="fig-ref__card" aria-hidden="true"><img src={withBase("/figures/wg1-scenario-warming.svg")} alt="" width="240" height="135" loading="lazy" decoding="async" /><span class="fig-ref__title">Figure 1.2. Projected warming by emissions scenario</span></span></a>.</p>
       <Fragment set:html={figureHtml("wg1-scenario-warming", "en")} />
       <section class="glossary" aria-labelledby="k-glossary">
         <h3 id="k-glossary">{l.glossary}</h3>

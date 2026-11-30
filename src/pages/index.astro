@@ -1,4 +1,5 @@
 ---
+import { withBase } from "../lib/base.ts";
 import { getCollection } from "astro:content";
 import Base from "../layouts/Base.astro";
 import Cover from "../components/Cover.astro";
@@ -18,8 +19,8 @@ const items = await Promise.all(
   title="IPCC report microsite prototype: one template, three directions"
   description="Working prototype for the IPCC report microsites consultancy: one Astro template with a theme per report, shown in three visual directions."
   direction="a"
-  ogImage="/og/home.png"
-  alternates={[{ lang: "en", href: "/" }]}
+  ogImage={withBase("/og/home.png")}
+  alternates={[{ lang: "en", href: withBase("/") }]}
 >
   <main id="main" class="wrap">
     <section class="hero" aria-labelledby="title">
@@ -52,7 +53,7 @@ const items = await Promise.all(
 
     <section class="section" aria-labelledby="h-kit">
       <div class="section__head"><h2 id="h-kit">Components</h2></div>
-      <p class="sample-note">Every component and its states on one page: <a href="/ui-kit/">UI kit</a>.</p>
+      <p class="sample-note">Every component and its states on one page: <a href={withBase("/ui-kit/")}>UI kit</a>.</p>
     </section>
   </main>
 </Base>

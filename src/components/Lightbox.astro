@@ -62,7 +62,7 @@ const l = t(lang);
     if (pngLabel && pageDownload) pngLabel.textContent = pageDownload.firstChild?.textContent?.trim() ?? "";
     if (png) png.setAttribute("aria-label", `${pageDownload?.textContent?.trim() ?? "Download PNG"}`);
     if (svg) {
-      svg.href = `/figures/${id}.svg`;
+      svg.href = figure.querySelector<HTMLAnchorElement>("[data-lightbox-open]")?.href ?? `${id}.svg`;
       svg.setAttribute("aria-label", `${svg.textContent?.trim() ?? "Download SVG"}, ${figureLabel}`);
     }
   };
