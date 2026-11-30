@@ -658,6 +658,7 @@ html:not([data-js]) .switcher { display: none; }
   padding: var(--space-1);
   border-radius: var(--card-radius);
   background: var(--surface);
+  box-shadow: 0 0 0 1px var(--line); /* the pale plate alone barely parts from the sheet */
   transition: background-color var(--dur-small) var(--ease-out);
 }
 @media (hover: hover) and (pointer: fine) {

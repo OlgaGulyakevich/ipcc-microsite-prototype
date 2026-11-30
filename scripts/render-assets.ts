@@ -23,8 +23,8 @@ const FONTS = `
 type FigureJson = { number: string; title: string; credit: string; chart: ChartKind };
 
 const THEMES = {
-  a: { bg: "#fbfcfd", ink: "#393745", ink2: "#5c5c6a", accent: "#2367a1", line: "rgba(57,55,69,0.18)", display: '"Source Serif 4"', label: '"IBM Plex Mono"' },
-  b: { bg: "#ffffff", ink: "#393745", ink2: "#5c5c6a", accent: "#107460", line: "rgba(57,55,69,0.16)", display: '"IBM Plex Sans"', label: '"IBM Plex Mono"' },
+  a: { bg: "#fbfcfd", ink: "#23232e", ink2: "#4c4c58", accent: "#2367a1", line: "rgba(57,55,69,0.18)", display: '"Source Serif 4"', label: '"IBM Plex Mono"' },
+  b: { bg: "#ffffff", ink: "#23232e", ink2: "#4c4c58", accent: "#107460", line: "rgba(57,55,69,0.16)", display: '"IBM Plex Sans"', label: '"IBM Plex Mono"' },
   c: { bg: "#9e441d", ink: "#ffffff", ink2: "rgba(255,255,255,0.86)", accent: "#ffffff", line: "rgba(255,255,255,0.3)", display: '"Unbounded"', label: '"Manrope"' },
 } as const;
 

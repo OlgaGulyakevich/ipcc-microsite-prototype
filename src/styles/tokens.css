@@ -6,9 +6,16 @@
 
 
 /* Web fonts are declared in layouts/Base.astro (their address follows the base path).
-   Metric-matched fallbacks, so the swap to the web font does not move the text. */
+   Metric-matched fallbacks, so the swap to the web font does not move the text.
+   Each fallback names its real bold and italic: base.css turns font synthesis off, so a fallback
+   with one face would show every heading and label at regular weight when a web font is late
+   (font-display: optional keeps the fallback for the whole visit). */
 @font-face { font-family: "Serif Fallback"; src: local("Georgia"), local("Times New Roman"); size-adjust: 103%; ascent-override: 92%; descent-override: 30%; }
+@font-face { font-family: "Serif Fallback"; font-weight: 600 700; src: local("Georgia Bold"), local("Georgia-Bold"), local("Times New Roman Bold"), local("TimesNewRomanPS-BoldMT"); size-adjust: 103%; ascent-override: 92%; descent-override: 30%; }
+@font-face { font-family: "Serif Fallback"; font-style: italic; src: local("Georgia Italic"), local("Georgia-Italic"), local("Times New Roman Italic"), local("TimesNewRomanPS-ItalicMT"); size-adjust: 103%; ascent-override: 92%; descent-override: 30%; }
 @font-face { font-family: "Sans Fallback"; src: local("Arial"), local("Helvetica"); size-adjust: 101%; ascent-override: 100%; descent-override: 27%; }
+@font-face { font-family: "Sans Fallback"; font-weight: 600 700; src: local("Arial Bold"), local("Arial-BoldMT"), local("Helvetica Bold"), local("Helvetica-Bold"); size-adjust: 101%; ascent-override: 100%; descent-override: 27%; }
+@font-face { font-family: "Sans Fallback"; font-style: italic; src: local("Arial Italic"), local("Arial-ItalicMT"), local("Helvetica Oblique"), local("Helvetica-Oblique"); size-adjust: 101%; ascent-override: 100%; descent-override: 27%; }
 
 :root {
   color-scheme: light;

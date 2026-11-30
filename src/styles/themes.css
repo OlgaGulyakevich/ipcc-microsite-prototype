@@ -2,8 +2,8 @@
  * Three directions on one template. Each is a set of tokens plus a few layout rules.
  * Markup order never changes between directions, so reading and focus order stay the same.
  *
- * Colour: the neutrals come from ipcc.ch (slate #393745, cool greys #f6f7fb, #eaecf1), so every
- * report reads as one family. Accents share one lightness in OKLCH (L 0.50, report hue only):
+ * Colour: the neutrals come from ipcc.ch (cool greys #f6f7fb, #eaecf1; text in the slate hue of
+ * #393745 at the depth of their report pages' #212529, 15:1), so every report reads as one family. Accents share one lightness in OKLCH (L 0.50, report hue only):
  * A is the ipcc.ch blue #5492cd darkened until it passes AA as text (3.3:1 -> 6:1 on white),
  * B and C turn the hue. One lightness means one contrast check holds for every theme:
  * at least 4.8:1 on the darkest surface, 5.7:1 under white text.
@@ -20,8 +20,8 @@
   --sheet: #fbfcfd;
   --surface: #f3f4f9;
   --surface-hover: #e5e8ee;
-  --ink: #393745;
-  --ink-2: #5c5c6a;
+  --ink: #23232e;
+  --ink-2: #4c4c58;
   --line: #dbdee4;
   --accent: #2367a1;
   --accent-ink: #ffffff;
@@ -49,8 +49,8 @@
   --sheet: #ffffff;
   --surface: #f3f4f9;
   --surface-hover: #e5e8ee;
-  --ink: #393745;
-  --ink-2: #5c5c6a;
+  --ink: #23232e;
+  --ink-2: #4c4c58;
   --line: #dbdee4;
   --accent: #107460;
   --accent-ink: #ffffff;
@@ -81,8 +81,8 @@
   --sheet: #f6f7fb;
   --surface: #eaecf1;
   --surface-hover: #e0e3e9;
-  --ink: #393745;
-  --ink-2: #5c5c6a;
+  --ink: #23232e;
+  --ink-2: #4c4c58;
   --line: #dbdee4;
   --accent: #9e441d;
   --accent-ink: #ffffff;
