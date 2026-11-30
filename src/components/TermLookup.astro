@@ -33,29 +33,68 @@ const sourceLabel = t(lang).source;
     return { text, source };
   };
 
-  const close = (box: HTMLElement): void => {
+  const close = (box: HTMLElement, mode: Mode): void => {
+    const layer = box.querySelector(".lookup__layer");
+    const from = box.offsetHeight;
     box.dataset["open"] = "false";
-    box.querySelector(".lookup__layer")?.remove();
     box.querySelector<HTMLElement>(".term[aria-expanded]")?.setAttribute("aria-expanded", "false");
     if (openBox === box) openBox = null;
+    if (!layer) return;
+    // Measure the height without the definition, then shrink to it and remove the layer.
+    layer.remove();
+    const to = box.offsetHeight;
+    if (mode !== "full" || to >= from) return;
+    box.append(layer);
+    box.dataset["closing"] = "true";
+    box.dataset["animating"] = "true";
+    const animation = box.animate([{ height: `${from}px` }, { height: `${to}px` }], {
+      duration: 160, // the way out is faster than the way in
+      easing: "cubic-bezier(0.23, 1, 0.32, 1)",
+    });
+    animation.addEventListener("finish", () => {
+      layer.remove();
+      delete box.dataset["closing"];
+      delete box.dataset["animating"];
+    });
   };
 
-  const open = (box: HTMLElement, term: HTMLElement, isInstant: boolean): void => {
+  const modeOf = (event: MouseEvent | KeyboardEvent): Mode => {
+    if (event instanceof KeyboardEvent || event.detail === 0) return "keyboard";
+    return matchMedia("(prefers-reduced-motion: reduce)").matches ? "reduced" : "full";
+  };
+
+  type Mode = "full" | "reduced" | "keyboard";
+
+  // The definition can be longer than its paragraph. Then the block grows; it grows over
+  // 200 ms instead of pushing the next paragraph down in one frame (an accordion: the
+  // documented exception for animating height in motion.md). Keyboard: at once.
+  const growFrom = (box: HTMLElement, from: number, mode: Mode): void => {
+    const to = box.offsetHeight;
+    if (mode !== "full" || to <= from) return;
+    box.dataset["animating"] = "true";
+    const animation = box.animate([{ height: `${from}px` }, { height: `${to}px` }], {
+      duration: 200,
+      easing: "cubic-bezier(0.23, 1, 0.32, 1)",
+    });
+    animation.addEventListener("finish", () => delete box.dataset["animating"]);
+  };
+
+  const open = (box: HTMLElement, term: HTMLElement, mode: Mode): void => {
     const paragraph = box.querySelector<HTMLElement>(".lookup__text");
     const id = term.dataset["term"] ?? "";
     const entry = definitionFor(id);
     if (!paragraph || !entry) return;
 
-    const before = document.createRange();
-    before.setStart(paragraph, 0);
-    before.setEndBefore(term);
+    const textBefore = document.createRange();
+    textBefore.setStart(paragraph, 0);
+    textBefore.setEndBefore(term);
 
     const layer = document.createElement("p");
     layer.className = "lookup__layer";
     const ghost = document.createElement("span");
     ghost.className = "lookup__ghost";
     ghost.setAttribute("aria-hidden", "true");
-    ghost.append(before.cloneContents());
+    ghost.append(textBefore.cloneContents());
     const copy = term.cloneNode(true) as HTMLElement;
     copy.className = "term lookup__copy";
     copy.removeAttribute("href");
@@ -81,10 +120,12 @@ const sourceLabel = t(lang).source;
     source.textContent = `${labels.source}: ${entry.source}`;
     definition.append(source);
 
+    const before = box.offsetHeight;
     layer.append(ghost, copy, definition);
     box.append(layer);
-    box.dataset["instant"] = String(isInstant);
+    box.dataset["motion"] = mode;
     box.dataset["open"] = "true";
+    growFrom(box, before, mode);
     term.setAttribute("aria-expanded", "true");
     openBox = box;
   };
@@ -96,19 +137,19 @@ const sourceLabel = t(lang).source;
     if (!box) return;
     event.preventDefault();
     const wasOpen = box.dataset["open"] === "true";
-    if (openBox && openBox !== box) close(openBox);
+    const mode = modeOf(event);
+    if (openBox && openBox !== box) close(openBox, mode);
     if (wasOpen) {
-      close(box);
+      close(box, mode);
       return;
     }
-    const isInstant = event.detail === 0 || matchMedia("(prefers-reduced-motion: reduce)").matches;
-    open(box, term, isInstant);
+    open(box, term, mode);
   };
 
   const handleKeyDown = (event: KeyboardEvent): void => {
     if (event.key !== "Escape" || !openBox) return;
     const term = openBox.querySelector<HTMLElement>(".lookup__text .term");
-    close(openBox);
+    close(openBox, "keyboard");
     term?.focus();
   };
 

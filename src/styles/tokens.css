@@ -56,6 +56,7 @@
   --ease-in-out: cubic-bezier(0.77, 0, 0.175, 1);
   --dur-press: 120ms;
   --dur-small: 180ms;
+  --dur-small-out: 140ms; /* exit about 20% faster than entry (motion.md §4) */
   --dur-dialog: 240ms;
 
   --focus-ring: 2px solid var(--accent);

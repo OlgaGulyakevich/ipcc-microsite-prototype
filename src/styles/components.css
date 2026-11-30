@@ -69,11 +69,11 @@
   inset-block-start: var(--space-3);
   inset-inline-end: var(--space-3);
   opacity: 0;
-  transition: opacity var(--dur-small) var(--ease-out);
+  transition: opacity var(--dur-small-out) var(--ease-out);
 }
 .card:has(.card__link:focus-visible) .card__state { opacity: 1; transition: none; }
 @media (hover: hover) and (pointer: fine) {
-  .card:hover .card__state { opacity: 1; }
+  .card:hover .card__state { opacity: 1; transition-duration: var(--dur-small); }
 }
 
 /* Statement variant */
@@ -135,6 +135,8 @@
 /* ---------- Chapter page ---------- */
 .chapter {
   display: grid;
+  /* minmax(0, …): a wide table or chart scrolls inside its own box, it never widens the page */
+  grid-template-columns: minmax(0, 1fr);
   gap: var(--space-4) var(--space-6);
   padding-block: var(--space-5) 0;
 }
@@ -292,12 +294,17 @@ em.calibrated { font-style: italic; }
   scale: 0.96;
   transform-origin: 50% 100%;
   pointer-events: none;
-  transition: opacity var(--dur-small) var(--ease-out), scale var(--dur-small) var(--ease-out);
+  /* this is the leaving transition; the hover rule below sets the slower entry */
+  transition: opacity var(--dur-small-out) var(--ease-out), scale var(--dur-small-out) var(--ease-out);
 }
 .fig-ref__card img { inline-size: 100%; block-size: auto; aspect-ratio: 16 / 9; border-radius: 4px; background: var(--surface); }
 .fig-ref__title { display: block; margin-block-start: 4px; font: 500 12px / 16px var(--font-label); color: var(--ink-2); text-decoration: none; }
 @media (hover: hover) and (pointer: fine) {
-  .fig-ref:hover .fig-ref__card { opacity: 1; scale: 1; }
+  .fig-ref:hover .fig-ref__card { opacity: 1; scale: 1; transition-duration: var(--dur-small); }
+}
+/* Touch: a tap opens the lightbox at once, so there is no preview, and no hidden card at the edge. */
+@media (hover: none) {
+  .fig-ref__card { display: none; }
 }
 /* Keyboard: the card is there at once, no transition (Tab is repeated). */
 .fig-ref:focus-visible .fig-ref__card { opacity: 1; scale: 1; transition: none; }
@@ -321,7 +328,13 @@ em.calibrated { font-style: italic; }
 .lookup__definition { color: var(--ink); }
 .lookup__definition > span { opacity: 0; animation: lookup-type 200ms var(--ease-out) forwards; }
 .lookup__definition .lookup__source { display: inline; color: var(--ink-2); font-size: var(--small-size); }
-.lookup[data-instant="true"] .lookup__definition > span { animation: none; opacity: 1; }
+.lookup[data-motion="keyboard"] .lookup__definition > span,
+.lookup[data-motion="reduced"] .lookup__definition > span { animation: none; opacity: 1; }
+.lookup[data-motion="keyboard"] .lookup__text { transition: none; }
+/* Reduced motion: no typing, the definition fades in as a whole (softened, not removed). */
+.lookup[data-motion="reduced"] .lookup__layer { animation: fade-in 150ms var(--ease-out); }
+.lookup[data-animating="true"] { overflow: clip; }
+.lookup[data-closing="true"] .lookup__layer { opacity: 0; transition: opacity 120ms var(--ease-out); }
 @keyframes lookup-type { from { opacity: 0; filter: blur(2px); } to { opacity: 1; filter: none; } }
 @media (prefers-reduced-motion: reduce) {
   .lookup[data-open="true"] .lookup__text { filter: none; }
@@ -429,6 +442,7 @@ em.calibrated { font-style: italic; }
 }
 .proto-bar__inner {
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   gap: var(--space-1);
   padding-block: var(--space-1);
 }
@@ -442,6 +456,10 @@ html:not([data-js]) .switcher { display: none; }
 .switcher { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-1) var(--space-3); }
 .switcher .seg { display: flex; align-items: center; gap: var(--space-1); margin: 0; }
 .switcher legend { float: left; margin: 0 var(--space-1) 0 0; padding: 0; }
+/* On a narrow phone the three named buttons say enough; the legend stays for screen readers. */
+@media (max-width: 26rem) {
+  .switcher legend { position: absolute; inline-size: 1px; block-size: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+}
 .switcher .label { color: #c9ccd3; font-family: inherit; }
 .switcher .seg__track { flex-wrap: nowrap; gap: 2px; }
 .switcher .seg__item span {

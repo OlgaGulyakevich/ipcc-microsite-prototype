@@ -101,6 +101,7 @@ strong { font-weight: 600; }
 .sheet {
   background: var(--sheet);
   min-block-size: 100svh;
+  overflow-x: clip; /* a safety net: nothing inside can make the page scroll sideways */
 }
 
 .wrap {

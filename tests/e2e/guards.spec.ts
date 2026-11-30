@@ -26,6 +26,15 @@ for (const page of PAGES) {
   });
 }
 
+for (const page of PAGES) {
+  test(`${page.path}: no sideways scroll on a phone @mobile`, async ({ page: tab }) => {
+    await tab.setViewportSize({ width: 360, height: 740 });
+    await tab.goto(page.path);
+    const overflow = await tab.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
+    expect(overflow).toBe(0);
+  });
+}
+
 test("no IPCC or WMO logo files are referenced", async ({ page }) => {
   for (const p of PAGES) {
     await page.goto(p.path);
