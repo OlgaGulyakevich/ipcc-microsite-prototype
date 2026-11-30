@@ -142,11 +142,13 @@
 }
 
 /* A: on a wide card the number and what it means read as one line, the meaning beside the figure
-   with its last line on the figure's baseline. The card's own width decides (container query), so a
-   phone or a narrow column keeps them stacked. */
-.stat-grid > li { container-type: inline-size; }
+   with its last line on the figure's baseline. The grid's width decides (container query): two
+   columns of cards at 62rem leave each card about 30rem, and a phone keeps them stacked.
+   The container is the grid, never its cell: a container is laid out on its own, which turns the
+   cell's subgrid off and lets the cards of B fall out of line (30.11.2026). */
+.stat-grid { container: stat-grid / inline-size; }
 @supports (grid-template-rows: subgrid) {
-  @container (min-width: 30rem) {
+  @container stat-grid (min-width: 62rem) {
     [data-direction="a"] .card--statement:has(> .card__stat) { grid-template-columns: auto minmax(0, 1fr); column-gap: var(--space-3); }
     [data-direction="a"] .card--statement > .card__stat { grid-row: 1 / 3; grid-column: 1; align-self: last baseline; }
     [data-direction="a"] .card--statement > .card__stat-label { grid-row: 1 / 3; grid-column: 2; align-self: last baseline; }

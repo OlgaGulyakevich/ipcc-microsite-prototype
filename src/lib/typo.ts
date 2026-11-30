@@ -28,8 +28,10 @@ const engines = new Map<Lang, Typograf>();
 const engine = (lang: Lang): Typograf => {
   const cached = engines.get(lang);
   if (cached) return cached;
-  // English does not bind short words to the next one: that is a Russian convention.
-  const disableRule = lang === "en" ? [...KEEP_TEXT_AS_WRITTEN, "common/nbsp/afterShortWord", "common/nbsp/afterShortWordByList"] : KEEP_TEXT_AS_WRITTEN;
+  // Binding a short word to the next one is a Russian convention, not an English or French one:
+  // in French it chained "que l'", "a", "et", "la" into blocks and broke the hero statement into
+  // short ragged lines (13 no-break spaces in two sentences).
+  const disableRule = lang === "ru" ? KEEP_TEXT_AS_WRITTEN : [...KEEP_TEXT_AS_WRITTEN, "common/nbsp/afterShortWord", "common/nbsp/afterShortWordByList"];
   const created = new Typograf({ locale: [LOCALE[lang]], disableRule });
   engines.set(lang, created);
   return created;
