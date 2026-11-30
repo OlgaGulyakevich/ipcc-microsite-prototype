@@ -783,7 +783,17 @@ em.calibrated { font-style: italic; }
   white-space: nowrap;
 }
 .proto-nav > .proto-nav__tab { min-block-size: 32px; }
-.proto-nav__tab[aria-current] { background: #f4f5f7; color: #16181d; }
+.proto-nav__tab[aria-current] { color: #16181d; }
+/* The current tab's ground is its own element with a view-transition name: going to another page,
+   the browser carries it from the old tab to the new one (Base.astro, @view-transition). */
+.proto-nav__pill {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  border-radius: inherit;
+  background: #f4f5f7;
+  view-transition-name: proto-pill;
+}
 .proto-nav__tab:focus-visible { outline: 2px solid #f4f5f7; outline-offset: 2px; }
 @media (hover: hover) and (pointer: fine) {
   .proto-nav__tab:not([aria-current]):hover { color: #ffffff; background: rgb(255 255 255 / 0.08); }

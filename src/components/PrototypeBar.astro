@@ -27,16 +27,16 @@ const REPORTS = [
   <div class="proto-bar__inner wrap">
     <p class="proto-bar__note">{l.disclaimer}</p>
     <nav class="proto-nav" aria-label="Prototype pages">
-      <a class="proto-nav__tab" data-press="surface" href={withBase("/")} aria-current={current("/", path === "/")}>Overview</a>
+      <a class="proto-nav__tab" data-press="surface" href={withBase("/")} aria-current={current("/", path === "/")}>{current("/", path === "/") && <span class="proto-nav__pill" aria-hidden="true"></span>}Overview</a>
       <div class="proto-nav__group">
         <span class="proto-nav__label" id="proto-reports" aria-hidden="true">Reports</span>
         <ul class="proto-nav__track" aria-labelledby="proto-reports">
           {REPORTS.map((report) => (
-            <li><a class="proto-nav__tab" data-press="surface" href={withBase(report.href)} aria-current={current(report.href, report.here)}>{report.name}</a></li>
+            <li><a class="proto-nav__tab" data-press="surface" href={withBase(report.href)} aria-current={current(report.href, report.here)}>{current(report.href, report.here) && <span class="proto-nav__pill" aria-hidden="true"></span>}{report.name}</a></li>
           ))}
         </ul>
       </div>
-      <div class="proto-nav__end"><a class="proto-nav__tab" data-press="surface" href={withBase(direction === "a" ? "/ui-kit/" : `/ui-kit/?direction=${direction}`)} aria-current={current("/ui-kit/", path.startsWith("/ui-kit"))}>UI kit</a></div>
+      <div class="proto-nav__end"><a class="proto-nav__tab" data-press="surface" href={withBase(direction === "a" ? "/ui-kit/" : `/ui-kit/?direction=${direction}`)} aria-current={current("/ui-kit/", path.startsWith("/ui-kit"))}>{current("/ui-kit/", path.startsWith("/ui-kit")) && <span class="proto-nav__pill" aria-hidden="true"></span>}UI kit</a></div>
     </nav>
   </div>
 </aside>

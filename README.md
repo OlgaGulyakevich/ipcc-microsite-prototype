@@ -4,6 +4,10 @@
 
 A working sample for the IPCC report microsites consultancy (AR7 and the Special Report on Cities): one Astro template, a theme per report, shown in three visual directions. Built in one night to show the approach of the technical proposal on real pages rather than in words.
 
+[![The overview page: one template, three report themes](docs/overview.webp)](https://olgagulyakevich.github.io/ipcc-microsite-prototype/)
+
+**Live:** [olgagulyakevich.github.io/ipcc-microsite-prototype](https://olgagulyakevich.github.io/ipcc-microsite-prototype/), start at the overview.
+
 ## The three directions
 
 | Direction | Report theme | Character | Report home | Chapter |

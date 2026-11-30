@@ -12,8 +12,11 @@ html {
   scroll-padding-block-start: var(--space-4);
 }
 
+/* Jumps within a page glide, so the reader sees where the contents or the arrow took them. Not
+   behind :focus-within: Safari does not focus a tapped link, so on a phone, where the pill lives,
+   the jump stayed instant. Reduced motion jumps at once. */
 @media (prefers-reduced-motion: no-preference) {
-  html:focus-within { scroll-behavior: smooth; }
+  html { scroll-behavior: smooth; }
 }
 
 body {

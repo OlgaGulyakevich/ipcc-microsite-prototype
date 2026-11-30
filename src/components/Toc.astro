@@ -5,9 +5,11 @@
 import Icon from "./Icon.astro";
 import { t, type Lang } from "../lib/i18n.ts";
 
-type Props = { lang: Lang; headings: { slug: string; text: string }[] };
-const { lang, headings } = Astro.props;
+// topLabel: where the arrow and the first menu item lead; a chapter by default, any long page can pass its own.
+type Props = { lang: Lang; headings: { slug: string; text: string }[]; topLabel?: string };
+const { lang, headings, topLabel } = Astro.props;
 const l = t(lang);
+const top = topLabel ?? l.topOfChapter;
 ---
 
 <nav class="toc" aria-labelledby="toc-title" data-toc>
@@ -32,12 +34,12 @@ const l = t(lang);
       <span class="reader-pill__current" data-reader-current>{headings[0]?.text}</span>
     </button>
     {/* A second segment, as Rauno's pill has Settings: back to the top in one press. */}
-    <a class="reader-pill__top" href="#main" aria-label={l.topOfChapter} data-press="surface"><Icon name="arrow" /></a>
+    <a class="reader-pill__top" href="#main" aria-label={top} data-press="surface"><Icon name="arrow" /></a>
   </div>
 </div>
 <nav class="reader-menu" id="chapter-contents" popover aria-label={l.contents}>
   <ol>
-    <li><a href="#main" data-reader-link>{l.topOfChapter}</a></li>
+    <li><a href="#main" data-reader-link>{top}</a></li>
     {headings.map((h) => (
       <li><a href={`#${h.slug}`} data-reader-link>{h.text}</a></li>
     ))}

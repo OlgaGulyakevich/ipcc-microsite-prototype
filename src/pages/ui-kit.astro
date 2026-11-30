@@ -3,6 +3,7 @@ import Base from "../layouts/Base.astro";
 import { withBase } from "../lib/base.ts";
 import Card from "../components/Card.astro";
 import ThemePreview from "../components/ThemePreview.astro";
+import Toc from "../components/Toc.astro";
 import Icon from "../components/Icon.astro";
 import Video from "../components/Video.astro";
 import Lightbox from "../components/Lightbox.astro";
@@ -13,6 +14,16 @@ import { t } from "../lib/i18n.ts";
 
 const l = t("en");
 const STATES = ["default", "hover", "focus", "active", "disabled"] as const;
+// The same contents as a chapter: lines on the side, the pill at the bottom on a phone.
+const SECTIONS = [
+  { slug: "k-tokens", text: "Tokens" },
+  { slug: "k-buttons", text: "Buttons" },
+  { slug: "k-cards", text: "Cards" },
+  { slug: "k-confidence", text: "Confidence and likelihood" },
+  { slug: "k-reading", text: "Reading aids" },
+  { slug: "k-video", text: "Video" },
+  { slug: "k-empty", text: "Empty state" },
+];
 const TOKENS = [
   { name: "--ink", note: "text" },
   { name: "--ink-2", note: "secondary text" },
@@ -34,7 +45,9 @@ const sampleFigures = { kind: "figures", title: "All figures, high resolution", 
   ogImage={withBase("/og/ui-kit.png")}
   alternates={[{ lang: "en", href: withBase("/ui-kit/") }]}
 >
-  <main id="main" class="wrap kit">
+  <div class="chapter wrap">
+  <Toc lang="en" headings={SECTIONS} topLabel="Top of the page" />
+  <main id="main" class="kit">
     <header class="chapter__head">
       <p class="kicker">Template</p>
       <h1>UI kit</h1>
@@ -155,6 +168,7 @@ const sampleFigures = { kind: "figures", title: "All figures, high resolution", 
       <p class="kit-empty"><span class="label">FR · RU</span> {l.notTranslated}</p>
     </section>
   </main>
+  </div>
   <Fragment slot="after">
     <Lightbox lang="en" />
     <TermLookup lang="en" />
@@ -178,6 +192,8 @@ const sampleFigures = { kind: "figures", title: "All figures, high resolution", 
   .kit-h1 { font-size: var(--h1-size); line-height: var(--h1-leading); letter-spacing: var(--display-tracking); }
   .kit-lead { font-family: var(--font-display); font-size: var(--lead-size); line-height: var(--lead-leading); }
   .kit { padding-block-start: var(--space-5); }
+  /* The sticky theme preview covers the top of the screen: a jumped-to heading lands below it. */
+  .kit h2 { scroll-margin-block-start: 7rem; }
   .kit-empty .label { flex: none; white-space: nowrap; }
   .kit-empty { display: flex; gap: var(--space-2); align-items: baseline; padding: var(--space-3); background: var(--surface); border-radius: var(--card-radius); max-inline-size: var(--measure); }
   /* Forced states copy the live ones exactly. Press happens under the pointer, so "active" is the
