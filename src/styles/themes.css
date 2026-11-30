@@ -173,7 +173,7 @@
 /* ---------- C: the cover leads ---------- */
 [data-direction="c"] .hero {
   grid-template-columns: minmax(0, 1fr);
-  padding: 0;
+  padding: var(--space-3) 0 0; /* the rounded cover stands clear of the header rule, not glued to it */
   gap: 0;
 }
 [data-direction="c"] .hero__cover {
