@@ -149,7 +149,6 @@
   padding-inline-start: var(--space-3);
 }
 [data-direction="b"] .stat-grid {
-  grid-template-columns: repeat(auto-fit, minmax(min(100%, 15rem), 1fr));
   gap: 1px;
   background: var(--line);
   border: 1px solid var(--line);
@@ -160,6 +159,10 @@
   border: 0;
   border-radius: 0;
   background: var(--sheet);
+}
+/* B reads like a table of numbers: four statements stand in one row when there is room. */
+@media (min-width: 64rem) {
+  [data-direction="b"] .stat-grid:has(> li:nth-child(4):last-child) { grid-template-columns: repeat(4, minmax(0, 1fr)); }
 }
 [data-direction="b"] .card__stat-value { color: var(--accent); }
 [data-direction="b"] { --stat-size: clamp(2.5rem, 2rem + 1.5vw, 3.25rem); }
@@ -176,7 +179,7 @@
 [data-direction="c"] .hero__cover {
   aspect-ratio: auto;
   min-block-size: min(72svh, 40rem);
-  border-radius: 0 0 28px 28px;
+  border-radius: 28px; /* the header sits above it now, so all four corners are rounded */
   margin-inline: calc(var(--gutter) * -1);
   --cover-bg: var(--accent);
   --cover-line: rgb(255 255 255 / 0.32);
@@ -201,12 +204,10 @@
 [data-direction="c"] h2 {
   text-wrap: balance;
 }
-[data-direction="c"] .stat-grid {
-  grid-template-columns: repeat(auto-fit, minmax(min(100%, 18rem), 1fr));
-}
 [data-direction="c"] .card {
   border: 0;
   background: var(--surface);
 }
+[data-direction="c"] .card__icon { background: var(--sheet); }
 /* Unbounded is for short display lines; a thesis of three lines reads better in Manrope. */
 [data-direction="c"] .card__thesis { font-family: var(--font-text); font-weight: 600; }

@@ -79,15 +79,14 @@ const FONTS_FOR: Record<Direction, string[]> = {
     <style is:inline set:html={fontFaces}></style>
     {FONTS_FOR[direction].map((href) => <link rel="preload" href={href} as="font" type="font/woff2" crossorigin />)}
     <script is:inline>
-      // Before first paint: apply a direction or type pair chosen earlier in this session,
-      // or one given in the address (?direction=b). Without JavaScript the report's own direction stays.
+      // Before first paint: a direction or type pair given in the address (?direction=b&type=city),
+      // used by the UI kit preview. Reports keep their own theme; nothing is carried between pages.
       (function () {
         const root = document.documentElement;
         root.setAttribute("data-js", ""); // the theme controls show from the first paint: no late jump
         const params = new URLSearchParams(location.search);
-        const read = function (key) { try { return sessionStorage.getItem(key); } catch { return null; } };
-        const d = params.get("direction") || read("ipcc-direction");
-        const type = params.get("type") || read("ipcc-type");
+        const d = params.get("direction");
+        const type = params.get("type");
         if (d === "a" || d === "b" || d === "c") root.setAttribute("data-direction", d);
         if (type === "serif" || type === "plex" || type === "city") root.setAttribute("data-type", type);
       })();
@@ -95,7 +94,7 @@ const FONTS_FOR: Record<Direction, string[]> = {
   </head>
   <body>
     <a class="skip-link" href="#main">{l.skip}</a>
-    <PrototypeBar direction={direction} />
+    <PrototypeBar />
     <div class="sheet">
       <Header lang={lang} homeHref={homeHref} homeLabel={homeLabel} alternates={alternates} />
       <slot />

@@ -34,7 +34,14 @@
   margin: 0;
   padding: 0;
 }
-.stat-grid { display: grid; gap: var(--space-3); list-style: none; margin: 0; padding: 0; grid-template-columns: repeat(auto-fit, minmax(min(100%, 16rem), 1fr)); }
+/* Columns follow the count, so no statement is left alone in a row: 2 or 4 make a 2 × 2 grid, 3 a row. */
+.stat-grid { display: grid; gap: var(--space-3); list-style: none; margin: 0; padding: 0; grid-template-columns: minmax(0, 1fr); }
+@media (min-width: 40rem) {
+  .stat-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (min-width: 64rem) {
+  .stat-grid:has(> li:nth-child(3):last-child) { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+}
 
 .card-grid > li,
 .stat-grid > li { display: grid; } /* the card fills its cell: no gaps under short cards */
@@ -88,10 +95,14 @@
   font-variant-numeric: tabular-nums;
   white-space: nowrap;
 }
-.card__stat-unit { font-size: var(--small-size); line-height: var(--small-leading); color: var(--ink-2); margin-inline-start: var(--space-1); letter-spacing: 0; }
+.card__stat p { display: flex; flex-wrap: wrap; align-items: baseline; column-gap: var(--space-1); } /* a long unit wraps whole, under the number */
+.card__stat-unit { font-size: var(--small-size); line-height: var(--small-leading); color: var(--ink-2); letter-spacing: 0; white-space: nowrap; }
 .card__stat-label { font-size: var(--small-size); line-height: var(--small-leading); font-weight: 500; }
 .card__quote { margin: 0; font-size: var(--small-size); line-height: var(--small-leading); color: var(--ink-2); }
 .card__thesis { margin: 0; font-family: var(--font-display); font-size: var(--text-size); line-height: var(--text-leading); }
+/* The card's action reads as one: the report colour and an arrow, apart from the "SPM A.1.2" label above it. */
+.card__action { display: inline-flex; align-items: center; gap: 4px; justify-self: start; color: var(--accent); }
+.card__action svg { inline-size: 16px; block-size: 16px; }
 .card__foot { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-1) var(--space-2); margin-block-start: auto; padding-block-start: var(--space-1); }
 .spark { flex: none; fill: var(--chart-bar); }
 .spark rect { fill: color-mix(in oklab, var(--chart-bar) 38%, var(--sheet)); }
@@ -113,12 +124,13 @@
 
 /* Download variant */
 .card--download { flex-direction: row; align-items: start; gap: var(--space-2); }
-.card__icon { flex: none; inline-size: 40px; block-size: 40px; display: grid; place-items: center; border-radius: var(--radius-m); background: var(--surface); color: var(--ink); }
+.card__icon { flex: none; /* in C the card is the surface itself: see themes.css */ inline-size: 40px; block-size: 40px; display: grid; place-items: center; border-radius: var(--radius-m); background: var(--surface); color: var(--ink); }
 .card__icon svg { inline-size: 24px; block-size: 24px; }
 .card--download .card__title { font-family: var(--font-text); font-weight: 600; font-size: var(--small-size); line-height: var(--small-leading); }
 
 /* Chapter variant: a line diagram on a soft plate, mono caption below */
-.card--chapter { padding: var(--space-2); gap: var(--space-2); }
+.card--chapter { padding: var(--space-2); gap: var(--space-2); background: var(--surface); border-color: transparent; }
+.card--chapter .card__plate { background: transparent; } /* one ground: the drawing sits on the card itself */
 .card__plate {
   aspect-ratio: 4 / 3;
   display: grid;
@@ -131,6 +143,14 @@
 .diagram-line { fill: none; stroke: currentColor; stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round; }
 .diagram-accent { fill: var(--accent); stroke: none; }
 .card--chapter .card__body { padding: 0 var(--space-1) var(--space-1); display: grid; gap: var(--space-1); }
+/* A report with one chapter: the card takes the row, drawing beside the text, not a narrow card and a gap. */
+@media (min-width: 40rem) {
+  .card-grid:has(> li:only-child > .card--chapter) { grid-template-columns: minmax(0, 1fr); }
+  .card-grid > li:only-child > .card--chapter { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); align-items: center; }
+  .card-grid > li:only-child > .card--chapter .card__body { padding: var(--space-3); }
+  .card-grid > li:only-child > .card--chapter .card__plate { aspect-ratio: 3 / 2; }
+  .card-grid > li:only-child > .card--chapter .card__plate svg { inline-size: 50%; }
+}
 
 /* ---------- Chapter page ---------- */
 .chapter {
@@ -187,7 +207,9 @@ em.calibrated { font-style: italic; }
   block-size: 1px;
   background: currentColor;
 }
-.toc a:hover { color: var(--ink); }
+@media (hover: hover) and (pointer: fine) {
+  .toc a:hover { color: var(--ink); }
+}
 .toc a[aria-current="true"] { color: var(--ink); font-weight: 600; }
 .toc a[aria-current="true"]::before { inline-size: 28px; block-size: 2px; background: var(--accent); }
 @media (min-width: 64rem) {
@@ -197,7 +219,7 @@ em.calibrated { font-style: italic; }
 
 /* ---------- Figures ---------- */
 .figure {
-  margin-block: var(--space-5);
+  margin: var(--space-5) 0; /* the browser gives <figure> 40px each side; the figure takes the text column */
   padding: var(--space-3);
   background: var(--surface);
   border-radius: var(--card-radius);
@@ -211,7 +233,8 @@ em.calibrated { font-style: italic; }
 }
 .figure__caption { margin-block-start: var(--space-2); font-size: var(--small-size); line-height: var(--small-leading); }
 .figure__credit { display: block; margin-block-start: var(--space-1); color: var(--ink-2); }
-.figure__actions { display: flex; flex-wrap: wrap; gap: var(--space-1); margin-block-start: var(--space-2); }
+.figure__actions { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-1); margin-block-start: var(--space-2); }
+.figure__actions .meta { font-size: var(--small-size); line-height: var(--small-leading); }
 
 .chart { inline-size: 100%; block-size: auto; }
 .chart .chart-grid { stroke: var(--line); stroke-width: 1; }
@@ -230,7 +253,8 @@ em.calibrated { font-style: italic; }
 .chart .s-ssp-5 { stroke: #7a1518; } .chart .f-ssp-5 { fill: #7a1518; }
 
 /* Highlight one scenario: native radios and :has(), no script. Instant, like reading a table. */
-.figure:has(.chart-controls input:not([value="all"]):checked) .chart-series { opacity: 0.18; }
+/* :where() keeps the dimming at zero specificity, so the highlight rules below always win. */
+:where(.figure:has(.chart-controls input:not([value="all"]):checked) .chart-series) { opacity: 0.18; }
 .figure:has(input[value="ssp1-19"]:checked) [data-series="ssp1-19"],
 .figure:has(input[value="ssp1-26"]:checked) [data-series="ssp1-26"],
 .figure:has(input[value="ssp2-45"]:checked) [data-series="ssp2-45"],
@@ -260,7 +284,9 @@ em.calibrated { font-style: italic; }
   letter-spacing: 0.02em;
   transition: background-color var(--dur-press) var(--ease-out);
 }
-.seg__item input:hover + span { background: var(--surface-hover); }
+@media (hover: hover) and (pointer: fine) {
+  .seg__item input:hover + span { background: var(--surface-hover); }
+}
 .seg__item input:checked + span { background: var(--ink); border-color: var(--ink); color: var(--sheet); }
 .seg__item input:focus-visible + span { outline: var(--focus-ring); outline-offset: 2px; }
 
@@ -343,9 +369,10 @@ em.calibrated { font-style: italic; }
 }
 
 .glossary { margin-block-start: var(--space-6); padding-block-start: var(--space-4); border-block-start: 1px solid var(--line); max-inline-size: var(--measure); }
-.glossary dl { margin: var(--space-3) 0 0; display: grid; gap: var(--space-3); }
+.glossary dl { margin: var(--space-3) 0 0; }
 .glossary dt { font-weight: 600; font-style: italic; }
-.glossary dd { margin: 0; font-size: var(--small-size); line-height: var(--small-leading); }
+.glossary dd { margin: var(--space-1) 0 0; font-size: var(--small-size); line-height: var(--small-leading); }
+.glossary dd + dt { margin-block-start: var(--space-4); } /* a term sits closer to its definition than to the next term */
 .glossary dt:target, .glossary dt:target + dd { background: var(--accent-soft); }
 
 /* ---------- Lightbox on the native <dialog> ---------- */
@@ -380,7 +407,7 @@ em.calibrated { font-style: italic; }
 @keyframes fade-in { from { opacity: 0; } }
 
 /* ---------- Video: poster and button, the player loads on click ---------- */
-.video { display: grid; gap: var(--space-2); max-inline-size: 56rem; }
+.video { display: grid; gap: var(--space-2); }
 .video__frame {
   position: relative;
   aspect-ratio: 16 / 9;
@@ -405,14 +432,6 @@ em.calibrated { font-style: italic; }
   -webkit-tap-highlight-color: transparent;
   text-decoration: none;
 }
-/* The label sits on a plate: text over a busy drawing needs its own ground. */
-.video__label {
-  max-inline-size: min(36rem, calc(100% - 2 * var(--space-3)));
-  padding: var(--space-1) var(--space-2);
-  border-radius: var(--radius-m);
-  background: rgb(10 12 16 / 0.82);
-  text-align: center;
-}
 .video__icon {
   display: grid;
   place-items: center;
@@ -423,14 +442,26 @@ em.calibrated { font-style: italic; }
   color: #111111;
   transition: background-color var(--dur-press) var(--ease-out);
 }
-.video__icon svg { inline-size: 28px; block-size: 28px; margin-inline-start: 4px; }
-.video__play:hover .video__icon { background: var(--accent-soft); }
+.video__icon svg { inline-size: 28px; block-size: 28px; } /* the triangle is centred optically in the SVG itself (optikit icon audit) */
+@media (hover: hover) and (pointer: fine) {
+  .video__play:hover .video__icon { background: var(--accent-soft); }
+}
 .video__play:focus-visible { outline: none; }
 .video__play:focus-visible .video__icon { outline: 3px solid #ffffff; outline-offset: 4px; }
 .video__frame iframe { position: absolute; inset: 0; inline-size: 100%; block-size: 100%; border: 0; }
-.video__note { font-size: var(--small-size); line-height: var(--small-leading); color: var(--ink-2); }
+.video__title { margin: 0; font-weight: 600; }
+.video__note { margin: 0; font-size: var(--small-size); line-height: var(--small-leading); color: var(--ink-2); }
+.video { gap: var(--space-1); }
+.video__frame { margin-block-end: var(--space-1); }
 
-/* ---------- Prototype bar: notice and preview controls ----------
+/* Files and video share a row: a narrow column of files beside the player, not one card and a gap. */
+.media-row { display: grid; gap: 0 var(--space-6); }
+.media-row .card-grid { grid-template-columns: minmax(0, 1fr); }
+@media (min-width: 64rem) {
+  .media-row { grid-template-columns: minmax(0, 4fr) minmax(0, 8fr); align-items: start; }
+}
+
+/* ---------- Prototype bar: notice and the way around the prototype ----------
    Fixed colours, not theme tokens: it belongs to the prototype, not to any report theme.
    Its height never depends on text width, so a font swap cannot push the page (CLS). */
 .proto-bar {
@@ -449,7 +480,37 @@ em.calibrated { font-style: italic; }
 @media (min-width: 64rem) {
   .proto-bar__inner { grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: var(--space-3); }
 }
-.proto-bar__note { margin: 0; letter-spacing: 0.02em; }
+.proto-bar__note { margin: 0; letter-spacing: 0.02em; color: #c9ccd3; }
+.proto-nav ul { display: flex; flex-wrap: wrap; gap: 0 var(--space-1); list-style: none; margin: 0 0 0 calc(-1 * var(--space-1)); padding: 0; }
+.proto-nav a {
+  display: inline-flex;
+  align-items: center;
+  min-block-size: 32px; /* a target a thumb can hit, in a strip that stays short */
+  padding-inline: var(--space-1);
+  border-radius: var(--radius-m);
+  color: #c9ccd3;
+  text-decoration: none;
+  white-space: nowrap;
+}
+.proto-nav a[aria-current] { color: #ffffff; text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 4px; }
+.proto-nav a:focus-visible { outline: 2px solid #f4f5f7; outline-offset: 0; }
+@media (hover: hover) and (pointer: fine) {
+  .proto-nav a:hover { color: #ffffff; background: rgb(255 255 255 / 0.08); }
+}
+
+/* Theme preview on the UI kit page: a prototype tool, so it has the strip's dark ground. */
+.kit-preview {
+  display: grid;
+  gap: var(--space-1);
+  padding: var(--space-2) var(--space-3);
+  border-radius: var(--card-radius);
+  background: #16181d;
+  color: #f4f5f7;
+  font-family: "IBM Plex Mono", ui-monospace, monospace;
+  font-size: 0.8125rem;
+  line-height: 1.25rem;
+}
+.kit-preview p { margin: 0; color: #c9ccd3; }
 
 /* They need JavaScript, so without it they are not shown at all. */
 html:not([data-js]) .switcher { display: none; }
@@ -471,7 +532,9 @@ html:not([data-js]) .switcher { display: none; }
   font-family: inherit;
   white-space: nowrap;
 }
-.switcher .seg__item input:hover + span { background: rgb(255 255 255 / 0.10); }
+@media (hover: hover) and (pointer: fine) {
+  .switcher .seg__item input:hover + span { background: rgb(255 255 255 / 0.10); }
+}
 .switcher .seg__item input:checked + span { background: #f4f5f7; border-color: #f4f5f7; color: #16181d; }
 .switcher .seg__item input:focus-visible + span { outline: 2px solid #f4f5f7; outline-offset: 2px; }
 .switcher__field { display: flex; align-items: center; gap: var(--space-1); }
@@ -487,5 +550,50 @@ html:not([data-js]) .switcher { display: none; }
 }
 .switcher select:focus-visible { outline: 2px solid #f4f5f7; outline-offset: 2px; }
 
-/* ---------- Report list (site home) ---------- */
-.report-list { display: grid; gap: var(--space-3); grid-template-columns: repeat(auto-fit, minmax(min(100%, 20rem), 1fr)); list-style: none; padding: 0; margin: 0; }
+/* ---------- Overview (site home): what this is, three reports, what to try ---------- */
+.overview__head { display: grid; gap: var(--space-3); justify-items: start; padding-block: var(--space-7) var(--space-6); max-inline-size: 46rem; }
+.overview__head h1 { text-wrap: balance; }
+.overview__head p { margin: 0; }
+.overview__lead { font-size: var(--lead-size); line-height: var(--lead-leading); color: var(--ink-2); text-wrap: pretty; }
+.overview__head .button svg { inline-size: 18px; block-size: 18px; }
+
+.directions { display: grid; gap: var(--space-3); list-style: none; margin: 0; padding: 0; grid-template-columns: minmax(0, 1fr); }
+@media (min-width: 48rem) and (max-width: 63.99rem) {
+  .directions { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (min-width: 64rem) {
+  .directions { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+}
+.directions > li { display: grid; }
+.direction {
+  position: relative;
+  display: grid;
+  grid-template-rows: auto 1fr;
+  padding: var(--space-1);
+  border-radius: var(--card-radius);
+  background: var(--surface);
+  transition: background-color var(--dur-small) var(--ease-out);
+}
+@media (hover: hover) and (pointer: fine) {
+  .direction:hover { background: var(--surface-hover); }
+}
+.direction:has(.card__link:focus-visible) { outline: var(--focus-ring); outline-offset: var(--focus-offset); }
+/* The screenshot sits in a frame of its own: a page inside the page, read as a preview. */
+.direction__shot {
+  aspect-ratio: 3 / 2;
+  overflow: clip;
+  border-radius: calc(var(--card-radius) - var(--space-1));
+  box-shadow: 0 0 0 1px var(--line);
+  background: var(--sheet);
+}
+.direction__shot img { display: block; inline-size: 100%; block-size: 100%; object-fit: cover; object-position: top; }
+.direction__body { display: grid; gap: var(--space-1); grid-template-rows: auto auto auto 1fr; padding: var(--space-3) var(--space-2) var(--space-2); }
+.direction__body p { margin: 0; }
+.direction__title { font-size: var(--text-size); line-height: var(--text-leading); font-weight: 600; letter-spacing: 0; text-wrap: balance; }
+.direction__idea { color: var(--ink-2); font-size: var(--small-size); line-height: var(--small-leading); }
+.direction__links { align-self: end; display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-1) var(--space-2); list-style: none; margin: var(--space-1) 0 0; padding: 0; font-size: var(--small-size); line-height: var(--small-leading); }
+
+.try__list { display: grid; gap: var(--space-2); margin: 0; padding: 0; list-style: none; counter-reset: try; max-inline-size: 46rem; }
+.try__list li { display: grid; grid-template-columns: var(--space-4) minmax(0, 1fr); gap: 2px var(--space-1); counter-increment: try; }
+.try__list li::before { content: counter(try); grid-row: span 2; font-family: var(--font-label); font-size: var(--small-size); line-height: var(--text-leading); color: var(--ink-2); font-variant-numeric: tabular-nums; }
+.try__list .meta { font-size: var(--small-size); line-height: var(--small-leading); }

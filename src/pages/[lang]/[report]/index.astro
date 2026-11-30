@@ -103,20 +103,22 @@ const pageTitle = `${title}: ${r.kicker} (prototype)`;
       </section>
     )}
 
-    {downloads.length > 0 && (
-      <section class="section" aria-labelledby="h-downloads">
-        <div class="section__head"><h2 id="h-downloads">{l.downloads}</h2></div>
-        <ul class="card-grid">
-          {downloads.map((d) => (
-            <li><Card variant="download" lang={lang} download={d} /></li>
-          ))}
-        </ul>
-      </section>
-    )}
+    <div class="media-row">
+      {downloads.length > 0 && (
+        <section class="section" aria-labelledby="h-downloads">
+          <div class="section__head"><h2 id="h-downloads">{l.downloads}</h2></div>
+          <ul class="card-grid">
+            {downloads.map((d) => (
+              <li><Card variant="download" lang={lang} download={d} /></li>
+            ))}
+          </ul>
+        </section>
+      )}
 
-    <section class="section" aria-labelledby="h-video">
-      <div class="section__head"><h2 id="h-video">{l.video}</h2></div>
-      <Video youtubeId={video.youtubeId} title={video.title} seed={r.coverSeed} lang={lang} videoLang={video.lang} />
-    </section>
+      <section class="section" aria-labelledby="h-video">
+        <div class="section__head"><h2 id="h-video">{l.video}</h2></div>
+        <Video youtubeId={video.youtubeId} title={video.title} seed={r.coverSeed} lang={lang} videoLang={video.lang} />
+      </section>
+    </div>
   </main>
 </Base>

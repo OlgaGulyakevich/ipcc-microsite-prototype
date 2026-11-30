@@ -35,23 +35,35 @@ test("lightbox opens from a 'Figure 1.2' reference in the text", async ({ page }
   await expect(page.locator("[data-lightbox-title]")).toHaveText("Figure 1.2");
 });
 
-test("direction switcher works from the keyboard and lasts for the session", async ({ page }) => {
-  await page.goto("/en/wg1/");
+test("UI kit theme preview works from the keyboard and keeps the choice in the address", async ({ page }) => {
+  await page.goto("/ui-kit/");
   const a = page.getByRole("radio", { name: "A Editorial" });
   await a.focus();
   await page.keyboard.press("ArrowRight");
   await expect(page.locator("html")).toHaveAttribute("data-direction", "b");
-  await page.goto("/en/wg1/chapter-1/");
-  await expect(page.locator("html")).toHaveAttribute("data-direction", "b");
+  await expect(page).toHaveURL(/direction=b/);
+  await page.reload();
   await expect(page.getByRole("radio", { name: "B Data" })).toBeChecked();
+  // a report keeps its own theme: the preview never follows the reader there
+  await page.getByRole("navigation", { name: "Prototype pages" }).getByRole("link", { name: "A · WG I" }).click();
+  await expect(page.locator("html")).toHaveAttribute("data-direction", "a");
 });
 
-test("type pair control changes the fonts", async ({ page }) => {
-  await page.goto("/en/wg1/");
+test("type pair control changes the fonts in the UI kit", async ({ page }) => {
+  await page.goto("/ui-kit/");
   await page.getByLabel("Type pair").selectOption("city");
   await expect(page.locator("html")).toHaveAttribute("data-type", "city");
   const family = await page.locator("h1").evaluate((h) => getComputedStyle(h).fontFamily);
   expect(family).toContain("Unbounded");
+});
+
+test("picking a scenario highlights its line and its table row", async ({ page }) => {
+  await page.goto("/ui-kit/");
+  const figure = page.locator(".figure", { has: page.locator(".chart-controls") }).first();
+  await figure.locator("label.seg__item", { hasText: "SSP1-2.6" }).click();
+  const opacity = (id: string) => figure.locator(`.chart-series[data-series="${id}"]`).evaluate((g) => getComputedStyle(g).opacity);
+  expect(await opacity("ssp1-26")).toBe("1");
+  expect(await opacity("ssp5-85")).toBe("0.18");
 });
 
 test("term definition opens in the line from the keyboard and closes with Escape", async ({ page }) => {

@@ -12,7 +12,7 @@ A working sample for the IPCC report microsites consultancy (AR7 and the Special
 | B, data first | Working Group II | White and dense, numbers and charts lead, the statement steps back | `/en/wg2/` | `/en/wg2/chapter-1/` |
 | C, cover first | Special Report on Cities | The generated cover and the report colour set the tone, short blocks, phone first | `/en/cities/` | `/en/cities/chapter-1/` |
 
-The direction control at the top of every page shows the same content in another direction; the type pair control swaps the font pair. Both are previews and last for the browser session. Components and their states: `/ui-kit/`.
+The dark bar at the top of every page links the overview, the three reports and the UI kit. Each report keeps its own theme. The UI kit at `/ui-kit/` shows every component and its states, with a preview that restyles the kit in each theme and swaps the font pair (kept in the address, `?direction=b&type=city`). Overview screenshots: `npm run previews` against a running build.
 
 ## Reading aids, and the reader task each one solves
 

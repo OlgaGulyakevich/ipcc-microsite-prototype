@@ -2,6 +2,7 @@
 import Base from "../layouts/Base.astro";
 import { withBase } from "../lib/base.ts";
 import Card from "../components/Card.astro";
+import ThemePreview from "../components/ThemePreview.astro";
 import Icon from "../components/Icon.astro";
 import Video from "../components/Video.astro";
 import Lightbox from "../components/Lightbox.astro";
@@ -37,8 +38,14 @@ const sampleFigures = { kind: "figures", title: "All figures, high resolution", 
     <header class="chapter__head">
       <p class="kicker">Template</p>
       <h1>UI kit</h1>
-      <p class="sample-note">Components and their states. Switch the direction at the top: every component below takes the theme's tokens, nothing else changes. States are shown side by side; on this page they are forced with a <code>data-state</code> attribute.</p>
+      <p class="sample-note">Components and their states. Every component below takes the theme's tokens and nothing else, so one switch below restyles the whole page. States are shown side by side; on this page they are forced with a <code>data-state</code> attribute.</p>
     </header>
+
+    <section class="kit-preview" aria-labelledby="k-preview">
+      <h2 id="k-preview" class="visually-hidden">Theme preview</h2>
+      <p>Preview the kit in each report theme. Only this page changes; each report keeps its own.</p>
+      <ThemePreview direction="a" />
+    </section>
 
     <section class="section" aria-labelledby="k-tokens">
       <div class="section__head"><h2 id="k-tokens">Tokens</h2><p class="label">Contrast checked on every theme</p></div>
@@ -103,7 +110,7 @@ const sampleFigures = { kind: "figures", title: "All figures, high resolution", 
         <li class="kit-forced-open"><Card variant="chapter" lang="en" href={withBase("/en/cities/chapter-1/")} number={1} title="Cities in a changing climate" description="What climate change already does to cities." diagram="city" /></li>
         <li><Card variant="chapter" lang="en" href={withBase("/en/wg2/chapter-1/")} number={1} title="Observed impacts and adaptation" description="Losses and damages, vulnerability, adaptation." diagram="people" /></li>
       </ul>
-      <p class="sample-note">Schematics for other chapters: atmosphere and water.</p>
+      <h3 class="kit-sub">Schematics for other chapters: atmosphere and water</h3>
       <ul class="card-grid kit-plates">
         <li><Card variant="chapter" lang="en" href={withBase("/en/wg1/chapter-1/#water-ice-and-ocean")} number={2} title="Water, ice and ocean" description="Schematic: water cycle." diagram="water" /></li>
         <li><Card variant="chapter" lang="en" href={withBase("/en/wg1/chapter-1/#human-influence")} number={3} title="Greenhouse gases" description="Schematic: layers of the atmosphere." diagram="atmosphere" /></li>
@@ -170,6 +177,8 @@ const sampleFigures = { kind: "figures", title: "All figures, high resolution", 
   .kit-type { display: grid; gap: var(--space-2); max-inline-size: var(--measure); }
   .kit-h1 { font-size: var(--h1-size); line-height: var(--h1-leading); letter-spacing: var(--display-tracking); }
   .kit-lead { font-family: var(--font-display); font-size: var(--lead-size); line-height: var(--lead-leading); }
+  .kit { padding-block-start: var(--space-5); }
+  .kit-empty .label { flex: none; white-space: nowrap; }
   .kit-empty { display: flex; gap: var(--space-2); align-items: baseline; padding: var(--space-3); background: var(--surface); border-radius: var(--card-radius); max-inline-size: var(--measure); }
   .button[data-state="hover"].button--primary { background: color-mix(in oklab, var(--accent), black 14%); }
   .button[data-state="hover"].button--secondary { background: var(--surface-hover); }

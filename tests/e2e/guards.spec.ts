@@ -13,6 +13,10 @@ for (const page of PAGES) {
     await expect(tab.locator('meta[property="og:image"]')).toHaveAttribute("content", /\/og\/.+\.png$/);
     expect(await tab.locator("h1").count()).toBe(1);
     await expect(tab.locator("main#main")).toHaveCount(1);
+    // the reviewer can always get back to the overview, and the current place is marked
+    const nav = tab.getByRole("navigation", { name: "Prototype pages" });
+    await expect(nav.getByRole("link", { name: "Overview" })).toHaveAttribute("href", "/");
+    await expect(nav.locator("a[aria-current]")).toHaveCount(1);
   });
 
   test(`${page.path}: no request leaves the site before the first click`, async ({ page: tab, baseURL }) => {

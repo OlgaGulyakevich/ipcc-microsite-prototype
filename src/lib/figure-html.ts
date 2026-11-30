@@ -66,12 +66,12 @@ export const figureHtml = (id: string, lang: Lang): string => {
   const f = readFigure(id);
   const l = t(lang);
   const png = pngInfo(id);
-  const pngLabel = png.size ? `${l.downloadPng} <span class="meta">${PNG_WIDTH} × ${PNG_HEIGHT}, ${formatBytes(png.size, lang)}</span>` : l.downloadPng;
+  const pngMeta = png.size ? ` <span class="meta">${PNG_WIDTH} × ${PNG_HEIGHT}, ${formatBytes(png.size, lang)}</span>` : "";
   const label = `${l.figure} ${f.number}`;
   return `<figure class="figure" id="fig-${id}" data-figure-id="${id}" data-chart="${f.chart}">
 <div class="figure__frame" role="img" aria-label="${esc(f.alt)}">${renderChart(f.chart, "inline", f.title)}</div>
 ${f.chart === "scenario-warming" ? scenarioControls(id, lang) : ""}
 <figcaption class="figure__caption"><span class="label">${esc(label)}</span> <strong class="figure__title">${esc(f.title)}.</strong> ${esc(f.caption)} <span class="figure__credit">${esc(f.credit)}</span></figcaption>
-<p class="figure__actions"><a class="button button--secondary" href="${withBase(`/figures/${id}.svg`)}" data-lightbox-open="${id}" aria-haspopup="dialog">${esc(l.openFigure)}<span class="visually-hidden">: ${esc(label)}</span></a> <a class="button button--ghost" href="${png.href}" download>${pngLabel}<span class="visually-hidden">, ${esc(label)}</span></a></p>
+<p class="figure__actions"><a class="button button--secondary" href="${withBase(`/figures/${id}.svg`)}" data-lightbox-open="${id}" aria-haspopup="dialog">${esc(l.openFigure)}<span class="visually-hidden">: ${esc(label)}</span></a> <a class="button button--ghost" href="${png.href}" download>${l.downloadPng}<span class="visually-hidden">, ${esc(label)}</span></a>${pngMeta}</p>
 </figure>`;
 };

@@ -49,7 +49,9 @@ p { margin: 0; text-wrap: pretty; }
 p + p { margin-block-start: var(--text-leading); }
 
 a { color: inherit; text-decoration-thickness: 1px; text-underline-offset: 0.2em; }
-a:hover { text-decoration-thickness: 2px; }
+@media (hover: hover) and (pointer: fine) {
+  a:hover { text-decoration-thickness: 2px; }
+}
 
 :focus-visible { outline: var(--focus-ring); outline-offset: var(--focus-offset); border-radius: 2px; }
 
@@ -135,7 +137,9 @@ strong { font-weight: 600; }
   text-transform: var(--label-case);
   font-weight: 500;
 }
-.site-header__brand:hover .site-header__report { text-decoration: underline; }
+@media (hover: hover) and (pointer: fine) {
+  .site-header__brand:hover .site-header__report { text-decoration: underline; }
+}
 .site-header__mark {
   inline-size: 10px;
   block-size: 10px;
@@ -176,7 +180,9 @@ strong { font-weight: 600; }
   letter-spacing: 0.04em;
   border-radius: var(--radius-s);
 }
-.lang-switch a:hover { background: var(--surface); }
+@media (hover: hover) and (pointer: fine) {
+  .lang-switch a:hover { background: var(--surface); }
+}
 .lang-switch [aria-current="page"] {
   color: var(--ink);
   font-weight: 500;
@@ -201,11 +207,17 @@ strong { font-weight: 600; }
   transition: background-color var(--dur-press) var(--ease-out), border-color var(--dur-press) var(--ease-out);
 }
 .button--primary { background: var(--accent); color: var(--accent-ink); }
-.button--primary:hover { background: color-mix(in oklab, var(--accent), black 14%); }
+@media (hover: hover) and (pointer: fine) {
+  .button--primary:hover { background: color-mix(in oklab, var(--accent), black 14%); }
+}
 .button--secondary { background: var(--surface); color: var(--ink); border-color: var(--line); }
-.button--secondary:hover { background: var(--surface-hover); }
+@media (hover: hover) and (pointer: fine) {
+  .button--secondary:hover { background: var(--surface-hover); }
+}
 .button--ghost { background: transparent; color: var(--ink); }
-.button--ghost:hover { background: var(--surface); }
+@media (hover: hover) and (pointer: fine) {
+  .button--ghost:hover { background: var(--surface); }
+}
 /* Pressed: darker fill, no scale. Small buttons with text are never scaled (motion.md §7). */
 .button:active { background: var(--surface-hover); }
 .button--primary:active { background: color-mix(in oklab, var(--accent), black 24%); }
@@ -215,7 +227,6 @@ strong { font-weight: 600; }
 
 /* ---------- Sections ---------- */
 .section { padding-block: var(--section-gap) 0; }
-.section:last-child { padding-block-end: var(--section-gap); }
 .section__head {
   display: flex;
   flex-wrap: wrap;

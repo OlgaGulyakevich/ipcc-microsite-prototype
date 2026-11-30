@@ -10,7 +10,12 @@ test("chapter is complete without JavaScript", async ({ page }) => {
   await expect(page.locator(".term").first()).toHaveAttribute("href", /#term-/);
   await expect(page.locator(".glossary dt")).not.toHaveCount(0);
   await expect(page.locator(".toc a")).toHaveCount(6);
-  // the direction switcher needs JavaScript, so without it it is not shown at all
+  // the way around the prototype is plain links: it works without JavaScript
+  await expect(page.getByRole("navigation", { name: "Prototype pages" }).getByRole("link", { name: "Overview" })).toBeVisible();
+});
+
+test("UI kit theme preview needs JavaScript, so without it it is not shown", async ({ page }) => {
+  await page.goto("/ui-kit/");
   await expect(page.locator("[data-switcher]")).toBeHidden();
 });
 

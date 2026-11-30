@@ -44,9 +44,12 @@ const frenchSpacing = (text: string): string =>
     .replace(/«[ \u00A0]?/g, `«${NARROW_NBSP}`)
     .replace(/[ \u00A0]?»/g, `${NARROW_NBSP}»`);
 
-// A number never wraps away from its unit: "1.5 °C", "3.7 mm".
+// A number never wraps away from its unit ("1.5 °C", "1.20] °C"), and a leading minus or
+// dash never wraps away from its number ("–0.2°C"): the browser may break after a dash.
 const numberAndUnit = (text: string): string =>
-  text.replace(/(\d) (°C|%|mm|m|ppm|ppb|billion|million)(?=[\s.,;)\]]|$)/g, "$1\u00A0$2");
+  text
+    .replace(/([\d\]]) (°C|%|mm|m|ppm|ppb|billion|million)(?=[\s.,;)\]]|$)/g, "$1 $2")
+    .replace(/(^|[\s[(])([–−-])(?=\d)/g, "$1$2⁠");
 
 export const typo = (text: string, lang: Lang): string => {
   const set = numberAndUnit(engine(lang).execute(text));

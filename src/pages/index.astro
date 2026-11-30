@@ -2,58 +2,84 @@
 import { withBase } from "../lib/base.ts";
 import { getCollection } from "astro:content";
 import Base from "../layouts/Base.astro";
-import Cover from "../components/Cover.astro";
+import Icon from "../components/Icon.astro";
 import { chapterHref, chapterSlug, chaptersFor, reportHref, reportLangs } from "../lib/content.ts";
 import { LANG_NAMES } from "../lib/i18n.ts";
 
 const ORDER = ["wg1", "wg2", "cities"];
 const reports = (await getCollection("reports")).sort((a, b) => ORDER.indexOf(a.data.code) - ORDER.indexOf(b.data.code));
-const NAMES = { a: "A, editorial", b: "B, data first", c: "C, cover first" } as const;
+// What each direction is for, in one line: the reviewer compares ideas, not decoration.
+const DIRECTIONS = {
+  a: { name: "A · Editorial", idea: "For long reading. A serif page on a sheet, quiet navigation, the statement first." },
+  b: { name: "B · Data first", idea: "For people who scan numbers. Figures lead, dense contents, tabular digits." },
+  c: { name: "C · Cover first", idea: "For a wide audience on phones. A strong cover, short blocks, large type." },
+} as const;
 const items = await Promise.all(
   reports.map(async (report) => ({ report, chapter: (await chaptersFor(report.data.code, "en"))[0] })),
 );
+const wg1Chapter = withBase("/en/wg1/chapter-1/");
 ---
 
 <Base
   lang="en"
-  title="IPCC report microsite prototype: one template, three directions"
-  description="Working prototype for the IPCC report microsites consultancy: one Astro template with a theme per report, shown in three visual directions."
+  title="IPCC report microsite prototype: one template, three report themes"
+  description="Working prototype for the IPCC report microsites consultancy: one Astro template with a theme per report, shown on three reports."
   direction="a"
   ogImage={withBase("/og/home.png")}
   alternates={[{ lang: "en", href: withBase("/") }]}
 >
-  <main id="main" class="wrap">
-    <section class="hero" aria-labelledby="title">
-      <div class="hero__text">
-        <p class="kicker">Prototype · 30 November 2026</p>
-        <h1 id="title">One template, a theme per report</h1>
-        <p class="hero__statement"><span>Three report microsites built from the same pages and components. Only the theme changes: type, density, colour and the role of the cover. Use the direction control at the top of any page to see the same report in another direction.</span></p>
-      </div>
-    </section>
+  <main id="main" class="wrap overview">
+    <header class="overview__head">
+      <p class="kicker">For the IPCC report microsites consultancy</p>
+      <h1>One template, three report themes</h1>
+      <p class="overview__lead">The same pages and components, themed per report. Each report has a home page and a sample chapter; the dark bar at the top brings you back here.</p>
+      <p><a class="button button--primary" href={reportHref("en", "wg1")}>Start with report A <Icon name="arrow" /></a></p>
+    </header>
 
-    <section class="section" aria-labelledby="h-reports">
-      <div class="section__head"><h2 id="h-reports">Directions</h2></div>
-      <ul class="report-list">
+    <section aria-labelledby="h-reports">
+      <h2 id="h-reports" class="visually-hidden">Three reports, three themes</h2>
+      <ol class="directions">
         {items.map(({ report, chapter }) => (
           <li>
-            <article class="card card--chapter" data-direction={report.data.direction}>
-              <div class="card__plate hero__cover"><Cover seed={report.data.coverSeed} width={800} height={600} /></div>
-              <div class="card__body">
-                <p class="label">Direction {NAMES[report.data.direction]}</p>
-                <h3 class="card__title"><a class="card__link" href={reportHref("en", report.data.code)}>{report.data.title}</a></h3>
-                <p class="card__meta meta">{report.data.kicker}. {report.data.description}</p>
-                <p class="card__meta meta">Languages: {reportLangs(report).map((code) => LANG_NAMES[code]).join(", ")}</p>
-                {chapter && <p class="card__meta"><a href={chapterHref("en", report.data.code, chapterSlug(chapter))}>Sample chapter: {chapter.data.title}</a></p>}
+            <article class="direction">
+              <div class="direction__shot">
+                <img
+                  src={withBase(`/previews/${report.data.code}@1x.webp`)}
+                  srcset={`${withBase(`/previews/${report.data.code}@1x.webp`)} 720w, ${withBase(`/previews/${report.data.code}@2x.webp`)} 1440w`}
+                  sizes="(min-width: 64rem) 30vw, 100vw"
+                  alt=""
+                  width="720"
+                  height="480"
+                  loading="eager"
+                  decoding="async"
+                />
+              </div>
+              <div class="direction__body">
+                <p class="label">{DIRECTIONS[report.data.direction].name}</p>
+                <h3 class="direction__title">
+                  <a class="card__link" href={reportHref("en", report.data.code)}>{report.data.kicker}: {report.data.title}</a>
+                </h3>
+                <p class="direction__idea">{DIRECTIONS[report.data.direction].idea}</p>
+                <ul class="direction__links">
+                  {chapter && <li><a href={chapterHref("en", report.data.code, chapterSlug(chapter))}>Sample chapter<span class="visually-hidden">: {chapter.data.title}</span></a></li>}
+                  <li><span class="meta">{reportLangs(report).map((code) => LANG_NAMES[code]).join(" · ")}</span></li>
+                </ul>
               </div>
             </article>
           </li>
         ))}
-      </ul>
+      </ol>
     </section>
 
-    <section class="section" aria-labelledby="h-kit">
-      <div class="section__head"><h2 id="h-kit">Components</h2></div>
-      <p class="sample-note">Every component and its states on one page: <a href={withBase("/ui-kit/")}>UI kit</a>.</p>
+    <section class="section try" aria-labelledby="h-try">
+      <div class="section__head"><h2 id="h-try">What to try</h2><p class="label">Two minutes</p></div>
+      <ol class="try__list">
+        <li><a href={`${wg1Chapter}#human-influence`}>In a chapter, press a dotted term</a><span class="meta">The definition opens in the line, where you read. Without JavaScript it is a link to the glossary.</span></li>
+        <li><a href={`${wg1Chapter}#what-comes-next`}>Pick one scenario in the warming chart</a><span class="meta">Native radio buttons; the data table below highlights the same row.</span></li>
+        <li><a href={`${wg1Chapter}#observed-warming`}>Open a figure full screen</a><span class="meta">A native dialog: Escape closes it, focus returns, the PNG downloads in high resolution.</span></li>
+        <li><a href={withBase("/fr/wg1/")}>Read report A in French or Russian</a><span class="meta">Only official IPCC translations, with the source named. Reports without one show no language switch.</span></li>
+        <li><a href={withBase("/ui-kit/")}>See every component and state in the UI kit</a><span class="meta">With a switch that restyles the kit in each report theme.</span></li>
+      </ol>
     </section>
   </main>
 </Base>

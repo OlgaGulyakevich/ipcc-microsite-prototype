@@ -87,8 +87,9 @@ const ICON = { pdf: "pdf", figures: "figures", slides: "slides" } as const;
       {props.confidence && <ConfidenceLabel level={props.confidence} />}
     </div>
     {props.href && (
-      <a class="card__link label" href={props.href}>
-        {l.openSection} <span class="visually-hidden">: SPM {props.code}</span>
+      <a class="card__link card__action label" href={props.href}>
+        {l.openSection}<span class="visually-hidden">: SPM {props.code}</span>
+        <Icon name="arrow" />
       </a>
     )}
   </article>
