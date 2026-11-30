@@ -93,7 +93,7 @@
   --font-display: var(--pair-city-display);
   --font-label: var(--pair-city-label);
   --display-weight: 700;
-  --display-tracking: -0.01em;
+  --display-tracking: 0; /* a condensed face is tight already */
   --label-case: uppercase;
   --label-tracking: 0.06em;
 
@@ -232,7 +232,7 @@
   background: var(--surface);
 }
 [data-direction="c"] .card__icon { background: var(--sheet); }
-/* Unbounded is for short display lines; a thesis of three lines reads better in Manrope. */
+/* Roboto Condensed (the ipcc.ch heading face) is for headings; a thesis of three lines reads better in Manrope. */
 [data-direction="c"] .card__thesis { font-family: var(--font-text); font-weight: 600; }
 /* C reads in short theses under a large cover, B in numbers: here every statement is its thesis.
    The number stays in the quoted sentence, so nothing from the report is lost. */

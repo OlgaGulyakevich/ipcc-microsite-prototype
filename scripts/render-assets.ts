@@ -17,7 +17,7 @@ const FONTS = `
   @font-face { font-family: "IBM Plex Mono"; src: url(${font("ibmplexmono-medium.woff2")}) format("woff2"); font-weight: 500; }
   @font-face { font-family: "Source Serif 4"; src: url(${font("sourceserif4-text.woff2")}) format("woff2"); font-weight: 400 650; }
   @font-face { font-family: "Manrope"; src: url(${font("manrope.woff2")}) format("woff2"); font-weight: 400 700; }
-  @font-face { font-family: "Unbounded"; src: url(${font("unbounded.woff2")}) format("woff2"); font-weight: 500 800; }
+  @font-face { font-family: "Roboto Condensed"; src: url(${font("robotocondensed-bold.woff2")}) format("woff2"); font-weight: 700; }
 `;
 
 type FigureJson = { number: string; title: string; credit: string; chart: ChartKind };
@@ -25,7 +25,7 @@ type FigureJson = { number: string; title: string; credit: string; chart: ChartK
 const THEMES = {
   a: { bg: "#fbfcfd", ink: "#23232e", ink2: "#4c4c58", accent: "#2367a1", line: "rgba(57,55,69,0.18)", display: '"Source Serif 4"', label: '"IBM Plex Mono"' },
   b: { bg: "#ffffff", ink: "#23232e", ink2: "#4c4c58", accent: "#107460", line: "rgba(57,55,69,0.16)", display: '"IBM Plex Sans"', label: '"IBM Plex Mono"' },
-  c: { bg: "#9e441d", ink: "#ffffff", ink2: "rgba(255,255,255,0.86)", accent: "#ffffff", line: "rgba(255,255,255,0.3)", display: '"Unbounded"', label: '"Manrope"' },
+  c: { bg: "#9e441d", ink: "#ffffff", ink2: "rgba(255,255,255,0.86)", accent: "#ffffff", line: "rgba(255,255,255,0.3)", display: '"Roboto Condensed"', label: '"Manrope"' },
 } as const;
 
 type Og = { file: string; kicker: string; title: string; seed: string; direction: keyof typeof THEMES };

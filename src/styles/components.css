@@ -296,6 +296,154 @@ em.calibrated { font-style: italic; }
 }
 .toc__progress { margin-block-start: var(--space-3); }
 
+/* ---------- Page haze: the text melts into the bottom edge of the screen ---------- */
+/* A gradient to the sheet and a light blur behind a mask (edge-fade): content scrolls out of a
+   haze instead of meeting a hard edge. 2px, not more: a large blur is the costly part. On a wide
+   screen theme A's sheet is a card with margins, so the haze keeps to the sheet. */
+.page-haze {
+  position: fixed;
+  inset-inline: 0;
+  inset-block-end: 0;
+  z-index: 15;
+  block-size: calc(var(--haze-size, 56px) + env(safe-area-inset-bottom));
+  background: linear-gradient(to bottom, transparent, var(--sheet) 85%);
+  -webkit-backdrop-filter: blur(2px);
+  backdrop-filter: blur(2px);
+  mask-image: linear-gradient(to bottom, transparent, #000 60%);
+  pointer-events: none;
+}
+@media (max-width: 63.99rem) {
+  body:has([data-reader-bar]) .page-haze { --haze-size: 104px; } /* the pill sits inside it */
+}
+@media (min-width: 64rem) {
+  .page-haze { --haze-size: 64px; }
+  [data-direction="a"] .page-haze { inset-inline: calc(var(--gutter) + 1px); }
+}
+/* The last lines of every page can be scrolled clear of the haze. */
+.site-footer { padding-block-end: calc(var(--space-5) + 64px); }
+
+/* ---------- Reader pill: the current section at the bottom, phones and tablets ---------- */
+.reader-bar,
+.reader-menu { display: none; }
+@media (max-width: 63.99rem) {
+  [data-js] .reader-bar {
+    display: block;
+    position: fixed;
+    inset-inline: 0;
+    inset-block-end: 0;
+    z-index: 20;
+    padding: var(--space-5) var(--gutter) calc(var(--space-2) + env(safe-area-inset-bottom));
+    pointer-events: none;
+    opacity: 0;
+    translate: 0 8px;
+    visibility: hidden;
+    transition: opacity var(--dur-small-out) var(--ease-out), translate var(--dur-small-out) var(--ease-out), visibility 0s linear var(--dur-small-out);
+  }
+  [data-js] .reader-bar[data-visible] {
+    opacity: 1;
+    translate: 0 0;
+    visibility: visible;
+    transition-duration: var(--dur-small), var(--dur-small), 0s;
+    transition-delay: 0s;
+  }
+  .reader-pill {
+    position: relative; /* above the haze: a positioned ::before paints over unpositioned blocks */
+    pointer-events: auto;
+    display: flex;
+    align-items: stretch;
+    max-inline-size: min(100%, 24rem);
+    inline-size: fit-content;
+    margin-inline: auto;
+    border: 1px solid var(--line);
+    border-radius: 999px;
+    background: var(--sheet);
+    box-shadow: 0 1px 2px rgb(35 35 46 / 0.06), 0 8px 24px rgb(35 35 46 / 0.1);
+  }
+  .reader-pill__section,
+  .reader-pill__top {
+    display: flex;
+    align-items: center;
+    min-block-size: 44px;
+    border: 0;
+    border-radius: 999px;
+    background: transparent;
+    color: var(--ink);
+    font: inherit;
+    font-size: var(--small-size);
+    line-height: var(--small-leading);
+    cursor: pointer;
+    user-select: none;
+  }
+  .reader-pill__section { gap: var(--space-2); min-inline-size: 0; padding: 0 var(--space-3) 0 var(--space-2); }
+  /* The arrow: its own 44px target, apart from the section name by a hairline. */
+  .reader-pill__top {
+    position: relative;
+    justify-content: center;
+    flex: none;
+    inline-size: 48px;
+    color: var(--ink-2);
+  }
+  .reader-pill__top::after {
+    content: "";
+    position: absolute;
+    inset-block: 10px;
+    inset-inline-start: 0;
+    border-inline-start: 1px solid var(--line);
+  }
+  .reader-pill__top svg { inline-size: 18px; block-size: 18px; rotate: -90deg; }
+  .reader-pill__section:focus-visible,
+  .reader-pill__top:focus-visible { outline: var(--focus-ring); outline-offset: -2px; }
+  .reader-pill__dot { flex: none; inline-size: 12px; block-size: 12px; border-radius: 50%; background: var(--accent); }
+  .reader-pill__current { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+  .reader-menu:popover-open {
+    display: block;
+    position: fixed;
+    inset: auto var(--gutter) calc(72px + env(safe-area-inset-bottom));
+    margin: 0 auto;
+    max-inline-size: 22rem;
+    max-block-size: 60svh;
+    overflow: auto;
+    padding: var(--space-1);
+    border: 1px solid var(--line);
+    border-radius: var(--card-radius);
+    background: var(--sheet);
+    color: var(--ink);
+    box-shadow: 0 1px 2px rgb(35 35 46 / 0.06), 0 12px 32px rgb(35 35 46 / 0.14);
+    transition: opacity var(--dur-small) var(--ease-out), translate var(--dur-small) var(--ease-out);
+  }
+  @starting-style {
+    .reader-menu:popover-open { opacity: 0; translate: 0 8px; }
+  }
+  .reader-menu ol { list-style: none; margin: 0; padding: 0; }
+  .reader-menu li:first-child { border-block-end: 1px solid var(--line); margin-block-end: var(--space-1); padding-block-end: var(--space-1); }
+  .reader-menu a {
+    display: flex;
+    align-items: center;
+    min-block-size: 44px;
+    padding-inline: var(--space-2);
+    border-radius: calc(var(--card-radius) - var(--space-1));
+    color: var(--ink-2);
+    font-size: var(--small-size);
+    text-decoration: none;
+  }
+  .reader-menu li:first-child a { color: var(--ink); }
+  .reader-menu a[aria-current="true"] { color: var(--accent); }
+  .reader-menu a:focus-visible { outline: var(--focus-ring); outline-offset: -2px; }
+  /* The last lines of the page stay readable above the pill. */
+  body:has([data-reader-bar]) .site-footer { padding-block-end: calc(104px + env(safe-area-inset-bottom)); }
+}
+@media (max-width: 63.99rem) and (hover: hover) and (pointer: fine) {
+  .reader-menu a:hover { background: var(--surface); color: var(--ink); }
+}
+@media (max-width: 63.99rem) and (prefers-reduced-motion: reduce) {
+  [data-js] .reader-bar,
+  [data-js] .reader-bar[data-visible] { translate: none; }
+  @starting-style {
+    .reader-menu:popover-open { translate: none; }
+  }
+}
+
 /* ---------- Figures ---------- */
 .figure {
   margin: var(--space-5) 0; /* the browser gives <figure> 40px each side; the figure takes the text column */

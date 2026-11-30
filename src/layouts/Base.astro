@@ -40,7 +40,7 @@ const FONT_FACES: [string, string, string, string][] = [
   ["IBM Plex Mono", "ibmplexmono-regular.woff2", "400", "normal"],
   ["IBM Plex Mono", "ibmplexmono-medium.woff2", "500", "normal"],
   ["Manrope", "manrope.woff2", "400 700", "normal"],
-  ["Unbounded", "unbounded.woff2", "500 800", "normal"],
+  ["Roboto Condensed", "robotocondensed-bold.woff2", "700", "normal"],
 ];
 const fontFaces = FONT_FACES.map(
   ([family, file, weight, style]) =>
@@ -54,7 +54,7 @@ const fontFaces = FONT_FACES.map(
 const FONTS_FOR: Record<Direction, string[]> = {
   a: [withBase("/fonts/sourceserif4-text.woff2"), withBase("/fonts/ibmplexmono-medium.woff2")],
   b: [withBase("/fonts/ibmplexsans.woff2"), withBase("/fonts/ibmplexmono-medium.woff2")],
-  c: [withBase("/fonts/manrope.woff2"), withBase("/fonts/unbounded.woff2")],
+  c: [withBase("/fonts/manrope.woff2"), withBase("/fonts/robotocondensed-bold.woff2")],
 };
 ---
 
@@ -124,10 +124,12 @@ const FONTS_FOR: Record<Direction, string[]> = {
           {t("en").disclaimer} Built by Olga Gulyakevich as a working sample for the IPCC report microsites consultancy (WMO). No IPCC or WMO logos are used. Statements are quoted from IPCC reports with their codes and source links; charts are redrawn from IPCC data and labelled as such.
         </p>
         <p lang="en">
-          Fonts: Source Serif 4, IBM Plex Sans and Mono, Manrope, Unbounded, all under the SIL Open Font License, served from this site. <a href={kitHref}>UI kit in this theme</a>.
+          Fonts: Source Serif 4, IBM Plex Sans and Mono, Manrope, Roboto Condensed, all under the SIL Open Font License, served from this site. <a href={kitHref}>UI kit in this theme</a>.
         </p>
       </footer>
     </div>
     <slot name="after" />
+    {/* The page melts into the bottom edge of the screen, on every page and width (edge-fade). */}
+    <div class="page-haze" aria-hidden="true"></div>
   </body>
 </html>

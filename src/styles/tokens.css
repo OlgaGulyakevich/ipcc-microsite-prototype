@@ -40,7 +40,7 @@
   --pair-plex-display: var(--pair-plex-text);
   --pair-plex-label: "IBM Plex Mono", ui-monospace, monospace;
   --pair-city-text: "Manrope", "Sans Fallback", Arial, sans-serif;
-  --pair-city-display: "Unbounded", "Sans Fallback", Arial, sans-serif;
+  --pair-city-display: "Roboto Condensed", "Sans Fallback", Arial, sans-serif;
   --pair-city-label: "Manrope", "Sans Fallback", Arial, sans-serif;
 
   /* Type scale: each role is one decision (size, line height on the 4px grid, weight). */

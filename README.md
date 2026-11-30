@@ -36,7 +36,7 @@ Next step, not in this prototype: on phones the contents sit above the chapter. 
 - Content collections with a schema: a figure without alt text or a PDF without file size and page count stops the build with a message an editor can act on. French and Russian text must come from an official IPCC translation, or the build stops.
 - PDF links show size and page count.
 - Languages: routes `/en/ /fr/ /ru/` with `hreflang`. Only languages with official IPCC text are published: the Working Group I home in French and Russian quotes the official translations of the AR6 WGI Summary for Policymakers. Layout uses logical CSS properties throughout.
-- Fonts and icons are served from this site. Fonts under the SIL Open Font License (Source Serif 4, IBM Plex Sans and Mono, Manrope, Unbounded), subset to Latin and Cyrillic woff2. Icons are inline SVG on one grid, no icon font.
+- Fonts and icons are served from this site. Fonts under the SIL Open Font License (Source Serif 4, IBM Plex Sans and Mono, Manrope, Roboto Condensed), subset to Latin and Cyrillic woff2. Icons are inline SVG on one grid, no icon font.
 - A share image, title and description for every page; sitemap.
 - Reduced motion softens movement to fades instead of removing feedback.
 
