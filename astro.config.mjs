@@ -4,7 +4,10 @@ import sitemap from "@astrojs/sitemap";
 import { unified } from "@astrojs/markdown-remark";
 import { rehypeIpcc } from "./src/plugins/rehype-ipcc.ts";
 
-const site = process.env.SITE_URL ?? "https://ipcc-microsite-prototype.vercel.app";
+// Absolute URLs (canonical, og:image, sitemap) follow the host the site is built for:
+// an explicit SITE_URL, else the Vercel production domain, else this deployment's own URL.
+const vercelHost = process.env.VERCEL_PROJECT_PRODUCTION_URL ?? process.env.VERCEL_URL;
+const site = process.env.SITE_URL ?? (vercelHost ? `https://${vercelHost}` : "http://localhost:4321");
 
 export default defineConfig({
   site,

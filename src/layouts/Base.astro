@@ -22,7 +22,7 @@ type Props = {
 
 const { lang, title, description, direction, ogImage, alternates = [], homeHref = "/", homeLabel = "IPCC report microsite prototype" } = Astro.props;
 const l = t(lang);
-const site = Astro.site ?? new URL("https://ipcc-microsite-prototype.vercel.app");
+const site = Astro.site ?? new URL("http://localhost:4321");
 const canonical = new URL(Astro.url.pathname, site).href;
 const og = new URL(ogImage, site).href;
 // The fonts a direction shows above the fold. Preloaded, so with font-display: optional they
