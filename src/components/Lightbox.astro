@@ -13,6 +13,16 @@ const l = t(lang);
   <div class="lightbox__inner">
     <div class="lightbox__bar">
       <h2 class="label" id="lightbox-title" data-lightbox-title></h2>
+      <form method="dialog">
+        <button class="button button--ghost" type="submit" data-lightbox-close data-press="large">
+          <Icon name="close" />
+          {l.close}
+        </button>
+      </form>
+    </div>
+    <div class="lightbox__chart" data-lightbox-chart role="img"></div>
+    <div class="lightbox__foot">
+      <p class="lightbox__caption" data-lightbox-caption></p>
       <p class="lightbox__actions">
         <a class="button button--primary" href="#" data-lightbox-png download data-press="large">
           <Icon name="download" />
@@ -23,15 +33,7 @@ const l = t(lang);
           {l.downloadSvg}
         </a>
       </p>
-      <form method="dialog">
-        <button class="button button--ghost" type="submit" data-lightbox-close data-press="large">
-          <Icon name="close" />
-          {l.close}
-        </button>
-      </form>
     </div>
-    <div class="lightbox__chart" data-lightbox-chart role="img"></div>
-    <p class="lightbox__caption" data-lightbox-caption></p>
   </div>
 </dialog>
 

@@ -28,19 +28,18 @@ test("lightbox: opens from the keyboard, focus inside, Escape closes, focus retu
   await expect(opener).toBeFocused();
 });
 
-test("lightbox opened with a mouse shows no focus ring on Close; Tab walks the toolbar in screen order", async ({ page }) => {
+test("lightbox opened with a mouse shows no focus ring on Close; Tab reaches Close, then the downloads", async ({ page }) => {
   await page.goto("/en/wg1/chapter-1/");
   await page.locator('[data-lightbox-open="wg1-observed-warming"]').click();
   const dialog = page.locator("dialog[data-lightbox]");
   await expect(dialog).toBeFocused();
   const close = dialog.getByRole("button", { name: "Close" });
   expect(await close.evaluate((b) => b.matches(":focus-visible"))).toBe(false);
-  // the toolbar reads left to right: Download PNG, Download SVG, Close
-  await page.keyboard.press("Tab");
-  expect(await dialog.locator("[data-lightbox-png]").evaluate((a) => a === document.activeElement)).toBe(true);
-  await page.keyboard.press("Tab");
+  // Close comes first, alone in its corner; the downloads follow, at the bottom
   await page.keyboard.press("Tab");
   expect(await close.evaluate((b) => b === document.activeElement)).toBe(true);
+  await page.keyboard.press("Tab");
+  expect(await dialog.locator("[data-lightbox-png]").evaluate((a) => a === document.activeElement)).toBe(true);
 });
 
 test("lightbox opens from a 'Figure 1.2' reference in the text", async ({ page }) => {

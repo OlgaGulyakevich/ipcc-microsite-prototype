@@ -48,8 +48,10 @@ const frenchSpacing = (text: string): string =>
 // dash never wraps away from its number ("–0.2°C"): the browser may break after a dash.
 const numberAndUnit = (text: string): string =>
   text
-    .replace(/([\d\]]) (°C|%|mm|m|ppm|ppb|billion|million)(?=[\s.,;)\]]|$)/g, "$1 $2")
-    .replace(/(^|[\s[(])([–−-])(?=\d)/g, "$1$2⁠");
+    .replace(/([\d\]]) (°C|%|mm|m|ppm|ppb|billion|million)(?=[\s.,;)\]]|$)/g, "$1\u00A0$2")
+    .replace(/(^|[\s[(])([–−-])(?=\d)/g, "$1$2\u2060")
+    // A reference never loses its number at a line end: "footnote 4", "Table SPM.1", "Figure 1.2".
+    .replace(/\b(footnote|Footnote|Table|Figure|statement|SPM|page|pages|Chapter|chapter) (?=[\dA-Z])/g, "$1\u00A0");
 
 export const typo = (text: string, lang: Lang): string => {
   const set = numberAndUnit(engine(lang).execute(text));

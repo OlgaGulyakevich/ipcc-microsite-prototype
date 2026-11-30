@@ -344,7 +344,7 @@ em.calibrated { font-style: italic; }
 .lookup > * { grid-area: 1 / 1; margin: 0; }
 .prose .lookup > p { margin: 0; }
 .lookup__text { transition: opacity var(--dur-small) var(--ease-out), filter var(--dur-small) var(--ease-out); }
-.lookup__layer { pointer-events: none; margin: 0; }
+.lookup__layer { position: relative; z-index: 1; pointer-events: none; margin: 0; } /* above the faded paragraph: opacity and filter lift it into a layer of its own, which would cover the Back button */
 .lookup__ghost, .lookup__copy { visibility: hidden; }
 .lookup[data-open="true"] .lookup__text { opacity: 0.25; filter: blur(3px); }
 .lookup[data-open="true"] .lookup__copy { visibility: visible; }
@@ -353,6 +353,9 @@ em.calibrated { font-style: italic; }
 .lookup__definition .lookup__source { display: inline; color: var(--ink-2); font-size: var(--small-size); }
 /* The way back: a quiet text button at the end of the definition, live while the rest of the layer lets clicks through. */
 .lookup__back {
+  display: block; /* its own line: never glued to the last word of the source */
+  inline-size: fit-content;
+  margin-block-start: var(--space-1);
   pointer-events: auto;
   padding: 0;
   border: 0;
@@ -367,9 +370,8 @@ em.calibrated { font-style: italic; }
 .lookup__back:focus-visible { outline: var(--focus-ring); outline-offset: 2px; border-radius: 2px; }
 /* While the definition is open the term is pressed: a solid line in the report colour instead of dots. */
 .lookup[data-open="true"] .lookup__copy { text-decoration-style: solid; text-decoration-color: var(--accent); }
-.lookup__back { opacity: 0; animation: lookup-type 200ms var(--ease-out) forwards; } /* arrives with the last letter */
-.lookup[data-motion="keyboard"] .lookup__back,
-.lookup[data-motion="reduced"] .lookup__back { animation: none; opacity: 1; }
+/* The way back is there from the first frame: who opened a term by mistake leaves at once.
+   The letters already hold their places, so the button never moves while they type in. */
 .lookup[data-motion="keyboard"] .lookup__definition > span,
 .lookup[data-motion="reduced"] .lookup__definition > span { animation: none; opacity: 1; }
 .lookup[data-motion="keyboard"] .lookup__text { transition: none; }
@@ -392,8 +394,9 @@ em.calibrated { font-style: italic; }
 .glossary dt:target, .glossary dt:target + dd { background: var(--accent-soft); }
 
 /* ---------- Lightbox on the native <dialog> ---------- */
-/* The whole figure fits the screen: toolbar on top, the chart takes what is left and keeps its
-   proportions, the caption under it. Nothing to scroll to reach a download. */
+/* The whole figure fits the screen: title and Close on top, the chart takes what is left and keeps
+   its proportions, caption and downloads share the bottom line. Close stands alone in its corner,
+   so the loud Download PNG never competes with the way out. Nothing to scroll to reach a download. */
 .lightbox {
   inline-size: min(100vw - 2 * var(--gutter), 80rem);
   block-size: calc(100svh - 2 * var(--gutter));
@@ -408,20 +411,19 @@ em.calibrated { font-style: italic; }
 .lightbox:focus { outline: none; } /* focused only after a pointer open; its edge is already plain */
 .lightbox::backdrop { background: rgb(10 12 16 / 0.72); }
 .lightbox__inner { display: grid; grid-template-rows: auto minmax(0, 1fr) auto; gap: var(--space-2); block-size: 100%; padding: var(--space-3); }
-.lightbox__bar { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-1) var(--space-2); }
-.lightbox__bar h2 { margin-inline-end: auto; }
-.lightbox__actions { display: flex; flex-wrap: wrap; gap: var(--space-1); margin: 0; }
+.lightbox__bar { display: flex; align-items: center; justify-content: space-between; gap: var(--space-2); }
 .lightbox__chart { position: relative; min-block-size: 8rem; background: var(--sheet); }
 /* Absolute in its cell: the SVG scales to the cell and keeps its ratio (preserveAspectRatio meet). */
 .lightbox__chart svg { position: absolute; inset: 0; inline-size: 100%; block-size: 100%; }
-.lightbox__caption { margin: 0; font-size: var(--small-size); line-height: var(--small-leading); max-inline-size: var(--measure); }
+.lightbox__foot { display: flex; flex-wrap: wrap; align-items: end; justify-content: space-between; gap: var(--space-2) var(--space-4); }
+.lightbox__caption { flex: 1 1 24rem; margin: 0; font-size: var(--small-size); line-height: var(--small-leading); max-inline-size: var(--measure); }
+.lightbox__actions { display: flex; flex-wrap: wrap; gap: var(--space-1); margin: 0; }
 /* Phone: a wide chart in a tall window would float in empty space. The window takes the height
-   of what it holds; title and Close share a line, the two downloads sit side by side under it. */
+   of what it holds; the two downloads sit side by side under the caption. */
 @media (max-width: 39.99rem) {
   .lightbox { block-size: fit-content; max-block-size: calc(100svh - 2 * var(--gutter)); } /* fit-content, not auto: a modal dialog is pinned to both edges and auto stretches it */
   .lightbox__inner { grid-template-rows: auto auto auto; block-size: auto; padding: var(--space-2); }
-  .lightbox__bar form { order: 1; }
-  .lightbox__actions { order: 2; flex-basis: 100%; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .lightbox__actions { flex-basis: 100%; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .lightbox__actions .button { padding-inline: var(--space-1); }
   .lightbox__chart { min-block-size: 0; }
   .lightbox__chart svg { position: static; block-size: auto; }
@@ -561,7 +563,7 @@ em.calibrated { font-style: italic; }
   z-index: 5;
   display: grid;
   gap: var(--space-1);
-  padding: var(--space-2) var(--space-3);
+  padding: var(--space-3) var(--space-4);
   border-radius: var(--card-radius);
   background: #16181d;
   color: #f4f5f7;
@@ -573,7 +575,8 @@ em.calibrated { font-style: italic; }
 
 /* It needs JavaScript, so without it it is not shown at all. */
 html:not([data-js]) .switcher { display: none; }
-.switcher { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-1) var(--space-3); }
+/* Themes on the left, type pair on the right: the panel uses its width instead of crowding the left edge. */
+.switcher { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--space-2) var(--space-4); }
 .switcher__status { flex-basis: 100%; margin: 0; color: #c9ccd3; }
 .switcher__status strong { color: #ffffff; font-weight: 500; }
 .switcher .seg { margin: 0; padding: 0; border: 0; min-inline-size: 0; }

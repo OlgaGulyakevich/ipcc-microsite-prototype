@@ -218,6 +218,8 @@ strong { font-weight: 600; }
 @media (hover: hover) and (pointer: fine) {
   .button--ghost:hover { background: var(--surface); }
 }
+/* A ghost button has no fill at rest; under keyboard focus it takes the hover fill, so the ring wraps a shape, not air. */
+.button--ghost:focus-visible { background: var(--surface); }
 /* Pressed: darker fill, no scale. Small buttons with text are never scaled (motion.md §7). */
 .button:active { background: var(--surface-hover); }
 .button--primary:active { background: color-mix(in oklab, var(--accent), black 24%); }

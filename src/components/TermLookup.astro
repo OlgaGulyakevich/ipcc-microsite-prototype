@@ -124,7 +124,6 @@ const labels = { source: t(lang).source, back: t(lang).backToText };
     back.type = "button";
     back.className = "lookup__back";
     back.textContent = labels.back;
-    back.style.animationDelay = `${text.length * TYPE_STEP_MS}ms`; // after the last letter
     back.addEventListener("click", (event) => {
       event.stopPropagation();
       close(box, modeOf(event));

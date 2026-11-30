@@ -180,13 +180,16 @@ const sampleFigures = { kind: "figures", title: "All figures, high resolution", 
   .kit { padding-block-start: var(--space-5); }
   .kit-empty .label { flex: none; white-space: nowrap; }
   .kit-empty { display: flex; gap: var(--space-2); align-items: baseline; padding: var(--space-3); background: var(--surface); border-radius: var(--card-radius); max-inline-size: var(--measure); }
-  .button[data-state="hover"].button--primary { background: color-mix(in oklab, var(--accent), black 14%); }
-  .button[data-state="hover"].button--secondary { background: var(--surface-hover); }
-  .button[data-state="hover"].button--ghost { background: var(--surface); }
+  /* Forced states copy the live ones exactly. Press happens under the pointer, so "active" is the
+     hover colour plus the press itself: scale 0.97 and the contact overlay (interactions.css). */
+  .button:is([data-state="hover"], [data-state="active"]).button--primary { background: color-mix(in oklab, var(--accent), black 14%); }
+  .button:is([data-state="hover"], [data-state="active"]).button--secondary { background: var(--surface-hover); }
+  .button:is([data-state="hover"], [data-state="active"]).button--ghost { background: var(--surface); }
   .button[data-state="active"] { transform: scale(0.97); }
+  .button[data-state="active"]::before { opacity: 0.08; }
+  .button[data-state="active"].button--primary::before { opacity: 0.15; }
   .button[data-state="focus"] { outline: var(--focus-ring); outline-offset: var(--focus-offset); }
-  .button[data-state="active"] { background: var(--surface-hover); }
-  .button[data-state="active"].button--primary { background: color-mix(in oklab, var(--accent), black 24%); }
+  .button[data-state="focus"].button--ghost { background: var(--surface); }
   .kit-forced-open .card { background: var(--surface-hover); }
   .kit-forced-open .card__state { opacity: 1; }
   code { font-family: var(--font-label); font-size: 0.875em; }

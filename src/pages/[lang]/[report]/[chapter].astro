@@ -7,6 +7,7 @@ import Lightbox from "../../../components/Lightbox.astro";
 import TermLookup from "../../../components/TermLookup.astro";
 import Icon from "../../../components/Icon.astro";
 import { t, type Lang } from "../../../lib/i18n.ts";
+import { typo } from "../../../lib/typo.ts";
 import { chapterHref, chapterSlug, ogPath, reportHref } from "../../../lib/content.ts";
 
 export const getStaticPaths = async () => {
@@ -70,7 +71,7 @@ const alternates = [{ lang, href: chapterHref(lang, c.report, chapterSlug(chapte
                   <dt id={`term-${g.data.id}`} tabindex="-1">{g.data.term}</dt>
                   <dd>
                     <span data-definition>{g.data.definition}</span>{" "}
-                    <span class="meta" data-source>{g.data.source.document}, {g.data.source.section}</span>
+                    <span class="meta" data-source>{typo(`${g.data.source.document}, ${g.data.source.section}`, lang)}</span>
                   </dd>
                 </>
               ))}

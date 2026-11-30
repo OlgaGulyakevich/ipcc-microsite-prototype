@@ -13,6 +13,11 @@ describe("typo keeps numbers with what belongs to them", () => {
     expect(typo("changed it by –0.2°C to +0.2°C", "en")).toContain(`–${WORD_JOINER}0.2`);
   });
 
+  it("keeps a reference with its number", () => {
+    expect(typo("Summary for Policymakers, footnote 4", "en")).toContain(`footnote${NBSP}4`);
+    expect(typo("see Table SPM.1", "en")).toContain(`Table${NBSP}SPM`);
+  });
+
   it("leaves a range dash between two numbers alone", () => {
     expect(typo("1850–1900", "en")).toBe("1850–1900");
   });
