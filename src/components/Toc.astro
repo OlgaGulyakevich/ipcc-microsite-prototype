@@ -13,7 +13,7 @@ const l = t(lang);
   <p class="toc__title label" id="toc-title">{l.contents}</p>
   <ol>
     {headings.map((h) => (
-      <li><a href={`#${h.slug}`}>{h.text}</a></li>
+      <li><a href={`#${h.slug}`}><span>{h.text}</span></a></li>
     ))}
   </ol>
 </nav>
@@ -54,6 +54,9 @@ const l = t(lang);
       frameId = 0;
       const section = getCurrentSection();
       if (section) setCurrent(section.id);
+      // The first mark is where the reader already is: it stands at once. Only later changes,
+      // made by scrolling, glide (components.css, .toc[data-ready]).
+      if (toc && !toc.dataset["ready"]) requestAnimationFrame(() => { toc.dataset["ready"] = "true"; });
     });
   };
 

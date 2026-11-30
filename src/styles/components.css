@@ -283,15 +283,26 @@ em.calibrated { font-style: italic; }
 .toc a::before {
   content: "";
   justify-self: start;
-  inline-size: 12px;
+  inline-size: 28px;
   block-size: 1px;
   background: currentColor;
+  transform: scaleX(0.43); /* 12 of 28 px at rest; grows to its full length on the current section */
+  transform-origin: left;
 }
+.toc[data-ready] a::before { transition: transform var(--dur-release-small) var(--ease-out); }
+.toc[data-ready] a > span { transition: translate var(--dur-release-small) var(--ease-out); }
 @media (hover: hover) and (pointer: fine) {
   .toc a:hover { color: var(--ink); }
 }
-.toc a[aria-current="true"] { color: var(--ink); font-weight: 600; }
-.toc a[aria-current="true"]::before { inline-size: 28px; block-size: 2px; background: var(--accent); }
+/* The current section, as on Devouring Details: the report colour and a step to the right, the
+   line reaching out to meet it. No change of weight, so the line never rewraps or grows wider. */
+.toc a[aria-current="true"] { color: var(--accent); }
+.toc a[aria-current="true"]::before { transform: none; }
+.toc a[aria-current="true"] > span { translate: 8px 0; }
+@media (prefers-reduced-motion: reduce) {
+  .toc[data-ready] a::before, .toc[data-ready] a > span { transition: none; }
+  .toc a[aria-current="true"] > span { translate: none; }
+}
 @media (min-width: 64rem) {
   .toc { position: sticky; inset-block-start: var(--space-4); align-self: start; }
 }
