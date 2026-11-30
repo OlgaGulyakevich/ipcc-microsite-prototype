@@ -351,6 +351,25 @@ em.calibrated { font-style: italic; }
 .lookup__definition { color: var(--ink); }
 .lookup__definition > span { opacity: 0; animation: lookup-type 200ms var(--ease-out) forwards; }
 .lookup__definition .lookup__source { display: inline; color: var(--ink-2); font-size: var(--small-size); }
+/* The way back: a quiet text button at the end of the definition, live while the rest of the layer lets clicks through. */
+.lookup__back {
+  pointer-events: auto;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--accent);
+  font: 600 var(--small-size) / var(--small-leading) var(--font-text);
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 0.2em;
+  cursor: pointer;
+}
+.lookup__back:focus-visible { outline: var(--focus-ring); outline-offset: 2px; border-radius: 2px; }
+/* While the definition is open the term is pressed: a solid line in the report colour instead of dots. */
+.lookup[data-open="true"] .lookup__copy { text-decoration-style: solid; text-decoration-color: var(--accent); }
+.lookup__back { opacity: 0; animation: lookup-type 200ms var(--ease-out) forwards; } /* arrives with the last letter */
+.lookup[data-motion="keyboard"] .lookup__back,
+.lookup[data-motion="reduced"] .lookup__back { animation: none; opacity: 1; }
 .lookup[data-motion="keyboard"] .lookup__definition > span,
 .lookup[data-motion="reduced"] .lookup__definition > span { animation: none; opacity: 1; }
 .lookup[data-motion="keyboard"] .lookup__text { transition: none; }
@@ -373,9 +392,12 @@ em.calibrated { font-style: italic; }
 .glossary dt:target, .glossary dt:target + dd { background: var(--accent-soft); }
 
 /* ---------- Lightbox on the native <dialog> ---------- */
+/* The whole figure fits the screen: toolbar on top, the chart takes what is left and keeps its
+   proportions, the caption under it. Nothing to scroll to reach a download. */
 .lightbox {
-  inline-size: min(100vw - 2 * var(--gutter), 72rem);
-  max-block-size: calc(100svh - 2 * var(--gutter));
+  inline-size: min(100vw - 2 * var(--gutter), 80rem);
+  block-size: calc(100svh - 2 * var(--gutter));
+  max-block-size: none;
   padding: 0;
   border: 0;
   border-radius: var(--radius-l);
@@ -385,12 +407,25 @@ em.calibrated { font-style: italic; }
 }
 .lightbox:focus { outline: none; } /* focused only after a pointer open; its edge is already plain */
 .lightbox::backdrop { background: rgb(10 12 16 / 0.72); }
-.lightbox__inner { display: grid; gap: var(--space-2); padding: var(--space-3); }
-.lightbox__bar { display: flex; align-items: center; justify-content: space-between; gap: var(--space-2); }
-.lightbox__chart { background: var(--sheet); }
-.lightbox__chart svg { inline-size: 100%; block-size: auto; max-block-size: 70svh; }
-.lightbox__caption { font-size: var(--small-size); line-height: var(--small-leading); max-inline-size: var(--measure); }
-.lightbox__actions { display: flex; flex-wrap: wrap; gap: var(--space-1); }
+.lightbox__inner { display: grid; grid-template-rows: auto minmax(0, 1fr) auto; gap: var(--space-2); block-size: 100%; padding: var(--space-3); }
+.lightbox__bar { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-1) var(--space-2); }
+.lightbox__bar h2 { margin-inline-end: auto; }
+.lightbox__actions { display: flex; flex-wrap: wrap; gap: var(--space-1); margin: 0; }
+.lightbox__chart { position: relative; min-block-size: 8rem; background: var(--sheet); }
+/* Absolute in its cell: the SVG scales to the cell and keeps its ratio (preserveAspectRatio meet). */
+.lightbox__chart svg { position: absolute; inset: 0; inline-size: 100%; block-size: 100%; }
+.lightbox__caption { margin: 0; font-size: var(--small-size); line-height: var(--small-leading); max-inline-size: var(--measure); }
+/* Phone: a wide chart in a tall window would float in empty space. The window takes the height
+   of what it holds; title and Close share a line, the two downloads sit side by side under it. */
+@media (max-width: 39.99rem) {
+  .lightbox { block-size: fit-content; max-block-size: calc(100svh - 2 * var(--gutter)); } /* fit-content, not auto: a modal dialog is pinned to both edges and auto stretches it */
+  .lightbox__inner { grid-template-rows: auto auto auto; block-size: auto; padding: var(--space-2); }
+  .lightbox__bar form { order: 1; }
+  .lightbox__actions { order: 2; flex-basis: 100%; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .lightbox__actions .button { padding-inline: var(--space-1); }
+  .lightbox__chart { min-block-size: 0; }
+  .lightbox__chart svg { position: static; block-size: auto; }
+}
 
 @media (prefers-reduced-motion: no-preference) {
   .lightbox[open] { animation: dialog-in var(--dur-dialog) var(--ease-out); }
@@ -518,7 +553,12 @@ em.calibrated { font-style: italic; }
 }
 
 /* Theme preview on the UI kit page: a prototype tool, so it has the strip's dark ground. */
+/* Theme preview on the UI kit page: a prototype tool, so it has the strip's dark ground. It stays
+   at the top while the page scrolls: switch the theme and watch the components below change. */
 .kit-preview {
+  position: sticky;
+  inset-block-start: 0;
+  z-index: 5;
   display: grid;
   gap: var(--space-1);
   padding: var(--space-2) var(--space-3);
@@ -528,33 +568,33 @@ em.calibrated { font-style: italic; }
   font-family: "IBM Plex Mono", ui-monospace, monospace;
   font-size: 0.8125rem;
   line-height: 1.25rem;
+  box-shadow: 0 8px 24px rgb(0 0 0 / 0.12);
 }
-.kit-preview p { margin: 0; color: #c9ccd3; }
 
-/* They need JavaScript, so without it they are not shown at all. */
+/* It needs JavaScript, so without it it is not shown at all. */
 html:not([data-js]) .switcher { display: none; }
 .switcher { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-1) var(--space-3); }
-.switcher .seg { display: flex; align-items: center; gap: var(--space-1); margin: 0; }
-.switcher legend { float: left; margin: 0 var(--space-1) 0 0; padding: 0; }
-/* On a narrow phone the three named buttons say enough; the legend stays for screen readers. */
-@media (max-width: 26rem) {
-  .switcher legend { position: absolute; inline-size: 1px; block-size: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
-}
+.switcher__status { flex-basis: 100%; margin: 0; color: #c9ccd3; }
+.switcher__status strong { color: #ffffff; font-weight: 500; }
+.switcher .seg { margin: 0; padding: 0; border: 0; min-inline-size: 0; }
 .switcher .label { color: #c9ccd3; font-family: inherit; }
-.switcher .seg__track { flex-wrap: nowrap; gap: 2px; }
+/* The same track as the report tabs in the strip: one look for "switch between these". */
+.switcher .seg__track { display: flex; flex-wrap: wrap; gap: 2px; padding: 2px; border: 1px solid rgb(255 255 255 / 0.12); border-radius: 8px; background: rgb(255 255 255 / 0.05); }
 .switcher .seg__item span {
   min-block-size: 32px;
-  padding-inline: var(--space-1);
-  border-color: rgb(255 255 255 / 0.28);
+  padding-inline: var(--space-2);
+  border: 0;
+  border-radius: 6px;
   background: transparent;
-  color: #f4f5f7;
-  font-family: inherit;
+  color: #c9ccd3;
+  font: inherit;
+  letter-spacing: 0;
   white-space: nowrap;
 }
 @media (hover: hover) and (pointer: fine) {
-  .switcher .seg__item input:hover + span { background: rgb(255 255 255 / 0.10); }
+  .switcher .seg__item input:not(:checked):hover + span { background: rgb(255 255 255 / 0.08); color: #ffffff; }
 }
-.switcher .seg__item input:checked + span { background: #f4f5f7; border-color: #f4f5f7; color: #16181d; }
+.switcher .seg__item input:checked + span { background: #f4f5f7; color: #16181d; }
 .switcher .seg__item input:focus-visible + span { outline: 2px solid #f4f5f7; outline-offset: 2px; }
 .switcher__field { display: flex; align-items: center; gap: var(--space-1); }
 .switcher select {

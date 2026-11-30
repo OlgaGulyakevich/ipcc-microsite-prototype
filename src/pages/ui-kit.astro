@@ -43,7 +43,6 @@ const sampleFigures = { kind: "figures", title: "All figures, high resolution", 
 
     <section class="kit-preview" aria-labelledby="k-preview">
       <h2 id="k-preview" class="visually-hidden">Theme preview</h2>
-      <p>Preview the kit in each report theme. Only this page changes; each report keeps its own.</p>
       <ThemePreview direction="a" />
     </section>
 
@@ -96,7 +95,7 @@ const sampleFigures = { kind: "figures", title: "All figures, high resolution", 
         <li><Card variant="download" lang="en" download={sampleFigures} /></li>
         <li><Card variant="download" lang="en" download={sampleSlides} /></li>
       </ul>
-      <h3 class="kit-sub">Statement: number with chart, thesis only</h3>
+      <h3 class="kit-sub">Statement: number, thesis only</h3>
       <ul class="stat-grid">
         <li>
           <Card variant="statement" lang="en" code="A.1.2" text="Global surface temperature was 1.09 [0.95 to 1.20] °C higher in 2011–2020 than 1850–1900." stat={{ value: "1.09", unit: "°C", label: "warmer in 2011–2020 than in 1850–1900", series: [1.59, 1.09, 0.88], seriesLabel: "Land 1.59, global 1.09, ocean 0.88 °C" }} href={withBase("/en/wg1/chapter-1/#observed-warming")} />
@@ -184,7 +183,6 @@ const sampleFigures = { kind: "figures", title: "All figures, high resolution", 
   .button[data-state="hover"].button--primary { background: color-mix(in oklab, var(--accent), black 14%); }
   .button[data-state="hover"].button--secondary { background: var(--surface-hover); }
   .button[data-state="hover"].button--ghost { background: var(--surface); }
-  .button[data-state="hover"] { transform: scale(1.05); }
   .button[data-state="active"] { transform: scale(0.97); }
   .button[data-state="focus"] { outline: var(--focus-ring); outline-offset: var(--focus-offset); }
   .button[data-state="active"] { background: var(--surface-hover); }

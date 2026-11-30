@@ -5,6 +5,10 @@
 // The header below it stays the report's own. aria-current: "page" on the page itself, "true" inside its section.
 import { withBase, withoutBase } from "../lib/base.ts";
 import { t } from "../lib/i18n.ts";
+import type { Direction } from "../content/schemas.ts";
+
+type Props = { direction: Direction };
+const { direction } = Astro.props;
 
 const l = t("en");
 const path = withoutBase(Astro.url.pathname);
@@ -32,7 +36,7 @@ const REPORTS = [
           ))}
         </ul>
       </div>
-      <div class="proto-nav__end"><a class="proto-nav__tab" data-press="surface" href={withBase("/ui-kit/")} aria-current={current("/ui-kit/", path.startsWith("/ui-kit"))}>UI kit</a></div>
+      <div class="proto-nav__end"><a class="proto-nav__tab" data-press="surface" href={withBase(direction === "a" ? "/ui-kit/" : `/ui-kit/?direction=${direction}`)} aria-current={current("/ui-kit/", path.startsWith("/ui-kit"))}>UI kit</a></div>
     </nav>
   </div>
 </aside>

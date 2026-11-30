@@ -7,18 +7,18 @@
 import { t, type Lang } from "../lib/i18n.ts";
 type Props = { lang: Lang };
 const { lang } = Astro.props;
-const sourceLabel = t(lang).source;
+const labels = { source: t(lang).source, back: t(lang).backToText };
 ---
 
-<script is:inline type="application/json" id="lookup-labels" set:html={JSON.stringify({ source: sourceLabel })} />
+<script is:inline type="application/json" id="lookup-labels" set:html={JSON.stringify(labels)} />
 
 <script>
-  type Labels = { source: string };
+  type Labels = { source: string; back: string };
   const labels: Labels = (() => {
     try {
       return JSON.parse(document.getElementById("lookup-labels")?.textContent ?? "{}") as Labels;
     } catch {
-      return { source: "Source" };
+      return { source: "Source", back: "Back to the text" };
     }
   })();
 
@@ -119,6 +119,18 @@ const sourceLabel = t(lang).source;
     source.className = "lookup__source";
     source.textContent = `${labels.source}: ${entry.source}`;
     definition.append(source);
+    // The way back is visible, not only Escape or a second press on the term.
+    const back = document.createElement("button");
+    back.type = "button";
+    back.className = "lookup__back";
+    back.textContent = labels.back;
+    back.style.animationDelay = `${text.length * TYPE_STEP_MS}ms`; // after the last letter
+    back.addEventListener("click", (event) => {
+      event.stopPropagation();
+      close(box, modeOf(event));
+      term.focus({ preventScroll: true });
+    });
+    definition.append(" ", back);
 
     const before = box.offsetHeight;
     layer.append(ghost, copy, definition);
@@ -171,4 +183,13 @@ const sourceLabel = t(lang).source;
     });
   });
   document.addEventListener("keydown", handleKeyDown);
+
+  // A press anywhere else returns to the text, as a popover would close. The term handles itself.
+  const handleOutsideClick = (event: MouseEvent): void => {
+    if (!openBox) return;
+    const target = event.target instanceof Element ? event.target : null;
+    if (target?.closest(".lookup__text .term")) return;
+    close(openBox, modeOf(event));
+  };
+  document.addEventListener("click", handleOutsideClick);
 </script>

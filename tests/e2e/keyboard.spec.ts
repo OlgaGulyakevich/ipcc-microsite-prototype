@@ -28,15 +28,19 @@ test("lightbox: opens from the keyboard, focus inside, Escape closes, focus retu
   await expect(opener).toBeFocused();
 });
 
-test("lightbox opened with a mouse shows no focus ring on Close; Tab reaches Close", async ({ page }) => {
+test("lightbox opened with a mouse shows no focus ring on Close; Tab walks the toolbar in screen order", async ({ page }) => {
   await page.goto("/en/wg1/chapter-1/");
   await page.locator('[data-lightbox-open="wg1-observed-warming"]').click();
   const dialog = page.locator("dialog[data-lightbox]");
   await expect(dialog).toBeFocused();
   const close = dialog.getByRole("button", { name: "Close" });
   expect(await close.evaluate((b) => b.matches(":focus-visible"))).toBe(false);
+  // the toolbar reads left to right: Download PNG, Download SVG, Close
   await page.keyboard.press("Tab");
-  await expect(close).toBeFocused();
+  expect(await dialog.locator("[data-lightbox-png]").evaluate((a) => a === document.activeElement)).toBe(true);
+  await page.keyboard.press("Tab");
+  await page.keyboard.press("Tab");
+  expect(await close.evaluate((b) => b === document.activeElement)).toBe(true);
 });
 
 test("lightbox opens from a 'Figure 1.2' reference in the text", async ({ page }) => {
@@ -48,13 +52,13 @@ test("lightbox opens from a 'Figure 1.2' reference in the text", async ({ page }
 
 test("UI kit theme preview works from the keyboard and keeps the choice in the address", async ({ page }) => {
   await page.goto("/ui-kit/");
-  const a = page.getByRole("radio", { name: "A Editorial" });
+  const a = page.getByRole("radio", { name: "A · Editorial" });
   await a.focus();
   await page.keyboard.press("ArrowRight");
   await expect(page.locator("html")).toHaveAttribute("data-direction", "b");
   await expect(page).toHaveURL(/direction=b/);
   await page.reload();
-  await expect(page.getByRole("radio", { name: "B Data" })).toBeChecked();
+  await expect(page.getByRole("radio", { name: "B · Data first" })).toBeChecked();
   // a report keeps its own theme: the preview never follows the reader there
   await page.getByRole("navigation", { name: "Prototype pages" }).getByRole("link", { name: "A · WG I" }).click();
   await expect(page.locator("html")).toHaveAttribute("data-direction", "a");
@@ -123,4 +127,17 @@ test("chapter cards and the report link work with Tab and Enter", async ({ page 
   await expect(page.locator(".card--chapter .card__state")).toHaveCSS("opacity", "1");
   await page.keyboard.press("Enter");
   await expect(page).toHaveURL(/\/en\/wg1\/chapter-1\/$/);
+});
+
+test("term definition has a visible way back, and a press elsewhere closes it", async ({ page }) => {
+  await page.goto("/en/wg1/chapter-1/");
+  const term = page.locator(".lookup__text .term").first();
+  await term.click();
+  await expect(term).toHaveAttribute("aria-expanded", "true");
+  await page.getByRole("button", { name: "Back to the text" }).click();
+  await expect(term).toHaveAttribute("aria-expanded", "false");
+  expect(await term.evaluate((t) => t === document.activeElement)).toBe(true);
+  await term.click();
+  await page.locator("h1").click();
+  await expect(term).toHaveAttribute("aria-expanded", "false");
 });

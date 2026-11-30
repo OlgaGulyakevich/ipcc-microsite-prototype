@@ -10,11 +10,12 @@ type Props = { direction: Direction };
 const { direction } = Astro.props;
 const l = t("en");
 
-const DIRECTIONS: { id: Direction; name: string }[] = [
-  { id: "a", name: "A Editorial" },
-  { id: "b", name: "B Data" },
-  { id: "c", name: "C Cover" },
+const DIRECTIONS: { id: Direction; name: string; report: string }[] = [
+  { id: "a", name: "A · Editorial", report: "the WG I theme" },
+  { id: "b", name: "B · Data first", report: "the WG II theme" },
+  { id: "c", name: "C · Cover first", report: "the Cities theme" },
 ];
+const first = DIRECTIONS.find((d) => d.id === direction) ?? DIRECTIONS[0];
 const PAIRS = [
   { id: "auto", name: "Recommended pair" },
   { id: "serif", name: "Source Serif 4 + IBM Plex Mono" },
@@ -24,13 +25,14 @@ const PAIRS = [
 ---
 
 <form class="switcher" data-switcher data-default={direction} lang="en" aria-label="Theme preview">
+  <p class="switcher__status" aria-live="polite">Showing the kit in <strong data-theme-name>{first?.name}, {first?.report}</strong>. Each report keeps its own theme.</p>
   <fieldset class="seg">
-    <legend class="label">{l.direction}</legend>
+    <legend class="visually-hidden">{l.direction}</legend>
     <div class="seg__track">
       {DIRECTIONS.map((d) => (
         <label class="seg__item">
-          <input type="radio" name="direction" value={d.id} checked={d.id === direction} />
-          <span data-press="compact">{d.name}</span>
+          <input type="radio" name="direction" value={d.id} checked={d.id === direction} data-name={`${d.name}, ${d.report}`} />
+          <span data-press="surface">{d.name}</span>
         </label>
       ))}
     </div>
@@ -58,8 +60,13 @@ const PAIRS = [
     const fallback = form.dataset["default"] ?? "a";
     const radios = form.querySelectorAll<HTMLInputElement>('input[name="direction"]');
     const select = form.querySelector<HTMLSelectElement>('select[name="type"]');
+    const status = form.querySelector("[data-theme-name]");
+    const showName = (radio: HTMLInputElement): void => {
+      if (status) status.textContent = radio.dataset["name"] ?? "";
+    };
     radios.forEach((radio) => {
       radio.checked = radio.value === (root.dataset["direction"] ?? fallback);
+      if (radio.checked) showName(radio);
     });
     if (select) select.value = root.dataset["type"] ?? "auto";
 
@@ -68,6 +75,7 @@ const PAIRS = [
       if (!(input instanceof HTMLInputElement) || input.name !== "direction") return;
       root.dataset["direction"] = input.value;
       remember("direction", input.value === fallback ? null : input.value);
+      showName(input);
     };
     const handleTypeChange = (): void => {
       if (!select) return;

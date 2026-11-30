@@ -5,7 +5,9 @@
      contact - the pad meets the glass: an overlay between the fill and the text, opacity 0 -> 0.08
    Hover is a hint, press is the answer.
 
-   data-press="large"   text buttons: hover grows 1.05, press 0.97 (0.95 by finger)
+   data-press="large"   text buttons: hover is colour only (160ms, as Linear), press 0.97 (0.95 by finger).
+                        No growth on hover: interactive-states.md (17.11.2026) supersedes the
+                        scale(1.05) still standing in the UGC file
    data-press="compact" chips, tabs, small links: hover is colour only; a mouse press moves 2px
                         down in whole pixels (scale would re-raster 13px text), a finger 0.9
    data-press="surface" cards: contact only. Scale on a card 400px wide moves its edges 12px,
@@ -20,12 +22,12 @@
 }
 [data-press="large"],
 [data-press="compact"] {
-  transition: transform var(--dur-release) var(--ease-out), background-color var(--dur-press) var(--ease-out), border-color var(--dur-press) var(--ease-out), color var(--dur-press) var(--ease-out);
+  transition: transform var(--dur-release) var(--ease-out), background-color var(--dur-hover) var(--ease-out), border-color var(--dur-hover) var(--ease-out), color var(--dur-hover) var(--ease-out);
   transform: translateZ(0); /* the layer lives all the time: no re-raster on every frame */
   will-change: transform;
   backface-visibility: hidden;
 }
-[data-press="compact"] { transition-duration: var(--dur-release-small), var(--dur-press), var(--dur-press), var(--dur-press); }
+[data-press="compact"] { transition-duration: var(--dur-release-small), var(--dur-hover), var(--dur-hover), var(--dur-hover); }
 
 /* Contact: the overlay takes the element's own text colour, so a light button darkens
    and the dark strip lightens, with one rule. */
@@ -47,7 +49,6 @@
 [data-press="surface"]:active::before { opacity: 0.05; }
 
 @media (hover: hover) and (pointer: fine) {
-  [data-press="large"]:hover { transform: scale(1.05) translateZ(0); }
   /* :hover:active, not :active: the mouse moves it in whole pixels; the keyboard and the finger
      get the scale below, from rest */
   [data-press="compact"]:hover:active { transform: translateY(2px) translateZ(0); }
@@ -56,6 +57,12 @@
 [data-press]:active { transition-duration: var(--dur-press); }
 [data-press="large"]:active { transform: scale(0.97) translateZ(0); }
 [data-press="compact"]:active { transform: scale(0.92) translateZ(0); }
+
+/* The keyboard is answered at once: a key is pressed again and again (motion.md). */
+[data-press]:focus-visible,
+[data-press]:focus-visible::before,
+.seg__item input:focus-visible + [data-press],
+.seg__item input:focus-visible + [data-press]::before { transition: none; }
 
 /* A finger has no hover: from rest to press is half the way, so the press goes deeper. */
 @media (hover: none) {
