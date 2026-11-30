@@ -141,6 +141,19 @@
   line-height: var(--lead-leading);
 }
 
+/* A: on a wide card the number and what it means read as one line, the meaning beside the figure
+   with its last line on the figure's baseline. The card's own width decides (container query), so a
+   phone or a narrow column keeps them stacked. */
+.stat-grid > li { container-type: inline-size; }
+@supports (grid-template-rows: subgrid) {
+  @container (min-width: 30rem) {
+    [data-direction="a"] .card--statement:has(> .card__stat) { grid-template-columns: auto minmax(0, 1fr); column-gap: var(--space-3); }
+    [data-direction="a"] .card--statement > .card__stat { grid-row: 1 / 3; grid-column: 1; align-self: last baseline; }
+    [data-direction="a"] .card--statement > .card__stat-label { grid-row: 1 / 3; grid-column: 2; align-self: last baseline; }
+    [data-direction="a"] .card--statement > :is(.card__quote, .card__foot, .card__action) { grid-column: 1 / -1; }
+  }
+}
+
 /* ---------- B: numbers lead ---------- */
 [data-direction="b"] .hero {
   grid-template-columns: minmax(0, 1fr);

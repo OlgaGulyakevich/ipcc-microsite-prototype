@@ -1,16 +1,53 @@
 ---
-// Line schematics for chapter cards: one stroke width, one filled accent.
+// Line schematics for chapter cards: one stroke width, one hatched area, one filled accent.
+// The accent rides its route when the card is hovered (components.css, "Chapter diagrams"):
+// the route in the CSS is the same `d` as the path drawn here, so keep the two in step.
 type Props = { kind: "temperature" | "atmosphere" | "water" | "city" | "people" };
 const { kind } = Astro.props;
+// One page can hold the same diagram twice (the UI kit), so the hatch pattern gets its own id.
+const hatch = `hatch-${kind}-${Math.random().toString(36).slice(2, 8)}`;
 ---
 
-<svg viewBox="0 0 160 120" aria-hidden="true" focusable="false">
+<svg class={`diagram diagram--${kind}`} viewBox="0 0 160 120" aria-hidden="true" focusable="false">
+  <defs>
+    <pattern id={hatch} width="3" height="3" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
+      <path class="diagram-hatch-line" d="M0 0V3" />
+    </pattern>
+  </defs>
   {kind === "temperature" && (
     <g>
-      <path class="diagram-line" d="M12 100H148M12 100V16" />
-      <path class="diagram-line" d="M16 86C34 84 44 88 58 82S82 78 94 66 118 44 140 26" />
-      <path class="diagram-line" d="M12 70h4M12 50h4M12 30h4" />
-      <circle class="diagram-accent" cx="140" cy="26" r="5" />
+      {/* Warming above the 1850–1900 level: the area between the curve and the baseline. */}
+      <path class="diagram-hatch" fill={`url(#${hatch})`} d="M52 85C62 82 72 80 82 79S98 75 108 66 130 42 144 30V86H52Z" />
+      <path class="diagram-line" d="M16 100H150M16 100V14" />
+      <path class="diagram-base" d="M16 86H150" />
+      <path class="diagram-line" d="M18 86C30 86 40 87 52 85S72 80 82 79 98 75 108 66 130 42 144 30" />
+      <text class="diagram-label" x="16" y="113">1850</text>
+      <text class="diagram-label" x="150" y="113" text-anchor="end">2020</text>
+      <text class="diagram-label diagram-label--strong" x="138" y="24" text-anchor="end">+1.09 °C</text>
+      <circle class="diagram-accent diagram-rider" r="4.5" />
+    </g>
+  )}
+  {kind === "city" && (
+    <g>
+      {/* The tallest block holds the heat: hot extremes have intensified in cities (SYR A.2.7). */}
+      <path class="diagram-hatch" fill={`url(#${hatch})`} d="M52 104V36h28v68Z" />
+      <path class="diagram-line" d="M10 104H150" />
+      <path class="diagram-line" d="M22 104V58h24v46M52 104V36h28v68M86 104V66h22v38M114 104V48h24v56" />
+      <path class="diagram-line" d="M28 68h12M28 80h12M92 76h10M92 88h10M120 58h12M120 70h12" />
+      <circle class="diagram-accent diagram-rider" r="6" />
+    </g>
+  )}
+  {kind === "people" && (
+    <g>
+      {/* What people stand on: exposure, hatched under both figures. */}
+      <path class="diagram-hatch" fill={`url(#${hatch})`} d="M10 104H150V112H10Z" />
+      <path class="diagram-line" d="M10 104H150" />
+      <circle class="diagram-line" cx="44" cy="46" r="10" />
+      <path class="diagram-line" d="M26 96c0-16 8-28 18-28s18 12 18 28" />
+      <circle class="diagram-line" cx="116" cy="46" r="10" />
+      <path class="diagram-line" d="M98 96c0-16 8-28 18-28s18 12 18 28" />
+      <path class="diagram-base" d="M44 30C56 12 104 12 116 30" />
+      <circle class="diagram-accent diagram-rider" r="5" />
     </g>
   )}
   {kind === "atmosphere" && (
@@ -26,24 +63,6 @@ const { kind } = Astro.props;
       <path class="diagram-line" d="M48 80C40 56 52 34 80 30s44 14 36 40" />
       <path class="diagram-line" d="M112 70l4 6 6-5" />
       <circle class="diagram-accent" cx="80" cy="30" r="5" />
-    </g>
-  )}
-  {kind === "city" && (
-    <g>
-      <path class="diagram-line" d="M10 104H150" />
-      <path class="diagram-line" d="M22 104V58h24v46M52 104V36h28v68M86 104V66h22v38M114 104V48h24v56" />
-      <path class="diagram-line" d="M58 46h6M70 46h4M58 58h6M70 58h4M58 70h6M70 70h4M120 58h12M120 70h12M28 68h12M28 80h12" />
-      <circle class="diagram-accent" cx="126" cy="24" r="6" />
-    </g>
-  )}
-  {kind === "people" && (
-    <g>
-      <path class="diagram-line" d="M10 104H150" />
-      <circle class="diagram-line" cx="44" cy="46" r="10" />
-      <path class="diagram-line" d="M26 96c0-16 8-28 18-28s18 12 18 28" />
-      <circle class="diagram-line" cx="116" cy="46" r="10" />
-      <path class="diagram-line" d="M98 96c0-16 8-28 18-28s18 12 18 28" />
-      <circle class="diagram-accent" cx="80" cy="64" r="6" />
     </g>
   )}
 </svg>
