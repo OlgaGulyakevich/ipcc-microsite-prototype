@@ -127,7 +127,9 @@
 @media (min-width: 64rem) {
   [data-direction="a"] .hero {
     grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
-    align-items: end;
+    /* Centre, not end: a French or Russian title runs a line longer, and an end-aligned cover
+       dropped with it, leaving the top left empty. Centred, the spare height splits evenly. */
+    align-items: center;
   }
   [data-direction="a"] .hero__cover { order: 0; }
 }

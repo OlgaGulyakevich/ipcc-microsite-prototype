@@ -44,11 +44,13 @@ const FONT_FACES: [string, string, string, string][] = [
 ];
 const fontFaces = FONT_FACES.map(
   ([family, file, weight, style]) =>
-    `@font-face{font-family:"${family}";src:url("${withBase(`/fonts/${file}`)}") format("woff2");font-weight:${weight};font-style:${style};font-display:optional}`,
+    `@font-face{font-family:"${family}";src:url("${withBase(`/fonts/${file}`)}") format("woff2");font-weight:${weight};font-style:${style};font-display:swap}`,
 ).join("");
 
-// The fonts a direction shows above the fold. Preloaded, so with font-display: optional they
-// arrive before first paint; if they do not, the page keeps its fallback and never jumps.
+// The fonts a direction shows above the fold, preloaded. font-display: swap, not optional: with
+// optional a cold first visit kept Georgia or Arial for the whole page about one time in three
+// (30.11.2026), and the first page is the one a reviewer judges. The fallbacks are metric-matched
+// (tokens.css), so the swap moves nothing: CLS 0 on every page measured.
 const FONTS_FOR: Record<Direction, string[]> = {
   a: [withBase("/fonts/sourceserif4-text.woff2"), withBase("/fonts/ibmplexmono-medium.woff2")],
   b: [withBase("/fonts/ibmplexsans.woff2"), withBase("/fonts/ibmplexmono-medium.woff2")],
