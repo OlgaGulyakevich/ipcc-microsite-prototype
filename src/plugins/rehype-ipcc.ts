@@ -123,8 +123,8 @@ export const rehypeIpcc = () => (tree: Node, file: FileLike) => {
       if (code) {
         props["id"] = `spm-${code.replace(/\./g, "-")}`;
         props["dataCode"] = code;
-        // The space lives inside the code: read aloud and copied as "A.1 It is…", and when the code
-        // hangs in the margin (an inline-block) the trailing space collapses, so no indent is left.
+        // The space lives inside the code: read aloud and copied as "A.1 It is…". The code stays
+        // inline at the start of the line, as in the IPCC PDF (decided 30.11.2026, hanging tried).
         inner.unshift(el("span", { className: ["spm-code"] }, [text(`${code} `)]));
       }
       const p = el("p", props, inner);

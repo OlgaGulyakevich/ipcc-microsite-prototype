@@ -250,18 +250,6 @@
   font-variant-numeric: tabular-nums;
   line-height: 1; /* a smaller mono label must not stretch the line box */
 }
-/* With the contents beside the text, the code hangs in the margin: the left edge of the text stays
-   clean (A.1 and A.1.1 no longer start their first lines 24 and 40 px in), and the codes stand in
-   one column, as line numbers do. Still inline: it sits on the first line's baseline, and a net
-   advance of zero (width + end margin = minus start margin) starts the text at the edge. */
-@media (min-width: 64rem) {
-  .spm-code {
-    display: inline-block;
-    inline-size: 3.25rem;
-    margin-inline: -4rem 0.75rem;
-    text-align: end;
-  }
-}
 .prose [data-code] { scroll-margin-block-start: var(--space-5); }
 .prose [data-code]:target { background: var(--accent-soft); box-shadow: 0 0 0 var(--space-1) var(--accent-soft); border-radius: 2px; }
 em.calibrated { font-style: italic; }
