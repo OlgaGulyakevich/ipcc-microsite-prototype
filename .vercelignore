@@ -1,0 +1,9 @@
+notes/
+CLAUDE.md
+.claude/
+CONSTRAINTS.md
+node_modules/
+dist/
+.astro/
+test-results/
+playwright-report/

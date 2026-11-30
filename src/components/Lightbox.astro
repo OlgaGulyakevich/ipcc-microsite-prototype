@@ -74,7 +74,8 @@ const l = t(lang);
     // Keyboard actions are not animated (motion.md §9).
     dialog.dataset["instant"] = String(isKeyboard);
     dialog.showModal();
-    dialog.querySelector<HTMLElement>("[data-lightbox-close]")?.focus();
+    // preventScroll: moving focus into the dialog and back must never scroll the page under it.
+    dialog.querySelector<HTMLElement>("[data-lightbox-close]")?.focus({ preventScroll: true });
   };
 
   const handleClick = (event: MouseEvent): void => {
@@ -91,7 +92,7 @@ const l = t(lang);
 
   const handleClose = (): void => {
     // Focus goes back to whatever opened the dialog.
-    trigger?.focus();
+    trigger?.focus({ preventScroll: true });
     trigger = null;
   };
 
