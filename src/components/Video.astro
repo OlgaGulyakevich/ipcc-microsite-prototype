@@ -31,14 +31,30 @@ const l = t(lang);
     const id = box?.dataset["video"];
     if (!box || !id || !/^[\w-]{11}$/.test(id)) return;
     event.preventDefault();
+    if (box.dataset["state"]) return; // a second press while the player loads does nothing
     const frame = document.createElement("iframe");
     frame.src = `https://www.youtube-nocookie.com/embed/${encodeURIComponent(id)}?autoplay=1&rel=0`;
     frame.title = box.dataset["videoTitle"] ?? "Video";
     frame.allow = "autoplay; encrypted-media; picture-in-picture; fullscreen";
     frame.referrerPolicy = "strict-origin-when-cross-origin";
+    // Loading: the poster and the button stay while the player loads underneath, unseen; an empty
+    // frame for a second or more would read as broken. The player shows itself on load and takes the focus.
     const holder = link.parentElement;
-    holder?.replaceChildren(frame);
-    frame.focus();
+    frame.addEventListener(
+      "load",
+      () => {
+        box.dataset["state"] = "playing";
+        holder?.removeAttribute("aria-busy");
+        holder?.querySelector(".video__poster")?.remove();
+        link.remove();
+        frame.focus();
+      },
+      { once: true },
+    );
+    box.dataset["state"] = "loading";
+    holder?.setAttribute("aria-busy", "true");
+    link.setAttribute("aria-disabled", "true");
+    holder?.append(frame);
   };
 
   document.querySelectorAll<HTMLAnchorElement>("[data-video-play]").forEach((link) => {

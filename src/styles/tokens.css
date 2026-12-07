@@ -51,12 +51,30 @@
   --h2-size: 1.75rem;        --h2-leading: calc(var(--u) * 9);     /* 28 / 36 */
   --h1-size: clamp(2.5rem, 1.6rem + 3.6vw, 4rem);
   --h1-leading: 1.05;
-  --stat-size: clamp(2.75rem, 2rem + 2.5vw, 3.75rem);
+  --stat-size: var(--h1-size); /* the headline number stands on the title's step: 60 next to 64 read as one size that missed */
   --measure: 66ch;
 
   --radius-s: 4px;
   --radius-m: 8px;
   --radius-l: 12px;
+
+  /* The prototype frame (the dark strip and the theme panel of the UI kit): the same in every
+     theme, in the cool hue of the theme greys (H 265-285). The light ink was #f4f5f7, a grey with
+     no hue among cool ones; it is the theme's cool #f3f4f9 now. */
+  --frame-ground: #16181d;
+  --frame-ink: #f3f4f9;
+  --frame-ink-2: #c9ccd3;
+  --frame-ink-3: #a3a8b2;
+
+  /* A layer that floats over the page (figure preview, reader pill and menu, lightbox): five soft
+     layers in the ink's tone, each twice as deep as the last, up to 32px (Puckett, Style Details).
+     One shadow for every floating layer, so they read as one material. */
+  --shadow-float:
+    0 1px 2px rgb(35 35 46 / 0.05),
+    0 2px 4px rgb(35 35 46 / 0.05),
+    0 4px 8px rgb(35 35 46 / 0.05),
+    0 8px 16px rgb(35 35 46 / 0.05),
+    0 16px 32px rgb(35 35 46 / 0.05);
 
   /* Motion: Emil's curves from motion.md, never raw values in components. */
   --ease-out: cubic-bezier(0.23, 1, 0.32, 1);

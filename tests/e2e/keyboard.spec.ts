@@ -68,7 +68,7 @@ test("type pair control changes the fonts in the UI kit", async ({ page }) => {
   await page.getByLabel("Type pair").selectOption("city");
   await expect(page.locator("html")).toHaveAttribute("data-type", "city");
   const family = await page.locator("h1").evaluate((h) => getComputedStyle(h).fontFamily);
-  expect(family).toContain("Unbounded");
+  expect(family).toContain("Roboto Condensed"); // the city pair's display face since 33a4e39
 });
 
 test("picking a scenario highlights its line and its table row", async ({ page }) => {
@@ -118,6 +118,26 @@ test("video: nothing from YouTube until play, then a youtube-nocookie player", a
   const frame = page.locator(".video__frame iframe");
   await expect(frame).toHaveAttribute("src", /^https:\/\/www\.youtube-nocookie\.com\/embed\/I1Vx_a6F57Q/);
   await expect(frame).toHaveAttribute("title", /Physical Science Basis/);
+});
+
+test("video: the poster stays and the frame is busy until the player has loaded", async ({ page }) => {
+  let release = (): void => {};
+  const held = new Promise<void>((resolve) => { release = resolve; });
+  await page.route(/youtube/, async (route) => {
+    await held;
+    await route.fulfill({ status: 200, contentType: "text/html", body: "<title>player</title>" });
+  });
+  await page.goto("/en/wg1/", { waitUntil: "networkidle" });
+  const frameBox = page.locator(".video__frame").first();
+  await page.getByRole("link", { name: /Play video/ }).click();
+
+  await expect(frameBox).toHaveAttribute("aria-busy", "true");
+  await expect(frameBox.locator(".video__poster")).toBeVisible();
+
+  release();
+  await expect(frameBox).not.toHaveAttribute("aria-busy", "true");
+  await expect(frameBox.locator(".video__poster")).toHaveCount(0);
+  await expect(frameBox.locator("iframe")).toBeFocused();
 });
 
 test("chapter cards and the report link work with Tab and Enter", async ({ page }) => {

@@ -128,13 +128,13 @@
 .confidence {
   display: inline-flex;
   align-items: center;
-  gap: 6px;
+  gap: var(--space-1);
   font-family: var(--font-label);
   font-size: var(--label-size);
   line-height: var(--label-leading);
   color: var(--ink-2);
 }
-.confidence__dots { display: inline-flex; gap: 3px; }
+.confidence__dots { display: inline-flex; gap: var(--u); }
 .confidence__dots i { inline-size: 6px; block-size: 6px; border-radius: 50%; border: 1px solid var(--ink-2); }
 .confidence__dots i.on { background: var(--ink-2); }
 
@@ -244,7 +244,7 @@
 .spm-code {
   font-family: var(--font-label);
   font-size: var(--label-size);
-  letter-spacing: 0.02em;
+  letter-spacing: var(--code-tracking, 0); /* a monospace face is already spaced; theme C's Manrope takes 0.02em */
   color: var(--ink-2);
   margin-inline-end: 0.25em;
   font-variant-numeric: tabular-nums;
@@ -306,7 +306,25 @@ em.calibrated { font-style: italic; }
   inset-block-end: 0;
   z-index: 15;
   block-size: calc(var(--haze-size, 56px) + env(safe-area-inset-bottom));
-  background: linear-gradient(to bottom, transparent, var(--sheet) 85%);
+  /* 15 stops on smoothstep (edge-fade §4): two stops left a faint line where the haze begins */
+  background: linear-gradient(
+    to bottom,
+    color-mix(in oklab, var(--sheet) 0%, transparent) 0%,
+    color-mix(in oklab, var(--sheet) 1%, transparent) 6.1%,
+    color-mix(in oklab, var(--sheet) 6%, transparent) 12.1%,
+    color-mix(in oklab, var(--sheet) 12%, transparent) 18.2%,
+    color-mix(in oklab, var(--sheet) 20%, transparent) 24.3%,
+    color-mix(in oklab, var(--sheet) 29%, transparent) 30.4%,
+    color-mix(in oklab, var(--sheet) 39%, transparent) 36.4%,
+    color-mix(in oklab, var(--sheet) 50%, transparent) 42.5%,
+    color-mix(in oklab, var(--sheet) 61%, transparent) 48.6%,
+    color-mix(in oklab, var(--sheet) 71%, transparent) 54.6%,
+    color-mix(in oklab, var(--sheet) 80%, transparent) 60.7%,
+    color-mix(in oklab, var(--sheet) 88%, transparent) 66.8%,
+    color-mix(in oklab, var(--sheet) 94%, transparent) 72.9%,
+    color-mix(in oklab, var(--sheet) 99%, transparent) 78.9%,
+    color-mix(in oklab, var(--sheet) 100%, transparent) 85%
+  );
   -webkit-backdrop-filter: blur(2px);
   backdrop-filter: blur(2px);
   mask-image: linear-gradient(to bottom, transparent, #000 60%);
@@ -357,7 +375,7 @@ em.calibrated { font-style: italic; }
     border: 1px solid var(--line);
     border-radius: 999px;
     background: var(--sheet);
-    box-shadow: 0 1px 2px rgb(35 35 46 / 0.06), 0 8px 24px rgb(35 35 46 / 0.1);
+    box-shadow: var(--shadow-float);
   }
   .reader-pill__section,
   .reader-pill__top {
@@ -410,7 +428,7 @@ em.calibrated { font-style: italic; }
     border-radius: var(--card-radius);
     background: var(--sheet);
     color: var(--ink);
-    box-shadow: 0 1px 2px rgb(35 35 46 / 0.06), 0 12px 32px rgb(35 35 46 / 0.14);
+    box-shadow: var(--shadow-float);
     transition: opacity var(--dur-small) var(--ease-out), translate var(--dur-small) var(--ease-out);
   }
   @starting-style {
@@ -544,7 +562,7 @@ em.calibrated { font-style: italic; }
   background: var(--sheet);
   border: 1px solid var(--line);
   border-radius: var(--radius-m);
-  box-shadow: 0 1px 2px rgb(0 0 0 / 0.06), 0 8px 24px rgb(0 0 0 / 0.10);
+  box-shadow: var(--shadow-float);
   opacity: 0;
   translate: -50% 0;
   scale: 0.96;
@@ -627,7 +645,7 @@ em.calibrated { font-style: italic; }
 .glossary { margin-block-start: var(--space-6); padding-block-start: var(--space-4); border-block-start: 1px solid var(--line); max-inline-size: var(--measure); }
 .glossary dl { margin: var(--space-3) 0 0; }
 .glossary dt { font-weight: 600; font-style: italic; }
-.glossary dd { margin: var(--space-1) 0 0; font-size: var(--small-size); line-height: var(--small-leading); }
+.glossary dd { margin: var(--space-1) 0 0; font-size: var(--small-size); line-height: var(--small-leading); max-inline-size: var(--measure); } /* the measure counted in the definition's own 16px: in the column set for 19px text it held 80 characters */
 .glossary dd + dt { margin-block-start: var(--space-4); } /* a term sits closer to its definition than to the next term */
 .glossary dt:target, .glossary dt:target + dd { background: var(--accent-soft); }
 
@@ -644,7 +662,7 @@ em.calibrated { font-style: italic; }
   border-radius: var(--radius-l);
   background: var(--sheet);
   color: var(--ink);
-  box-shadow: 0 24px 64px rgb(0 0 0 / 0.24);
+  box-shadow: var(--shadow-float);
 }
 .lightbox:focus { outline: none; } /* focused only after a pointer open; its edge is already plain */
 .lightbox::backdrop { background: rgb(10 12 16 / 0.72); }
@@ -724,6 +742,12 @@ em.calibrated { font-style: italic; }
 .video__play:focus-visible { outline: none; }
 .video__play:focus-visible .video__icon { outline: 3px solid #ffffff; outline-offset: 4px; }
 .video__frame iframe { position: absolute; inset: 0; inline-size: 100%; block-size: 100%; border: 0; }
+/* Loading: the player is there but unseen and out of the pointer's way; the button quietens and
+   answers "busy", so the press visibly took. On load the player fades in over the poster. */
+.video[data-state="loading"] iframe { opacity: 0; pointer-events: none; }
+.video[data-state="playing"] iframe { transition: opacity var(--dur-small) var(--ease-out); }
+.video[data-state="loading"] .video__play { cursor: progress; }
+.video[data-state="loading"] .video__icon { opacity: 0.6; transition: opacity var(--dur-small) var(--ease-out); }
 .video__title { margin: 0; font-weight: 600; }
 .video__note { margin: 0; font-size: var(--small-size); line-height: var(--small-leading); color: var(--ink-2); }
 .video { gap: var(--space-1); }
@@ -740,8 +764,8 @@ em.calibrated { font-style: italic; }
    Fixed colours, not theme tokens: it belongs to the prototype, not to any report theme.
    Its height never depends on text width, so a font swap cannot push the page (CLS). */
 .proto-bar {
-  background: #16181d;
-  color: #f4f5f7;
+  background: var(--frame-ground);
+  color: var(--frame-ink);
   font-family: "IBM Plex Mono", ui-monospace, monospace;
   font-size: 0.8125rem;
   line-height: 1.25rem;
@@ -755,7 +779,7 @@ em.calibrated { font-style: italic; }
 @media (min-width: 64rem) {
   .proto-bar__inner { grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: var(--space-3); }
 }
-.proto-bar__note { margin: 0; letter-spacing: 0.02em; color: #c9ccd3; }
+.proto-bar__note { margin: 0; color: var(--frame-ink-2); } /* IBM Plex Mono: no tracking */
 /* Tabs: the reports sit on one track, the current tab is filled. Overview and UI kit stand apart,
    each behind a rule, so the bar reads as "where am I" and not as a line of text. */
 .proto-nav { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-1) var(--space-2); }
@@ -775,7 +799,7 @@ em.calibrated { font-style: italic; }
   .proto-nav > .proto-nav__tab { margin-inline-start: -10px; }
   .proto-nav__end .proto-nav__tab { margin-inline-end: -10px; }
 }
-.proto-nav__label { font-size: 0.6875rem; letter-spacing: 0.08em; text-transform: uppercase; color: #a3a8b2; }
+.proto-nav__label { font-size: 0.6875rem; letter-spacing: 0.08em; text-transform: uppercase; color: var(--frame-ink-3); }
 .proto-nav__track { display: flex; gap: 2px; margin: 0; padding: 2px; list-style: none; border: 1px solid rgb(255 255 255 / 0.12); border-radius: 8px; background: rgb(255 255 255 / 0.05); }
 .proto-nav__tab {
   display: inline-flex;
@@ -783,23 +807,28 @@ em.calibrated { font-style: italic; }
   min-block-size: 28px; /* 32px with the track around it: a target a thumb can hit */
   padding-inline: 10px;
   border-radius: 6px;
-  color: #c9ccd3;
+  color: var(--frame-ink-2);
   text-decoration: none;
   white-space: nowrap;
 }
 .proto-nav > .proto-nav__tab { min-block-size: 32px; }
-.proto-nav__tab[aria-current] { color: #16181d; }
+.proto-nav__tab[aria-current] { color: var(--frame-ground); }
 /* The current tab's ground is its own element with a view-transition name: going to another page,
    the browser carries it from the old tab to the new one (Base.astro, @view-transition). */
+/* Each label has a name of its own too. A named group is drawn over the snapshot of the page, so
+   with the pill alone the pill covered the label it flew to, and the label popped in when it landed
+   (motion-debug record at 0.25, 07.12.2026). Named, the labels ride above the pill, and the browser
+   cross-fades each one from its old colour to its new. */
+.proto-nav__name { view-transition-name: var(--vt-name); view-transition-class: proto-tab; }
 .proto-nav__pill {
   position: absolute;
   inset: 0;
   z-index: -1;
   border-radius: inherit;
-  background: #f4f5f7;
+  background: var(--frame-ink);
   view-transition-name: proto-pill;
 }
-.proto-nav__tab:focus-visible { outline: 2px solid #f4f5f7; outline-offset: 2px; }
+.proto-nav__tab:focus-visible { outline: 2px solid var(--frame-ink); outline-offset: 2px; }
 @media (hover: hover) and (pointer: fine) {
   .proto-nav__tab:not([aria-current]):hover { color: #ffffff; background: rgb(255 255 255 / 0.08); }
 }
@@ -816,22 +845,22 @@ em.calibrated { font-style: italic; }
   gap: var(--space-1);
   padding: var(--space-3) var(--space-4);
   border-radius: var(--card-radius);
-  background: #16181d;
-  color: #f4f5f7;
+  background: var(--frame-ground);
+  color: var(--frame-ink);
   font-family: "IBM Plex Mono", ui-monospace, monospace;
   font-size: 0.8125rem;
   line-height: 1.25rem;
-  box-shadow: 0 8px 24px rgb(0 0 0 / 0.12);
+  box-shadow: var(--shadow-float); /* sticky: it floats over the components as the page scrolls */
 }
 
 /* It needs JavaScript, so without it it is not shown at all. */
 html:not([data-js]) .switcher { display: none; }
 /* Themes on the left, type pair on the right: the panel uses its width instead of crowding the left edge. */
 .switcher { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--space-2) var(--space-4); }
-.switcher__status { flex-basis: 100%; margin: 0; color: #c9ccd3; }
+.switcher__status { flex-basis: 100%; margin: 0; color: var(--frame-ink-2); }
 .switcher__status strong { color: #ffffff; font-weight: 500; }
 .switcher .seg { margin: 0; padding: 0; border: 0; min-inline-size: 0; }
-.switcher .label { color: #c9ccd3; font-family: inherit; }
+.switcher .label { color: var(--frame-ink-2); font-family: inherit; }
 /* The same track as the report tabs in the strip: one look for "switch between these". */
 .switcher .seg__track { display: flex; flex-wrap: wrap; gap: 2px; padding: 2px; border: 1px solid rgb(255 255 255 / 0.12); border-radius: 8px; background: rgb(255 255 255 / 0.05); }
 .switcher .seg__item span {
@@ -840,7 +869,7 @@ html:not([data-js]) .switcher { display: none; }
   border: 0;
   border-radius: 6px;
   background: transparent;
-  color: #c9ccd3;
+  color: var(--frame-ink-2);
   font: inherit;
   letter-spacing: 0;
   white-space: nowrap;
@@ -848,8 +877,8 @@ html:not([data-js]) .switcher { display: none; }
 @media (hover: hover) and (pointer: fine) {
   .switcher .seg__item input:not(:checked):hover + span { background: rgb(255 255 255 / 0.08); color: #ffffff; }
 }
-.switcher .seg__item input:checked + span { background: #f4f5f7; color: #16181d; }
-.switcher .seg__item input:focus-visible + span { outline: 2px solid #f4f5f7; outline-offset: 2px; }
+.switcher .seg__item input:checked + span { background: var(--frame-ink); color: var(--frame-ground); }
+.switcher .seg__item input:focus-visible + span { outline: 2px solid var(--frame-ink); outline-offset: 2px; }
 .switcher__field { display: flex; align-items: center; gap: var(--space-1); min-inline-size: 0; max-inline-size: 100%; }
 .switcher__field select { min-inline-size: 0; flex: 0 1 auto; }
 .switcher select {
@@ -858,14 +887,14 @@ html:not([data-js]) .switcher { display: none; }
   padding-inline: var(--space-1);
   border: 1px solid rgb(255 255 255 / 0.28);
   border-radius: var(--radius-m);
-  background: #16181d;
-  color: #f4f5f7;
+  background: var(--frame-ground);
+  color: var(--frame-ink);
   font: inherit;
 }
 @media (hover: none) {
   .switcher select { font-size: max(16px, 1em); } /* iOS zooms the page into a smaller field */
 }
-.switcher select:focus-visible { outline: 2px solid #f4f5f7; outline-offset: 2px; }
+.switcher select:focus-visible { outline: 2px solid var(--frame-ink); outline-offset: 2px; }
 
 /* ---------- Overview (site home): what this is, three reports, what to try ---------- */
 .overview__head { display: grid; gap: var(--space-3); justify-items: start; padding-block: var(--space-7) var(--space-6); max-inline-size: 46rem; }
@@ -917,21 +946,28 @@ html:not([data-js]) .switcher { display: none; }
 .try__list .meta { font-size: var(--small-size); line-height: var(--small-leading); }
 
 /* ---------- Overview entrance: once per visit, in reading order ----------
-   Kicker, title, lead, button, then the three reports, 80ms apart: each comes out of a light blur
-   and 8px below (Paco's site arrives line by line the same way). Under a second in all; the prototype
-   strip and the header do not move, the notice is there from the first frame. No JS: no entrance. */
-@keyframes overview-arrive { from { opacity: 0; translate: 0 8px; filter: blur(2px); } } /* 2px: the reports are large layers, and blur cost grows with size and radius */
+   One lead and its support (motion.md §4: an even stagger is forbidden, the lead travels further
+   and longer). The title leads: 16px and 600ms. The kicker above it is a label: it only fades, with
+   the title. The lead text and the button support it: 8px, 120ms apart. The three reports follow,
+   12px, 120ms apart (a landing page steps 100-150ms on a 0.5-0.6s entrance). Each comes out of a
+   light blur (Paco's site arrives line by line the same way). About 1.1s in all; the prototype strip
+   and the header do not move, the notice is there from the first frame. No JS: no entrance.
+   Measured with motion-debug on 07.12.2026: before, seven parts went 8px in 560ms, 80ms apart. */
+@keyframes overview-arrive { from { opacity: 0; translate: 0 var(--arrive-from, 8px); filter: blur(2px); } } /* 2px: the reports are large layers, and blur cost grows with size and radius */
 @keyframes overview-fade { from { opacity: 0; } }
 @media (prefers-reduced-motion: no-preference) {
-  [data-entrance] :is(.overview__head > *, .directions > li) { animation: overview-arrive 560ms var(--ease-out) backwards; }
+  [data-entrance] :is(.overview__head > *, .directions > li) { animation: overview-arrive 520ms var(--ease-out) backwards; }
+  [data-entrance] .overview__head > :nth-child(1) { animation-name: overview-fade; animation-duration: 400ms; }
+  [data-entrance] .overview__head > :nth-child(2) { --arrive-from: 16px; animation-duration: 600ms; }
+  [data-entrance] .overview__head > :nth-child(3) { animation-delay: 120ms; }
+  [data-entrance] .overview__head > :nth-child(4) { animation-delay: 240ms; }
+  [data-entrance] .directions > li { --arrive-from: 12px; animation-duration: 560ms; }
+  [data-entrance] .directions > li:nth-child(1) { animation-delay: 360ms; }
+  [data-entrance] .directions > li:nth-child(2) { animation-delay: 480ms; }
+  [data-entrance] .directions > li:nth-child(3) { animation-delay: 600ms; }
 }
-/* Reduced motion: softened, not removed. Only the fade, quicker, the same order. */
+/* Reduced motion: softened, not removed. Only the fade, quicker, and all together: the scene
+   collapses, with no delays (motion.md §9). Before, the 80ms steps stayed under this setting. */
 @media (prefers-reduced-motion: reduce) {
   [data-entrance] :is(.overview__head > *, .directions > li) { animation: overview-fade 300ms var(--ease-out) backwards; }
 }
-[data-entrance] .overview__head > :nth-child(2) { animation-delay: 80ms; }
-[data-entrance] .overview__head > :nth-child(3) { animation-delay: 160ms; }
-[data-entrance] .overview__head > :nth-child(4) { animation-delay: 240ms; }
-[data-entrance] .directions > li:nth-child(1) { animation-delay: 320ms; }
-[data-entrance] .directions > li:nth-child(2) { animation-delay: 400ms; }
-[data-entrance] .directions > li:nth-child(3) { animation-delay: 480ms; }

@@ -70,7 +70,7 @@
   --lead-size: 1.5rem;
   --lead-leading: calc(var(--u) * 8);
   --h1-size: clamp(2.25rem, 1.6rem + 2.4vw, 3.25rem);
-  --measure: 68ch;
+  --measure: 57ch; /* ch is the width of a zero: in Plex Sans a line of 68ch held 79 characters on average; 57ch holds about 66 */
   --section-gap: var(--space-6);
   --card-radius: var(--radius-m);
   --sheet-radius: 0;
@@ -101,7 +101,8 @@
   --text-leading: calc(var(--u) * 7);
   --h1-size: clamp(2.25rem, 1.4rem + 3.4vw, 3.75rem);
   --h1-leading: 1.1;
-  --measure: 62ch;
+  --code-tracking: 0.02em; /* codes in Manrope, a proportional face */
+  --measure: 54ch; /* in Manrope 62ch held 75 characters on average; 54ch holds about 66 */
   --section-gap: var(--space-6);
   --card-radius: 20px;
   --sheet-radius: 0;
@@ -188,7 +189,6 @@
   [data-direction="b"] .stat-grid:has(> li:nth-child(4):last-child) { grid-template-columns: repeat(4, minmax(0, 1fr)); }
 }
 [data-direction="b"] .card__stat-value { color: var(--accent); }
-[data-direction="b"] { --stat-size: clamp(2.5rem, 2rem + 1.5vw, 3.25rem); }
 /* B: the statement steps back so the numbers below lead */
 [data-direction="b"] .hero__statement p { font-size: var(--text-size); line-height: var(--text-leading); }
 [data-direction="b"] .toc { --toc-dense: 1; }
