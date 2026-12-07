@@ -8,8 +8,6 @@ export type ChartKind = "scenario-warming" | "observed-warming" | "sea-level-rat
 
 type Mode = "inline" | "file";
 
-type Bar = { label: string; value: number; low?: number; high?: number };
-
 const W = 640;
 const H = 360;
 const PAD = { top: 44, right: 24, bottom: 56, left: 56 };
@@ -44,45 +42,69 @@ const open = (mode: Mode, title: string, extraHeight = 0): string => {
   return head;
 };
 
-const yScale = (max: number) => (value: number): number =>
-  PAD.top + (H - PAD.top - PAD.bottom) * (1 - value / max);
+// Figures 1.1, 1.3 and the Cities cost chart, in the language of figure 1.2 (07.12.2026): one row per
+// value, as a table. The name on the left, the best estimate right-aligned with its very likely range
+// under it, a bar with the range drawn over its end. No grid: the scale is written once in the head,
+// 0 and the top. The unit once, in the head, not after every number ("3.7 mm" three times before).
+// The value used to float beside each bar, next to the whisker it was read against.
+type Row = { label: string; value: number; low?: number; high?: number };
+type Rows = { head: string; unit: string; max: number; digits: number; rows: Row[] };
 
-const gridLines = (max: number, step: number, unit: string): string => {
-  const y = yScale(max);
-  let out = "";
-  for (let v = 0; v <= max + 1e-9; v += step) {
-    const yy = round(y(v));
-    out += `<line class="chart-grid" x1="${PAD.left}" x2="${W - PAD.right}" y1="${yy}" y2="${yy}"/>`;
-    out += `<text class="chart-axis" x="${PAD.left - 10}" y="${round(y(v) + 5)}" text-anchor="end">${round(v)}</text>`;
+const ROW_H = 56;
+const HEAD = 44;
+const LEGEND = 32;
+
+const rowsBody = (spec: Rows, width: number, offsetY: number): string => {
+  const narrow = width < W;
+  const top = offsetY + HEAD;
+  const left = narrow ? 12 : 16;
+  const valueX = narrow ? 150 : 290;
+  const bar0 = valueX + (narrow ? 18 : 26);
+  const bar1 = width - (narrow ? 12 : PAD.right);
+  const bx = (v: number): number => bar0 + ((bar1 - bar0) * v) / spec.max;
+  const fmt = (v: number): string => v.toFixed(spec.digits);
+  const bottom = top + spec.rows.length * ROW_H;
+  let body = `<text class="chart-axis" x="${left}" y="${top - 16}">${esc(spec.head)}</text>`;
+  body += `<text class="chart-axis" x="${valueX}" y="${top - 16}" text-anchor="end">${esc(spec.unit)}</text>`;
+  body += `<text class="chart-axis" x="${bar0}" y="${top - 16}">0</text>`;
+  body += `<text class="chart-axis" x="${bar1}" y="${top - 16}" text-anchor="end">${spec.max}</text>`;
+  spec.rows.forEach((row, i) => {
+    const y = top + i * ROW_H;
+    const mid = y + ROW_H / 2;
+    const ranged = row.low !== undefined && row.high !== undefined;
+    body += `<line class="chart-grid" x1="${left}" x2="${bar1}" y1="${y}" y2="${y}"/>`;
+    body += `<text class="chart-name" x="${left}" y="${round(mid + 5)}">${esc(row.label)}</text>`;
+    body += `<text class="chart-value" x="${valueX}" y="${round(ranged ? mid - 2 : mid + 5)}" text-anchor="end">${fmt(row.value)}</text>`;
+    body += `<rect class="chart-bar" x="${bar0}" y="${round(mid - 7)}" width="${round(bx(row.value) - bar0)}" height="14" rx="3"/>`;
+    if (row.low !== undefined && row.high !== undefined) {
+      body += `<text class="chart-axis" x="${valueX}" y="${round(mid + 16)}" text-anchor="end">${fmt(row.low)}–${fmt(row.high)}</text>`;
+      const xl = round(bx(row.low));
+      const xh = round(bx(row.high));
+      body += `<line class="chart-range" x1="${xl}" x2="${xh}" y1="${round(mid)}" y2="${round(mid)}"/>`;
+      body += `<line class="chart-range" x1="${xl}" x2="${xl}" y1="${round(mid - 6)}" y2="${round(mid + 6)}"/>`;
+      body += `<line class="chart-range" x1="${xh}" x2="${xh}" y1="${round(mid - 6)}" y2="${round(mid + 6)}"/>`;
+    }
+  });
+  body += `<line class="chart-grid" x1="${left}" x2="${bar1}" y1="${bottom}" y2="${bottom}"/>`;
+  // What the black line is, on the chart itself: the caption alone left it a question (Olga, 07.12.2026).
+  if (spec.rows.some((row) => row.low !== undefined)) {
+    const ly = bottom + LEGEND / 2 + 2;
+    body += `<line class="chart-range" x1="${left}" x2="${left + 24}" y1="${ly}" y2="${ly}"/>`;
+    body += `<line class="chart-range" x1="${left}" x2="${left}" y1="${ly - 6}" y2="${ly + 6}"/>`;
+    body += `<line class="chart-range" x1="${left + 24}" x2="${left + 24}" y1="${ly - 6}" y2="${ly + 6}"/>`;
+    body += `<text class="chart-axis" x="${left + 34}" y="${ly + 5}">very likely range</text>`;
   }
-  out += `<text class="chart-axis" x="${PAD.left}" y="${PAD.top - 18}">${esc(unit)}</text>`;
-  return out;
+  return body;
 };
 
-const barChart = (mode: Mode, title: string, bars: Bar[], max: number, step: number, unit: string, format: (v: number) => string): string => {
-  const y = yScale(max);
-  const plotW = W - PAD.left - PAD.right;
-  const slot = plotW / bars.length;
-  const barW = Math.min(96, slot * 0.5);
-  let body = gridLines(max, step, unit);
-  bars.forEach((bar, i) => {
-    const cx = PAD.left + slot * (i + 0.5);
-    const top = y(bar.value);
-    body += `<rect class="chart-bar" x="${round(cx - barW / 2)}" y="${round(top)}" width="${round(barW)}" height="${round(y(0) - top)}" rx="2"/>`;
-    if (bar.low !== undefined && bar.high !== undefined) {
-      const yl = round(y(bar.low));
-      const yh = round(y(bar.high));
-      body += `<line class="chart-range" x1="${round(cx)}" x2="${round(cx)}" y1="${yl}" y2="${yh}"/>`;
-      body += `<line class="chart-range" x1="${round(cx - 8)}" x2="${round(cx + 8)}" y1="${yh}" y2="${yh}"/>`;
-      body += `<line class="chart-range" x1="${round(cx - 8)}" x2="${round(cx + 8)}" y1="${yl}" y2="${yl}"/>`;
-    }
-    // With a range the value sits beside the bar, on the background, never on the bar itself.
-    body += bar.high !== undefined
-      ? `<text class="chart-value" x="${round(cx + barW / 2 + 8)}" y="${round(top + 5)}">${esc(format(bar.value))}</text>`
-      : `<text class="chart-value" x="${round(cx)}" y="${round(top - 10)}" text-anchor="middle">${esc(format(bar.value))}</text>`;
-    body += `<text class="chart-axis" x="${round(cx)}" y="${H - PAD.bottom + 24}" text-anchor="middle">${esc(bar.label)}</text>`;
-  });
-  return `${open(mode, title)}${body}</svg>`;
+// The page carries a wide and a narrow layout (container query in components.css); the file and the
+// lightbox use the wide one, centred in the usual 640 × 360 so the download keeps its size.
+const rowsChart = (mode: Mode, title: string, spec: Rows): string => {
+  const height = HEAD + spec.rows.length * ROW_H + (spec.rows.some((row) => row.low !== undefined) ? LEGEND : 0) + 12;
+  if (mode === "file") return `${open(mode, title)}${rowsBody(spec, W, (H - height) / 2)}</svg>`;
+  const svg = (cls: string, width: number): string =>
+    `<svg class="chart ${cls}" viewBox="0 0 ${width} ${height}" aria-hidden="true" focusable="false">${rowsBody(spec, width, 0)}</svg>`;
+  return `${svg("chart--wide", W)}${svg("chart--narrow", 360)}`;
 };
 
 // `word`: the emissions level the AR6 WGI Summary for Policymakers pairs with each code ("very low GHG
@@ -171,23 +193,23 @@ export const renderChart = (kind: ChartKind, mode: Mode, title: string, credit?:
 const draw = (kind: ChartKind, mode: Mode, title: string): string => {
   switch (kind) {
     case "observed-warming":
-      return barChart(mode, title, [
+      return rowsChart(mode, title, { head: "Surface", unit: "°C", max: 2, digits: 2, rows: [
         { label: "Land", value: 1.59, low: 1.34, high: 1.83 },
         { label: "Global", value: 1.09, low: 0.95, high: 1.2 },
         { label: "Ocean", value: 0.88, low: 0.68, high: 1.01 },
-      ], 2, 0.5, "°C", (v) => `${v.toFixed(2)} °C`);
+      ] });
     case "sea-level-rate":
-      return barChart(mode, title, [
+      return rowsChart(mode, title, { head: "Period", unit: "mm a year", max: 5, digits: 1, rows: [
         { label: "1901–1971", value: 1.3, low: 0.6, high: 2.1 },
         { label: "1971–2006", value: 1.9, low: 0.8, high: 2.9 },
         { label: "2006–2018", value: 3.7, low: 3.2, high: 4.2 },
-      ], 5, 1, "mm a year", (v) => `${v.toFixed(1)} mm`);
+      ] });
     case "cost-decline":
-      return barChart(mode, title, [
+      return rowsChart(mode, title, { head: "Technology", unit: "% fall", max: 100, digits: 0, rows: [
         { label: "Solar energy", value: 85 },
         { label: "Wind energy", value: 55 },
         { label: "Li-ion batteries", value: 85 },
-      ], 100, 25, "% fall", (v) => `−${v}%`);
+      ] });
     case "scenario-warming":
       return scenarioChart(mode, title);
   }
