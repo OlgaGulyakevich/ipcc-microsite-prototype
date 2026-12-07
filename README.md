@@ -16,8 +16,8 @@ Two AR6 report pages against the prototype’s report home and chapter, the same
 | --- | --- | --- |
 | Built on | Gatsby 4.19.2 (July 2022) and 4.25.5 (February 2023) | Astro 7, static files for any LAMP host |
 | Third-party servers contacted on page open | 16 and 13–14: two icon-font CDNs, Google Fonts for Roboto (IPCC Sans itself is on the site), YouTube, analytics, a session recorder | 0: fonts and icons served from the site |
-| Page weight on first load | 7.0–7.2 and 5.1–5.6 MB unpacked, 2.3–2.4 and 1.9–2.0 MB over the network | 193 KB report, 277 KB chapter unpacked; 137 and 200 KB over the network |
-| JavaScript on first load | 5.4–5.6 and 4.2–4.7 MB unpacked, 1.7 and 1.4–1.5 MB over the network. The site’s own code is under 1 MB; the rest is the YouTube player, Google Tag Manager loading the same library up to five times, and Hotjar on Working Group I | No script file: about 1 KB inline, 8 KB on a chapter |
+| Page weight on first load | 7.0–7.2 and 5.1–5.6 MB unpacked, 2.3–2.4 and 1.9–2.0 MB over the network | 198 KB report, 281 KB chapter unpacked; 138 and 200 KB over the network |
+| JavaScript on first load | 5.4–5.6 and 4.2–4.7 MB unpacked, 1.7 and 1.4–1.5 MB over the network. The site’s own code is under 1 MB; the rest is the YouTube player, Google Tag Manager loading the same library up to five times, and Hotjar on Working Group I | No script file: 5 KB inline on the report, 11 KB on a chapter |
 | Video | The YouTube player loads on page open (Synthesis Report) | Loads on click, from `youtube-nocookie.com` |
 | Skip link and `<main>` | Neither | Both, and every page works from the keyboard |
 | Links with no accessible name | 5: the logo and the social icons | 0, checked by axe on every page |

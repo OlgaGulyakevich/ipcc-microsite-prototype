@@ -8,6 +8,8 @@ import "../styles/interactions.css";
 import Header from "../components/Header.astro";
 import PrototypeBar from "../components/PrototypeBar.astro";
 import Icon from "../components/Icon.astro";
+import KnobsHead from "../components/dev/KnobsHead.astro";
+import KnobsPanel from "../components/dev/KnobsPanel.astro";
 import { t, type Lang } from "../lib/i18n.ts";
 import type { Direction } from "../content/schemas.ts";
 
@@ -47,16 +49,6 @@ const fontFaces = FONT_FACES.map(
     `@font-face{font-family:"${family}";src:url("${withBase(`/fonts/${file}`)}") format("woff2");font-weight:${weight};font-style:${style};font-display:swap}`,
 ).join("");
 
-// Passed with set:html: text written between the tags of an inline style is copied as is, braces
-// and backticks included, and the broken first line swallowed the @view-transition rule.
-const VIEW_TRANSITION_CSS = [
-  "@view-transition { navigation: auto; }",
-  "::view-transition-old(root), ::view-transition-new(root) { animation: none; }",
-  "::view-transition-group(proto-pill) { animation-duration: 260ms; animation-timing-function: cubic-bezier(0.23, 1, 0.32, 1); }",
-  "::view-transition-group(.proto-tab), ::view-transition-old(.proto-tab), ::view-transition-new(.proto-tab) { animation-duration: 260ms; animation-timing-function: cubic-bezier(0.23, 1, 0.32, 1); }",
-  "@media (prefers-reduced-motion: reduce) { ::view-transition-group(*), ::view-transition-old(*), ::view-transition-new(*) { animation: none !important; } }",
-].join("");
-
 // The fonts a direction shows above the fold, preloaded. font-display: swap, not optional: with
 // optional a cold first visit kept Georgia or Arial for the whole page about one time in three
 // (30.11.2026), and the first page is the one a reviewer judges. The fallbacks are metric-matched
@@ -94,11 +86,98 @@ const FONTS_FOR: Record<Direction, string[]> = {
     <link rel="icon" href={withBase("/favicon.svg")} type="image/svg+xml" />
     <link rel="sitemap" href={withBase("/sitemap-index.xml")} />
     <style is:inline set:html={fontFaces}></style>
-    {/* Cross-document view transition: only the current-tab pill of the prototype strip moves to
-        its new tab, and the tab labels change colour above it; the page itself swaps at once. Here, not in the shared stylesheet: blockers
-        strip the rule from shared CSS. Reduced motion stops the animations. An enhancement only:
-        Firefox navigates as before. */}
-    <style is:inline set:html={VIEW_TRANSITION_CSS}></style>
+    {/* The current-tab window of the prototype strip travels from the tab of the last page to this one
+        (PrototypeBar.astro). The old page notes where its tab stood (pageswap); this one places the window
+        there before its first frame (pagereveal) and lets it travel to the current tab. Its time grows
+        with the jump: 200 ms on the spot plus 25 per 100 px, at most 320 (Puckett: a longer way takes
+        longer). No animation after a key press (click with detail 0) or under reduced motion. The expect
+        link holds the first frame until the copy is parsed. Without the script the tab's own pill shows.
+        Notes, kept here because comments inside an inline script ship to every reader:
+        - pagereveal, not DOMContentLoaded: that can come before the stylesheets, when the copy has no
+          transition yet and the tabs stand unstyled. Not load either: a page that loads before its first
+          frame got load first, and the window landed at once (07.12.2026). load only where pagereveal is
+          missing, and there the window stands.
+        - A second call with no jump leaves the window alone; a page back from the bfcache has a jump.
+        - Resize (a scrollbar, a font swap): standing, the window moves at once; in flight it only gets the
+          new target. In flight is a flag, not getAnimations(), which lists a transition only after the next
+          style pass. The observer's first report, on start, is skipped.
+        - window.__knobs: values from the dev knobs (KnobsHead.astro); undefined on the built site. */}
+    <link rel="expect" href="#proto-nav-copy" blocking="render" />
+    <script is:inline>
+      (function () {
+        const KEY = "ipcc-pill";
+        let byKey = false;
+        let placed = false;
+        let watching = false;
+        let flying = false;
+        addEventListener("click", function (event) { byKey = event.detail === 0; }, true);
+        const box = function (wrap) {
+          const tab = wrap && wrap.querySelector("nav [aria-current]");
+          if (!tab) return null;
+          const w = wrap.getBoundingClientRect();
+          const t = tab.getBoundingClientRect();
+          return { x: t.left - w.left, y: t.top - w.top, w: t.width, h: t.height };
+        };
+        const inset = function (b, wrap) {
+          const r = wrap.getBoundingClientRect();
+          return "inset(" + b.y + "px " + (r.width - b.x - b.w) + "px " + (r.height - b.y - b.h) + "px " + b.x + "px round 6px)";
+        };
+        const readFrom = function () {
+          try {
+            const value = JSON.parse(sessionStorage.getItem(KEY) || "null");
+            sessionStorage.removeItem(KEY);
+            return value;
+          } catch {
+            return null;
+          }
+        };
+        addEventListener("pageswap", function () {
+          const from = box(document.querySelector(".proto-nav-wrap"));
+          if (from && !byKey) sessionStorage.setItem(KEY, JSON.stringify(from));
+          else sessionStorage.removeItem(KEY);
+        });
+        const place = function (canTravel) {
+          const wrap = document.querySelector(".proto-nav-wrap");
+          const copy = wrap && wrap.querySelector(".proto-nav--copy");
+          const to = box(wrap);
+          if (!copy || !to) return;
+          const from = readFrom();
+          if (placed && !from) return;
+          const still = !canTravel || !from || matchMedia("(prefers-reduced-motion: reduce)").matches;
+          const k = Object.assign({ pillBase: 200, pillPer100: 25, pillMax: 320, pillCurve: "ease" }, window.__knobs && window.__knobs.values);
+          const snap = function (b) { copy.style.transition = "none"; copy.style.clipPath = inset(b, wrap); void copy.offsetWidth; copy.style.transition = ""; };
+          snap(still ? to : from);
+          document.documentElement.setAttribute("data-pill", "");
+          placed = true;
+          if (!still) {
+            const px = Math.hypot(to.x - from.x, to.y - from.y);
+            const ms = Math.min(Math.max(k.pillMax, k.pillBase), Math.round(k.pillBase + (k.pillPer100 * px) / 100));
+            copy.style.setProperty("--pill-ms", ms + "ms");
+            copy.style.setProperty("--pill-ease", k.pillCurve);
+            if (window.__knobs) window.__knobs.lastJump = { px: Math.round(px), ms: ms };
+            flying = px > 0;
+            copy.style.clipPath = inset(to, wrap);
+          }
+          if (watching) return;
+          watching = true;
+          const land = function () { flying = false; };
+          copy.addEventListener("transitionend", land);
+          copy.addEventListener("transitioncancel", land);
+          let first = true;
+          new ResizeObserver(function () {
+            if (first) { first = false; return; }
+            const now = box(wrap);
+            if (!now) return;
+            if (flying) copy.style.clipPath = inset(now, wrap);
+            else snap(now);
+          }).observe(wrap);
+        };
+        if ("onpagereveal" in window) addEventListener("pagereveal", function () { place(true); });
+        else addEventListener("load", function () { place(false); });
+      })();
+    </script>
+    {/* Motion knobs for the entrance and the pill: dev server only, never in dist/. */}
+    {import.meta.env.DEV && <KnobsHead />}
     {FONTS_FOR[direction].map((href) => <link rel="preload" href={href} as="font" type="font/woff2" crossorigin />)}
     <script is:inline>
       // Before first paint: a direction or type pair given in the address (?direction=b&type=city),
@@ -146,5 +225,6 @@ const FONTS_FOR: Record<Direction, string[]> = {
     <slot name="after" />
     {/* The page melts into the bottom edge of the screen, on every page and width (edge-fade). */}
     <div class="page-haze" aria-hidden="true"></div>
+    {import.meta.env.DEV && <KnobsPanel />}
   </body>
 </html>

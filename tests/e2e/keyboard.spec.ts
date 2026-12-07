@@ -160,3 +160,52 @@ test("term definition has a visible way back, and a press elsewhere closes it", 
   await page.locator("h1").click();
   await expect(term).toHaveAttribute("aria-expanded", "false");
 });
+
+// The current tab of the prototype strip is a window over a copy of the row (PrototypeBar.astro). It travels
+// from the tab of the last page: started by a mouse, it moves; by a key, it stands at once (motion.md §9).
+const watchWindow = () => {
+  (window as unknown as { __travelled: boolean }).__travelled = false;
+  addEventListener("transitionrun", (event) => {
+    if ((event.target as Element).id === "proto-nav-copy") (window as unknown as { __travelled: boolean }).__travelled = true;
+  }, true);
+};
+const travelled = (page: import("@playwright/test").Page) => page.evaluate(() => (window as unknown as { __travelled: boolean }).__travelled);
+
+test("tab strip: the window stands over the current tab, and its copy is hidden from assistive tech", async ({ page }) => {
+  await page.goto("/en/wg1/");
+  await expect(page.locator("html")).toHaveAttribute("data-pill", "");
+  const copy = page.locator("#proto-nav-copy");
+  await expect(copy).toHaveAttribute("aria-hidden", "true");
+  await expect(copy).toHaveAttribute("inert", "");
+  // edges of the window and of the tab, left top right bottom, in px of the page
+  const edges = await page.evaluate(() => {
+    const wrap = document.querySelector(".proto-nav-wrap")?.getBoundingClientRect();
+    const tab = document.querySelector(".proto-nav-wrap nav [aria-current]")?.getBoundingClientRect();
+    const copy = document.getElementById("proto-nav-copy");
+    if (!wrap || !tab || !copy) return null;
+    const [top = 0, right = 0, bottom = 0, left = 0] = (getComputedStyle(copy).clipPath.match(/-?[\d.]+px/g) ?? []).map(parseFloat);
+    return { tab: [tab.left, tab.top, tab.right, tab.bottom], window: [wrap.left + left, wrap.top + top, wrap.right - right, wrap.bottom - bottom] };
+  });
+  expect(edges).not.toBeNull();
+  edges?.window.forEach((edge, i) => expect(Math.abs(edge - (edges.tab[i] ?? 0))).toBeLessThan(1));
+});
+
+test("tab strip: a mouse click moves the window to the new tab, on a report page too", async ({ page }) => {
+  await page.addInitScript(watchWindow);
+  await page.goto("/en/wg1/");
+  // a report page loads before its first frame: the window used to land there at once (07.12.2026)
+  await page.getByRole("navigation", { name: "Prototype pages" }).getByRole("link", { name: "B · WG II" }).click();
+  await expect(page).toHaveURL(/wg2/);
+  await page.waitForTimeout(500);
+  expect(await travelled(page)).toBe(true);
+});
+
+test("tab strip: a key press puts the window in place at once", async ({ page }) => {
+  await page.addInitScript(watchWindow);
+  await page.goto("/en/wg1/");
+  await page.getByRole("navigation", { name: "Prototype pages" }).getByRole("link", { name: "UI kit" }).focus();
+  await page.keyboard.press("Enter");
+  await expect(page).toHaveURL(/ui-kit/);
+  await page.waitForTimeout(500);
+  expect(await travelled(page)).toBe(false);
+});

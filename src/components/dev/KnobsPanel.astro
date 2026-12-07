@@ -1,0 +1,202 @@
+---
+// Dev only (Base renders it under import.meta.env.DEV): knobs for the two values no rule gives,
+// the overview entrance and the current-tab window that travels between pages. The knobs start at
+// what the code ships with; a changed knob shows that value beside it. "Copy" gives the lines to put
+// into components.css and the window script in Base.astro. Never built into dist/.
+const ENTRANCE = [
+  ["titleFrom", "Заголовок: путь", 0, 32, 1, "px"],
+  ["titleMs", "Заголовок: время", 200, 1000, 10, "ms"],
+  ["kickerMs", "Надзаголовок: проявление", 100, 800, 10, "ms"],
+  ["textFrom", "Текст и кнопка: путь", 0, 24, 1, "px"],
+  ["textMs", "Текст и кнопка: время", 200, 1000, 10, "ms"],
+  ["headStep", "Шаг в шапке", 0, 250, 10, "ms"],
+  ["reportsStart", "Доклады: старт", 0, 900, 10, "ms"],
+  ["reportsStep", "Доклады: шаг", 0, 250, 10, "ms"],
+  ["reportsFrom", "Доклады: путь", 0, 32, 1, "px"],
+  ["reportsMs", "Доклады: время", 200, 1000, 10, "ms"],
+  ["blur", "Размытие на старте", 0, 6, 0.5, "px"],
+] as const;
+const PILL = [
+  ["pillBase", "Время на месте", 120, 500, 10, "ms"],
+  ["pillPer100", "Прибавка за 100 px", 0, 80, 5, "ms"],
+  ["pillMax", "Потолок", 120, 600, 10, "ms"],
+] as const;
+const CURVES = [
+  ["ease", "ease (motion.md: окно едет между точками)"],
+  ["cubic-bezier(0.23, 1, 0.32, 1)", "--ease-out"],
+  ["cubic-bezier(0.77, 0, 0.175, 1)", "--ease-in-out"],
+] as const;
+---
+
+<details class="knobs" open>
+  <summary>Ручки движения <small>dev</small></summary>
+  <div class="knobs__body">
+    <section class="knobs__group" data-knobs-entrance hidden>
+      <h2>Вход главной <output data-knobs-total></output></h2>
+      {ENTRANCE.map(([key, label, min, max, step, unit]) => (
+        <label class="knobs__row">
+          <span>{label} <small data-site={key}></small></span>
+          <input type="range" name={key} min={min} max={max} step={step} />
+          <output data-for={key} data-unit={unit}></output>
+        </label>
+      ))}
+      <button type="button" data-knobs-replay>Проиграть вход</button>
+    </section>
+    <section class="knobs__group">
+      <h2>Окно вкладки <output data-knobs-last></output></h2>
+      {PILL.map(([key, label, min, max, step, unit]) => (
+        <label class="knobs__row">
+          <span>{label} <small data-site={key}></small></span>
+          <input type="range" name={key} min={min} max={max} step={step} />
+          <output data-for={key} data-unit={unit}></output>
+        </label>
+      ))}
+      <label class="knobs__row knobs__row--select">
+        <span>Кривая</span>
+        <select name="pillCurve">
+          {CURVES.map(([value, label]) => <option value={value}>{label}</option>)}
+        </select>
+      </label>
+      <p class="knobs__hint">Переход по вкладкам полосы сверху. Новое значение действует со следующего перехода.</p>
+    </section>
+    <div class="knobs__actions">
+      <button type="button" data-knobs-preset="SITE">Как в коде</button>
+      <button type="button" data-knobs-copy>Скопировать</button>
+    </div>
+    <pre class="knobs__css" data-knobs-css hidden></pre>
+  </div>
+</details>
+
+<script>
+  type Values = Record<string, number | string>;
+  type Knobs = { SITE: Values; RECOMMENDED: Values; values: Values };
+
+  const knobs = (window as unknown as { __knobs?: Knobs }).__knobs;
+  const panel = document.querySelector<HTMLElement>(".knobs");
+  if (knobs && panel) {
+    const root = document.documentElement;
+    const isOverview = root.dataset.page === "overview";
+    const values: Values = { ...knobs.values };
+    const num = (key: string): number => Number(values[key]);
+    const entranceStyle = document.createElement("style");
+    document.head.append(entranceStyle);
+
+    // The same selectors as components.css, one step more specific (html), so the knob wins in dev.
+    const entranceCss = (prefix: string): string => {
+      const reports = [1, 2, 3].map((n) => `${prefix} .directions > li:nth-child(${n}) { animation-delay: ${num("reportsStart") + (n - 1) * num("reportsStep")}ms; }`);
+      return [
+        `${prefix} .overview__head > :nth-child(1) { animation-duration: ${num("kickerMs")}ms; }`,
+        `${prefix} .overview__head > :nth-child(2) { --arrive-from: ${num("titleFrom")}px; animation-duration: ${num("titleMs")}ms; }`,
+        `${prefix} .overview__head > :nth-child(3) { --arrive-from: ${num("textFrom")}px; animation-duration: ${num("textMs")}ms; animation-delay: ${num("headStep")}ms; }`,
+        `${prefix} .overview__head > :nth-child(4) { --arrive-from: ${num("textFrom")}px; animation-duration: ${num("textMs")}ms; animation-delay: ${2 * num("headStep")}ms; }`,
+        `${prefix} .directions > li { --arrive-from: ${num("reportsFrom")}px; animation-duration: ${num("reportsMs")}ms; }`,
+        ...reports,
+      ].join("\n");
+    };
+    const entranceTotal = (): number =>
+      Math.max(num("kickerMs"), num("titleMs"), 2 * num("headStep") + num("textMs"), num("reportsStart") + 2 * num("reportsStep") + num("reportsMs"));
+
+    const apply = (): void => {
+      entranceStyle.textContent =
+        `@keyframes knobs-arrive { from { opacity: 0; translate: 0 var(--arrive-from, 8px); filter: blur(${num("blur")}px); } }\n` +
+        `@media (prefers-reduced-motion: no-preference) {\n` +
+        `html[data-entrance] :is(.overview__head > :nth-child(n+2), .directions > li) { animation-name: knobs-arrive; }\n` +
+        `${entranceCss("html[data-entrance]")}\n}`;
+      for (const input of panel.querySelectorAll<HTMLInputElement | HTMLSelectElement>("input, select")) input.value = String(values[input.name]);
+      for (const out of panel.querySelectorAll<HTMLOutputElement>("output[data-for]")) out.textContent = `${values[out.dataset.for ?? ""]} ${out.dataset.unit ?? ""}`;
+      for (const small of panel.querySelectorAll<HTMLElement>("small[data-site]")) {
+        const key = small.dataset.site ?? "";
+        small.textContent = String(knobs.SITE[key]) === String(values[key]) ? "" : `в коде ${knobs.SITE[key]}`;
+      }
+      const total = panel.querySelector<HTMLOutputElement>("[data-knobs-total]");
+      if (total) total.textContent = `всего ${entranceTotal()} ms`;
+      localStorage.setItem("ipcc-knobs", JSON.stringify(values));
+    };
+
+    const replay = (): void => {
+      root.removeAttribute("data-entrance");
+      void root.offsetWidth; // the animations restart only if the attribute is gone for one style pass
+      root.setAttribute("data-entrance", "");
+    };
+
+    // The window script measures the jump in pagereveal, which may fire after this script: read it then too.
+    const showLastJump = (): void => {
+      const jump = (knobs as Knobs & { lastJump?: { px: number; ms: number } }).lastJump;
+      const lastOut = panel.querySelector<HTMLOutputElement>("[data-knobs-last]");
+      if (jump && lastOut) lastOut.textContent = `прыжок ${jump.px} px → ${jump.ms} ms`;
+    };
+    addEventListener("pagereveal", showLastJump);
+    showLastJump();
+    const entranceGroup = panel.querySelector<HTMLElement>("[data-knobs-entrance]");
+    if (entranceGroup) entranceGroup.hidden = !isOverview;
+
+    panel.addEventListener("input", (event) => {
+      const target = event.target;
+      if (!(target instanceof HTMLInputElement || target instanceof HTMLSelectElement)) return;
+      values[target.name] = target instanceof HTMLInputElement ? Number(target.value) : target.value;
+      apply();
+    });
+    panel.addEventListener("change", (event) => {
+      if (event.target instanceof HTMLInputElement && isOverview && entranceGroup?.contains(event.target)) replay();
+    });
+    panel.querySelector("[data-knobs-replay]")?.addEventListener("click", replay);
+    for (const button of panel.querySelectorAll<HTMLButtonElement>("[data-knobs-preset]")) {
+      button.addEventListener("click", () => {
+        Object.assign(values, knobs.SITE);
+        apply();
+        if (isOverview) replay();
+      });
+    }
+    panel.querySelector("[data-knobs-copy]")?.addEventListener("click", () => {
+      const css = [
+        "/* components.css, entrance */",
+        entranceCss("[data-entrance]"),
+        `/* keyframes overview-arrive: filter: blur(${num("blur")}px) */`,
+        "/* Base.astro, the window script */",
+        `{ pillBase: ${num("pillBase")}, pillPer100: ${num("pillPer100")}, pillMax: ${num("pillMax")}, pillCurve: "${values.pillCurve}" }`,
+      ].join("\n");
+      const pre = panel.querySelector<HTMLElement>("[data-knobs-css]");
+      if (pre) {
+        pre.textContent = css;
+        pre.hidden = false;
+      }
+      void navigator.clipboard?.writeText(css);
+    });
+
+    apply();
+  }
+</script>
+
+<style>
+  .knobs {
+    position: fixed;
+    inset-block-end: var(--space-3);
+    inset-inline-end: var(--space-3);
+    z-index: 100;
+    inline-size: min(22rem, calc(100vw - 2 * var(--space-3)));
+    max-block-size: calc(100dvh - 7rem); /* the prototype strip on top stays free: its tabs are what the pill knobs are tried on */
+    overflow: auto;
+    border-radius: 12px;
+    background: var(--frame-ground);
+    color: var(--frame-ink);
+    font: 13px/1.4 var(--font-mono, ui-monospace, monospace);
+    box-shadow: var(--shadow-float);
+  }
+  .knobs summary { padding: 10px 14px; cursor: pointer; user-select: none; }
+  .knobs summary small, .knobs__row small { color: var(--frame-ink-3); }
+  .knobs__body { display: grid; gap: 16px; padding: 0 14px 14px; }
+  .knobs__group { display: grid; gap: 8px; }
+  .knobs__group[hidden] { display: none; }
+  .knobs h2 { display: flex; justify-content: space-between; margin: 0; font: inherit; font-weight: 600; }
+  .knobs h2 output { color: var(--frame-ink-2); font-weight: 400; font-variant-numeric: tabular-nums; }
+  .knobs__row { display: grid; grid-template-columns: 1fr 5.5rem; gap: 2px 8px; align-items: center; }
+  .knobs__row > span { grid-column: 1 / -1; color: var(--frame-ink-2); }
+  .knobs__row input { inline-size: 100%; accent-color: var(--frame-ink); }
+  .knobs__row output { text-align: end; font-variant-numeric: tabular-nums; }
+  .knobs__row--select select { grid-column: 1 / -1; font: inherit; }
+  .knobs__hint { margin: 0; color: var(--frame-ink-3); }
+  .knobs__actions { display: flex; flex-wrap: wrap; gap: 6px; }
+  .knobs button { padding: 4px 10px; border: 1px solid var(--frame-ink-3); border-radius: 6px; background: transparent; color: inherit; font: inherit; cursor: pointer; }
+  .knobs button:focus-visible, .knobs select:focus-visible, .knobs input:focus-visible { outline: 2px solid var(--frame-ink); outline-offset: 2px; }
+  .knobs__css { margin: 0; padding: 8px; overflow: auto; border-radius: 6px; background: rgb(255 255 255 / 0.06); font-size: 11px; white-space: pre-wrap; }
+</style>

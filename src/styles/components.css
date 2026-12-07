@@ -813,21 +813,40 @@ em.calibrated { font-style: italic; }
 }
 .proto-nav > .proto-nav__tab { min-block-size: 32px; }
 .proto-nav__tab[aria-current] { color: var(--frame-ground); }
-/* The current tab's ground is its own element with a view-transition name: going to another page,
-   the browser carries it from the old tab to the new one (Base.astro, @view-transition). */
-/* Each label has a name of its own too. A named group is drawn over the snapshot of the page, so
-   with the pill alone the pill covered the label it flew to, and the label popped in when it landed
-   (motion-debug record at 0.25, 07.12.2026). Named, the labels ride above the pill, and the browser
-   cross-fades each one from its old colour to its new. */
-.proto-nav__name { view-transition-name: var(--vt-name); view-transition-class: proto-tab; }
+/* Without the script: the current tab's own ground. */
 .proto-nav__pill {
   position: absolute;
   inset: 0;
   z-index: -1;
   border-radius: inherit;
   background: var(--frame-ink);
-  view-transition-name: proto-pill;
 }
+/* With it: a window. The copy of the row in the current look lies over the row and is clipped to the
+   current tab; between pages it travels (Base.astro), and each label changes colour exactly at its edge.
+   Cross-fading the labels instead had a middle where the new one was dark on the dark strip before the
+   pill reached it: it blinked (07.12.2026). The window has no middle: a pixel is old or new.
+   The ground is one, on the whole copy, opaque: the round of the window gives the pill its shape
+   (segmented-clip-indicator.md). `ease`: the window travels between two points, it does not slide out. */
+.proto-nav-wrap { position: relative; }
+.proto-nav--copy {
+  position: absolute;
+  inset: 0;
+  visibility: hidden;
+  pointer-events: none;
+  clip-path: inset(50%);
+  transition: clip-path var(--pill-ms, 250ms) var(--pill-ease, ease);
+}
+/* The ground reaches 16px past the strip: on a phone the end tabs stand 10px out (negative margin), and the
+   window there would lose the last 10px of its pill. */
+.proto-nav--copy::before { content: ""; position: absolute; inset: 0 -16px; z-index: -1; background: var(--frame-ink); }
+.proto-nav--copy { isolation: isolate; }
+.proto-nav--copy .proto-nav__tab { color: var(--frame-ground); }
+.proto-nav--copy .proto-nav__track { border-color: transparent; background: none; }
+[data-pill] .proto-nav--copy { visibility: visible; }
+[data-pill] .proto-nav__pill { display: none; }
+[data-pill] .proto-nav__tab[aria-current] { color: var(--frame-ink-2); }
+/* Reduced motion: the window stands at once. A fade would bring back the middle where both labels are dark. */
+@media (prefers-reduced-motion: reduce) { .proto-nav--copy { transition: none; } }
 .proto-nav__tab:focus-visible { outline: 2px solid var(--frame-ink); outline-offset: 2px; }
 @media (hover: hover) and (pointer: fine) {
   .proto-nav__tab:not([aria-current]):hover { color: #ffffff; background: rgb(255 255 255 / 0.08); }
