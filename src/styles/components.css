@@ -857,13 +857,10 @@ em.calibrated { font-style: italic; }
   .proto-nav__tab:not([aria-current]):hover { color: #ffffff; background: rgb(255 255 255 / 0.08); }
 }
 
-/* Theme preview on the UI kit page: a prototype tool, so it has the strip's dark ground. */
-/* Theme preview on the UI kit page: a prototype tool, so it has the strip's dark ground. It stays
-   at the top while the page scrolls: switch the theme and watch the components below change. */
+/* Theme preview on the UI kit page: a prototype tool, so it has the strip's dark ground. It scrolls
+   away with the page (07.12.2026). Sticky, it was a second shelf beside the sticky contents, at another
+   height (0 against 32 px), the heaviest thing on the screen, and on a phone 244 px of 844. */
 .kit-preview {
-  position: sticky;
-  inset-block-start: 0;
-  z-index: 5;
   display: grid;
   grid-template-columns: minmax(0, 1fr); /* at 320px the select pushed the panel past the screen */
   gap: var(--space-1);
