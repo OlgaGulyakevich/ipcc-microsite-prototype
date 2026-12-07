@@ -45,21 +45,17 @@ const pngInfo = (id: string): { href: string; size?: number } => {
   return existsSync(file) ? { href, size: statSync(file).size } : { href };
 };
 
-const scenarioControls = (id: string, lang: Lang): string => {
+// The numbers behind figure 1.2, on demand: a summary figure shows where each scenario ends up, and
+// those who check numbers open the table (Puckett, Refining Presscut: details on demand). Every period,
+// with the codes; the observed 2011–2020 value is one measurement, so it is in the caption, not a column.
+const scenarioNumbers = (id: string, lang: Lang): string => {
   const l = t(lang);
-  const radios = [{ id: "all", name: l.allScenarios }, ...SCENARIOS.map((s) => ({ id: s.id, name: s.name }))]
-    .map(
-      (s, i) =>
-        `<label class="seg__item"><input type="radio" name="hl-${id}" value="${s.id}"${i === 0 ? " checked" : ""}><span data-press="compact">${esc(s.name)}</span></label>`,
-    )
-    .join("");
-  const head = PERIODS.map((p) => `<th scope="col">${p}</th>`).join("");
+  const head = PERIODS.slice(1).map((p) => `<th scope="col">${p}</th>`).join("");
   const rows = SCENARIOS.map(
     (s) =>
-      `<tr data-series="${s.id}"><th scope="row">${s.name}</th><td>${OBSERVED_2011_2020.toFixed(2)}</td>${s.values.map((v) => `<td>${v.toFixed(1)}</td>`).join("")}</tr>`,
+      `<tr><th scope="row">${esc(s.word)} <span class="data-table__code">${s.name}</span></th>${s.values.map((v) => `<td>${v.toFixed(1)}</td>`).join("")}</tr>`,
   ).join("");
-  return `<fieldset class="seg chart-controls"><legend class="label">${esc(l.highlight)}</legend><div class="seg__track">${radios}</div></fieldset>
-<div class="table-wrap" tabindex="0" role="region" aria-label="${esc(l.dataTable)}, ${esc(id)}"><table class="data-table"><caption class="label">${esc(l.dataTable)}, °C</caption><thead><tr><th scope="col">Scenario</th>${head}</tr></thead><tbody>${rows}</tbody></table></div>`;
+  return `<details class="figure__data"><summary>${esc(l.showNumbers)}</summary><div class="table-wrap" tabindex="0" role="region" aria-label="${esc(l.dataTable)}, ${esc(id)}"><table class="data-table"><caption class="label">${esc(l.dataTable)}, °C. ${esc(l.observed)} ${PERIODS[0]}: ${OBSERVED_2011_2020.toFixed(2)}</caption><thead><tr><th scope="col">${esc(l.emissions)}</th>${head}</tr></thead><tbody>${rows}</tbody></table></div></details>`;
 };
 
 export const figureHtml = (id: string, lang: Lang): string => {
@@ -70,7 +66,7 @@ export const figureHtml = (id: string, lang: Lang): string => {
   const label = `${l.figure} ${f.number}`;
   return `<figure class="figure" id="fig-${id}" data-figure-id="${id}" data-chart="${f.chart}">
 <div class="figure__frame" role="img" aria-label="${esc(f.alt)}">${renderChart(f.chart, "inline", f.title)}</div>
-${f.chart === "scenario-warming" ? scenarioControls(id, lang) : ""}
+${f.chart === "scenario-warming" ? scenarioNumbers(id, lang) : ""}
 <figcaption class="figure__caption"><span class="label">${esc(label)}</span> <strong class="figure__title">${esc(f.title)}.</strong> ${esc(f.caption)} <span class="figure__credit">${esc(f.credit)}</span></figcaption>
 <p class="figure__actions"><a class="button button--secondary" href="${withBase(`/figures/${id}.svg`)}" data-lightbox-open="${id}" aria-haspopup="dialog" data-press="large">${esc(l.openFigure)}<span class="visually-hidden">: ${esc(label)}</span></a> <a class="button button--ghost" href="${png.href}" download data-press="large">${l.downloadPng}<span class="visually-hidden">, ${esc(label)}</span></a>${pngMeta}</p>
 </figure>`;

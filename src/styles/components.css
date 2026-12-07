@@ -490,34 +490,28 @@ em.calibrated { font-style: italic; }
 .figure__actions .meta { font-size: var(--small-size); line-height: var(--small-leading); }
 
 .chart { inline-size: 100%; block-size: auto; }
+/* A chart with a narrow layout (figure 1.2): the frame is its container and shows one of the two.
+   Inline SVG paints with the page, so the frame needs no reserved ratio. The lightbox keeps the wide one. */
+.chart--narrow { display: none; }
+.figure__frame:has(.chart--narrow) { container-type: inline-size; aspect-ratio: auto; }
+@container (max-width: 30rem) {
+  .chart--wide { display: none; }
+  .chart--narrow { display: block; }
+}
 .chart .chart-grid { stroke: var(--line); stroke-width: 1; }
 .chart .chart-axis { fill: var(--ink-2); font: 14px var(--font-label); }
 .chart .chart-value { fill: var(--ink); font: 600 15px var(--font-text); }
 .chart .chart-bar { fill: var(--chart-bar); }
 .chart .chart-range { stroke: var(--ink); stroke-width: 1.5; }
-.chart .chart-line { fill: none; stroke-width: 2.5; stroke-linecap: round; stroke-linejoin: round; }
-.chart .chart-dot { stroke: var(--sheet); stroke-width: 2; }
-.chart .chart-observed { fill: var(--ink); }
-.chart .chart-label { font: 600 13px var(--font-text); }
-.chart .s-ssp-1 { stroke: #08758d; } .chart .f-ssp-1 { fill: #08758d; }
-.chart .s-ssp-2 { stroke: #173c66; } .chart .f-ssp-2 { fill: #173c66; }
-.chart .s-ssp-3 { stroke: #a85805; } .chart .f-ssp-3 { fill: #a85805; }
-.chart .s-ssp-4 { stroke: #c81d25; } .chart .f-ssp-4 { fill: #c81d25; }
-.chart .s-ssp-5 { stroke: #7a1518; } .chart .f-ssp-5 { fill: #7a1518; }
-
-/* Highlight one scenario: native radios and :has(), no script. Instant, like reading a table. */
-/* :where() keeps the dimming at zero specificity, so the highlight rules below always win. */
-:where(.figure:has(.chart-controls input:not([value="all"]):checked) .chart-series) { opacity: 0.18; }
-.figure:has(input[value="ssp1-19"]:checked) [data-series="ssp1-19"],
-.figure:has(input[value="ssp1-26"]:checked) [data-series="ssp1-26"],
-.figure:has(input[value="ssp2-45"]:checked) [data-series="ssp2-45"],
-.figure:has(input[value="ssp3-70"]:checked) [data-series="ssp3-70"],
-.figure:has(input[value="ssp5-85"]:checked) [data-series="ssp5-85"] { opacity: 1; }
-.figure:has(input[value="ssp1-19"]:checked) tr[data-series="ssp1-19"],
-.figure:has(input[value="ssp1-26"]:checked) tr[data-series="ssp1-26"],
-.figure:has(input[value="ssp2-45"]:checked) tr[data-series="ssp2-45"],
-.figure:has(input[value="ssp3-70"]:checked) tr[data-series="ssp3-70"],
-.figure:has(input[value="ssp5-85"]:checked) tr[data-series="ssp5-85"] { background: var(--accent-soft); }
+.chart .chart-observed { fill: var(--sheet); stroke: var(--ink); stroke-width: 2.5; }
+.chart .chart-name { fill: var(--ink); font: 15px var(--font-text); }
+.chart .chart-axis--strong { fill: var(--ink); }
+.chart .chart-threshold { stroke: var(--ink-2); stroke-width: 1; stroke-dasharray: 4 4; }
+.chart .f-ssp-1 { fill: #08758d; }
+.chart .f-ssp-2 { fill: #173c66; }
+.chart .f-ssp-3 { fill: #a85805; }
+.chart .f-ssp-4 { fill: #c81d25; }
+.chart .f-ssp-5 { fill: #7a1518; }
 
 /* Segmented control on native radios */
 .seg { border: 0; margin: var(--space-2) 0 0; padding: 0; min-inline-size: 0; }
@@ -550,6 +544,13 @@ em.calibrated { font-style: italic; }
 .data-table th, .data-table td { padding: var(--space-1) var(--space-1); border-block-end: 1px solid var(--line); text-align: end; white-space: nowrap; }
 .data-table th:first-child { text-align: start; }
 .data-table thead th { font-weight: 500; color: var(--ink-2); }
+.data-table tbody th { font-weight: 400; }
+.data-table__code { margin-inline-start: var(--u); color: var(--ink-2); font: 500 0.8125rem / 1 var(--font-label); }
+/* The numbers of a summary figure, on demand (Puckett, Refining Presscut). */
+.figure__data { margin-block-start: var(--space-2); }
+.figure__data > summary { inline-size: fit-content; cursor: pointer; color: var(--ink-2); font: 500 var(--label-size) / var(--label-leading) var(--font-label); }
+.figure__data[open] > summary { margin-block-end: var(--space-1); }
+.figure__data > summary:focus-visible { outline: var(--focus-ring); outline-offset: 2px; }
 
 /* ---------- "Figure 1.2" in the text grows a preview card (Rauno, Visual Writing) ---------- */
 .fig-ref {

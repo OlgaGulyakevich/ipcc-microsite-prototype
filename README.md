@@ -47,7 +47,7 @@ The [UI kit](https://olgagulyakevich.github.io/ipcc-microsite-prototype/ui-kit/)
 | Read IPCC confidence language in place | *High confidence*, *very likely* explained in the line | A link to “Terms on this page” |
 | See which figure the text means | “Figure 1.2” grows a preview | A link to the figure |
 | Use a figure in a slide or an article | Lightbox on the native `<dialog>`, PNG and SVG download | The SVG file opens |
-| Compare emissions scenarios | Chart with highlight and a data table | Works as is: radio buttons and `:has()` |
+| Compare emissions scenarios | One bar per scenario against the 1.5 and 2 °C goals, the numbers on demand | Works as is: a native `<details>` |
 | Check where a finding comes from | Statement cards with the SPM code, confidence and a link to the section | Same |
 | Watch the video without tracking | Click to load | A link to YouTube |
 

@@ -3,7 +3,7 @@
   "number": "1.2",
   "title": "Projected warming by emissions scenario",
   "chart": "scenario-warming",
-  "caption": "Change in global surface temperature compared with 1850–1900 for five emissions scenarios: best estimates for 2021–2040, 2041–2060 and 2081–2100.",
-  "alt": "Line chart of five scenarios. All reach about 1.5 °C in 2021–2040. By 2081–2100 they spread from 1.4 °C under SSP1-1.9 to 4.4 °C under SSP5-8.5.",
+  "caption": "Change in global surface temperature in 2081–2100 compared with 1850–1900, best estimates for five emissions scenarios, beside the warming observed in 2011–2020. Dashed lines: the Paris Agreement goals, 1.5 and 2 °C. The numbers for 2021–2040 and 2041–2060 are in the table.",
+  "alt": "Bars for five emissions scenarios in 2081–2100 against an observed 1.09 °C in 2011–2020: very low 1.4 °C, low 1.8 °C, intermediate 2.7 °C, high 3.6 °C, very high 4.4 °C. Only the very low scenario ends below 1.5 °C, and only the two lowest below 2 °C.",
   "credit": "Chart drawn for this prototype, not an IPCC figure. Data: IPCC AR6 WGI Summary for Policymakers, Table SPM.1."
 }

@@ -71,13 +71,16 @@ test("type pair control changes the fonts in the UI kit", async ({ page }) => {
   expect(family).toContain("Roboto Condensed"); // the city pair's display face since 33a4e39
 });
 
-test("picking a scenario highlights its line and its table row", async ({ page }) => {
-  await page.goto("/ui-kit/");
-  const figure = page.locator(".figure", { has: page.locator(".chart-controls") }).first();
-  await figure.locator("label.seg__item", { hasText: "SSP1-2.6" }).click();
-  const opacity = (id: string) => figure.locator(`.chart-series[data-series="${id}"]`).evaluate((g) => getComputedStyle(g).opacity);
-  expect(await opacity("ssp1-26")).toBe("1");
-  expect(await opacity("ssp5-85")).toBe("0.18");
+test("figure 1.2: the numbers open on demand, with the level in words and the code", async ({ page }) => {
+  await page.goto("/en/wg1/chapter-1/");
+  const figure = page.locator('.figure[data-chart="scenario-warming"]');
+  const table = figure.getByRole("table");
+  await expect(table).toBeHidden();
+  await figure.getByText("Show the numbers").click();
+  await expect(table).toBeVisible();
+  await expect(table.getByRole("rowheader", { name: "Very high SSP5-8.5" })).toBeVisible();
+  await expect(table.locator("caption")).toContainText("Observed 2011–2020: 1.09");
+  await expect(table.getByRole("columnheader")).toHaveText(["Emissions", "2021–2040", "2041–2060", "2081–2100"]);
 });
 
 test("term definition opens in the line from the keyboard and closes with Escape", async ({ page }) => {
@@ -92,16 +95,6 @@ test("term definition opens in the line from the keyboard and closes with Escape
   await page.keyboard.press("Escape");
   await expect(term).toHaveAttribute("aria-expanded", "false");
   await expect(term).toBeFocused();
-});
-
-test("scenario highlight works with arrow keys and needs no script", async ({ page }) => {
-  await page.goto("/en/wg1/chapter-1/");
-  const all = page.getByRole("radio", { name: "All scenarios" }).first();
-  await all.focus();
-  await page.keyboard.press("ArrowRight");
-  await expect(page.getByRole("radio", { name: "SSP1-1.9" }).first()).toBeChecked();
-  const opacity = await page.locator('.figure g[data-series="ssp5-85"]').first().evaluate((g) => getComputedStyle(g).opacity);
-  expect(Number(opacity)).toBeLessThan(0.5);
 });
 
 test("video: nothing from YouTube until play, then a youtube-nocookie player", async ({ page }) => {

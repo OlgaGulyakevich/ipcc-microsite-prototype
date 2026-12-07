@@ -27,11 +27,11 @@ const FILE_STYLE = `
   .chart-value { fill: #1b2230; font: 600 15px "IBM Plex Sans", Arial, sans-serif; }
   .chart-bar { fill: #2367a1; }
   .chart-range { stroke: #1b2230; stroke-width: 1.5; }
-  .chart-line { fill: none; stroke-width: 2.5; stroke-linecap: round; stroke-linejoin: round; }
-  .chart-dot { stroke: #ffffff; stroke-width: 2; }
-  .s-ssp-1 { stroke: #08758d; } .s-ssp-2 { stroke: #173c66; } .s-ssp-3 { stroke: #a85805; } .s-ssp-4 { stroke: #c81d25; } .s-ssp-5 { stroke: #7a1518; }
   .f-ssp-1 { fill: #08758d; } .f-ssp-2 { fill: #173c66; } .f-ssp-3 { fill: #a85805; } .f-ssp-4 { fill: #c81d25; } .f-ssp-5 { fill: #7a1518; }
-  .chart-label { font: 600 13px "IBM Plex Sans", Arial, sans-serif; }
+  .chart-name { fill: #1b2230; font: 15px "IBM Plex Sans", Arial, sans-serif; }
+  .chart-axis--strong { fill: #1b2230; }
+  .chart-threshold { stroke: #4a5361; stroke-width: 1; stroke-dasharray: 4 4; }
+  .chart-observed { fill: #ffffff; stroke: #1b2230; stroke-width: 2.5; }
   .chart-credit { fill: #4a5361; font: 11px "IBM Plex Sans", Arial, sans-serif; }
 `;
 
@@ -85,42 +85,73 @@ const barChart = (mode: Mode, title: string, bars: Bar[], max: number, step: num
   return `${open(mode, title)}${body}</svg>`;
 };
 
+// `word`: the emissions level the AR6 WGI Summary for Policymakers pairs with each code ("very low GHG
+// emissions scenario (SSP1-1.9)" … "very high … (SSP5-8.5)", checked in the SPM text 07.12.2026).
 export const SCENARIOS = [
-  { id: "ssp1-19", name: "SSP1-1.9", values: [1.5, 1.6, 1.4], cls: "ssp-1" },
-  { id: "ssp1-26", name: "SSP1-2.6", values: [1.5, 1.7, 1.8], cls: "ssp-2" },
-  { id: "ssp2-45", name: "SSP2-4.5", values: [1.5, 2.0, 2.7], cls: "ssp-3" },
-  { id: "ssp3-70", name: "SSP3-7.0", values: [1.5, 2.1, 3.6], cls: "ssp-4" },
-  { id: "ssp5-85", name: "SSP5-8.5", values: [1.6, 2.4, 4.4], cls: "ssp-5" },
+  { id: "ssp1-19", name: "SSP1-1.9", word: "Very low", values: [1.5, 1.6, 1.4], cls: "ssp-1" },
+  { id: "ssp1-26", name: "SSP1-2.6", word: "Low", values: [1.5, 1.7, 1.8], cls: "ssp-2" },
+  { id: "ssp2-45", name: "SSP2-4.5", word: "Intermediate", values: [1.5, 2.0, 2.7], cls: "ssp-3" },
+  { id: "ssp3-70", name: "SSP3-7.0", word: "High", values: [1.5, 2.1, 3.6], cls: "ssp-4" },
+  { id: "ssp5-85", name: "SSP5-8.5", word: "Very high", values: [1.6, 2.4, 4.4], cls: "ssp-5" },
 ] as const;
 
 export const PERIODS = ["2011–2020", "2021–2040", "2041–2060", "2081–2100"] as const;
 export const OBSERVED_2011_2020 = 1.09;
 
+// Where each scenario ends up, against the warming observed so far (/puckett and /prototype, 07.12.2026:
+// variant "table with bars", chosen by Olga). A summary: the reader takes away how much the warming
+// depends on the scenario. The line chart before it had five lines through four periods, a grid, codes
+// only, and the observed value as a dot that merged with the darkest line; the middle periods now live
+// in the numbers under the figure.
+// - One row per scenario, as a table: the emissions level in words and the code under it, the value
+//   right-aligned, a bar on one scale from 0 to 5 °C.
+// - The observed 2011–2020 value is a measurement, not a scenario: the first row, an outlined bar.
+// - Dashed lines at the Paris Agreement goals, 1.5 and 2 °C, instead of a grid.
+// - Two layouts of one drawing: 640 wide, and 360 wide for a narrow frame, where the 640 one scaled
+//   its labels down to about 8 px. The page carries both and a container query shows one; the file
+//   and the lightbox use the wide one.
+const scenarioBars = (width: number): string => {
+  const narrow = width < W;
+  const top = 52;
+  const rowH = 48;
+  const valueX = narrow ? 150 : 290;
+  const bar0 = valueX + (narrow ? 18 : 26);
+  const bar1 = width - (narrow ? 12 : PAD.right);
+  const left = narrow ? 12 : 16;
+  const bx = (v: number): number => bar0 + ((bar1 - bar0) * v) / 5;
+  const rows = [
+    { name: "Observed", code: PERIODS[0], value: OBSERVED_2011_2020, digits: 2, cls: "" },
+    ...SCENARIOS.map((s) => ({ name: s.word, code: s.name, value: s.values[s.values.length - 1] ?? 0, digits: 1, cls: s.cls })),
+  ];
+  const bottom = top + rows.length * rowH;
+  let body = `<text class="chart-axis" x="${left}" y="${top - 16}">Emissions</text>`;
+  body += `<text class="chart-axis" x="${valueX}" y="${top - 16}" text-anchor="end">°C</text>`;
+  [1.5, 2].forEach((v) => {
+    // 1.5 to the left of its line, 2 to the right: half a degree is 18 px in the narrow layout
+    body += `<text class="chart-axis chart-axis--strong" x="${round(bx(v) + (v === 2 ? 4 : -4))}" y="${top - 16}" text-anchor="${v === 2 ? "start" : "end"}">${v}</text>`;
+    body += `<line class="chart-threshold" x1="${round(bx(v))}" x2="${round(bx(v))}" y1="${top - 6}" y2="${bottom}"/>`;
+  });
+  rows.forEach((row, i) => {
+    const y = top + i * rowH;
+    const mid = y + rowH / 2;
+    body += `<line class="chart-grid" x1="${left}" x2="${bar1}" y1="${y}" y2="${y}"/>`;
+    body += `<text class="chart-name" x="${left}" y="${round(mid - 3)}">${esc(row.name)}</text>`;
+    body += `<text class="chart-axis" x="${left}" y="${round(mid + 15)}">${esc(row.code)}</text>`;
+    body += `<text class="chart-value" x="${valueX}" y="${round(mid + 5)}" text-anchor="end">${row.value.toFixed(row.digits)}</text>`;
+    const barWidth = bx(row.value) - bar0;
+    body += row.cls
+      ? `<rect class="f-${row.cls}" x="${bar0}" y="${round(mid - 7)}" width="${round(barWidth)}" height="14" rx="3"/>`
+      : `<rect class="chart-observed" x="${bar0 + 1.25}" y="${round(mid - 5.75)}" width="${round(barWidth - 2.5)}" height="11.5" rx="2"/>`;
+  });
+  body += `<line class="chart-grid" x1="${left}" x2="${bar1}" y1="${bottom}" y2="${bottom}"/>`;
+  return body;
+};
+
 const scenarioChart = (mode: Mode, title: string): string => {
-  const max = 5;
-  const y = yScale(max);
-  const labelSpace = 96;
-  const plotRight = W - PAD.right - labelSpace;
-  const x = (i: number): number => PAD.left + 16 + ((plotRight - PAD.left - 16) * i) / (PERIODS.length - 1);
-  let body = gridLines(max, 1, "°C");
-  PERIODS.forEach((period, i) => {
-    body += `<text class="chart-axis" x="${round(x(i))}" y="${H - PAD.bottom + 24}" text-anchor="middle">${period}</text>`;
-  });
-  body += `<text class="chart-axis" x="${round(x(0))}" y="${H - PAD.bottom + 42}" text-anchor="middle">observed</text>`;
-  // Label positions: end values are 1.4, 1.8, 2.7, 3.6, 4.4; the first two sit 0.4 °C apart, so nudge them.
-  const labelY = [y(1.4) + 10, y(1.8) - 2, y(2.7) + 5, y(3.6) + 5, y(4.4) + 5];
-  SCENARIOS.forEach((s, k) => {
-    const points = [OBSERVED_2011_2020, ...s.values].map((v, i) => `${round(x(i))},${round(y(v))}`);
-    body += `<g class="chart-series" data-series="${s.id}">`;
-    body += `<polyline class="chart-line s-${s.cls}" points="${points.join(" ")}"/>`;
-    s.values.forEach((v, i) => {
-      body += `<circle class="chart-dot f-${s.cls}" cx="${round(x(i + 1))}" cy="${round(y(v))}" r="4"/>`;
-    });
-    body += `<text class="chart-label f-${s.cls}" x="${round(plotRight + 12)}" y="${round(labelY[k] ?? 0)}">${s.name}</text>`;
-    body += `</g>`;
-  });
-  body += `<circle class="chart-dot chart-observed" cx="${round(x(0))}" cy="${round(y(OBSERVED_2011_2020))}" r="5"/>`;
-  return `${open(mode, title)}${body}</svg>`;
+  if (mode === "file") return `${open(mode, title)}${scenarioBars(W)}</svg>`;
+  const wide = open(mode, title).replace('class="chart"', 'class="chart chart--wide"');
+  const narrow = `<svg class="chart chart--narrow" viewBox="0 0 360 ${H}" aria-hidden="true" focusable="false">`;
+  return `${wide}${scenarioBars(W)}</svg>${narrow}${scenarioBars(360)}</svg>`;
 };
 
 const CREDIT_SPACE = 32;
