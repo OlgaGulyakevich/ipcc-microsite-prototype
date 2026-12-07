@@ -185,8 +185,13 @@
 .diagram--temperature .diagram-rider { offset-path: path("M18 86C30 86 40 87 52 85S72 80 82 79 98 75 108 66 130 42 144 30"); }
 .diagram--city .diagram-rider { offset-path: path("M20 52C44 18 92 10 126 24"); }
 .diagram--people .diagram-rider { offset-path: path("M44 30C56 12 104 12 116 30"); offset-distance: 50%; }
+/* Water rises from the sea up the arc of the cycle to its top (50.7 % of the arc's length is (80, 30),
+   where the dot stands, found with getPointAtLength). Heat leaves the surface and rises through the
+   layers to the top one. */
+.diagram--water .diagram-rider { offset-path: path("M48 80C40 56 52 34 80 30s44 14 36 40"); offset-distance: 50.7%; }
+.diagram--atmosphere .diagram-rider { offset-path: path("M80 104V26"); }
 /* Hover replays the chapter once: warming from 1850 to now, the sun over the city, the link between
-   people. A pointer only: a finger has no hover, the keyboard is answered at once, and under reduced
+   people, water rising, heat rising through the air. A pointer only: a finger has no hover, the keyboard is answered at once, and under reduced
    motion the drawing simply stands complete. Leaving mid-way shows the complete drawing again. */
 @media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
   .card--chapter:hover .diagram-rider { animation: diagram-ride 1400ms var(--ease-in-out) both; }
@@ -834,7 +839,7 @@ em.calibrated { font-style: italic; }
   visibility: hidden;
   pointer-events: none;
   clip-path: inset(50%);
-  transition: clip-path var(--pill-ms, 250ms) var(--pill-ease, ease);
+  transition: clip-path var(--pill-ms, 250ms) ease;
 }
 /* The ground reaches 16px past the strip: on a phone the end tabs stand 10px out (negative margin), and the
    window there would lose the last 10px of its pill. */
@@ -879,7 +884,7 @@ html:not([data-js]) .switcher { display: none; }
 .switcher__status { flex-basis: 100%; margin: 0; color: var(--frame-ink-2); }
 .switcher__status strong { color: #ffffff; font-weight: 500; }
 .switcher .seg { margin: 0; padding: 0; border: 0; min-inline-size: 0; }
-.switcher .label { color: var(--frame-ink-2); font-family: inherit; }
+.switcher .label { color: var(--frame-ink-2); font-family: inherit; white-space: nowrap; } /* "TYPE PAIR" broke in two on a phone */
 /* The same track as the report tabs in the strip: one look for "switch between these". */
 .switcher .seg__track { display: flex; flex-wrap: wrap; gap: 2px; padding: 2px; border: 1px solid rgb(255 255 255 / 0.12); border-radius: 8px; background: rgb(255 255 255 / 0.05); }
 .switcher .seg__item span {
@@ -898,15 +903,35 @@ html:not([data-js]) .switcher { display: none; }
 }
 .switcher .seg__item input:checked + span { background: var(--frame-ink); color: var(--frame-ground); }
 .switcher .seg__item input:focus-visible + span { outline: 2px solid var(--frame-ink); outline-offset: 2px; }
+/* The chosen theme is a window over a copy of the track (ThemePreview.astro), as the strip's current tab:
+   the copy has one opaque ground, the round of the window gives the pill its shape, ease. */
+.seg__rail { position: relative; }
+.seg__copy {
+  position: absolute;
+  inset: 0;
+  visibility: hidden;
+  pointer-events: none;
+  clip-path: inset(50%);
+  transition: clip-path var(--pill-ms, 250ms) ease;
+}
+.switcher .seg__copy { border-color: transparent; background: var(--frame-ink); }
+.switcher .seg__copy .seg__item span { color: var(--frame-ground); }
+.switcher[data-window] .seg__copy { visibility: visible; }
+.switcher[data-window] .seg__item input:checked + span { background: transparent; color: var(--frame-ink-2); }
+@media (prefers-reduced-motion: reduce) { .seg__copy { transition: none; } }
 .switcher__field { display: flex; align-items: center; gap: var(--space-1); min-inline-size: 0; max-inline-size: 100%; }
 .switcher__field select { min-inline-size: 0; flex: 0 1 auto; }
+/* Own chevron: the system one sits against the right border, and padding moves only the text. It stands
+   as far from the border as the text does from the left (--space-1), stroke 1.5 as the site's icons.
+   The colour is --frame-ink-2 written out: a data URI cannot read a variable. */
 .switcher select {
+  appearance: none;
   min-block-size: 32px;
   max-inline-size: min(15rem, 100%);
-  padding-inline: var(--space-1);
+  padding-inline: var(--space-1) calc(var(--space-1) * 2 + 12px);
   border: 1px solid rgb(255 255 255 / 0.28);
   border-radius: var(--radius-m);
-  background: var(--frame-ground);
+  background: var(--frame-ground) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 12 12' fill='none' stroke='%23c9ccd3' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M3 4.5 6 7.5 9 4.5'/%3E%3C/svg%3E") no-repeat right var(--space-1) center / 12px 12px;
   color: var(--frame-ink);
   font: inherit;
 }

@@ -3,6 +3,10 @@
 // A tool of the prototype, so it has the dark ground of the prototype strip.
 // The choice goes into the address (?direction=b&type=city), so a reload or a shared link keeps it;
 // it never follows the reader to a report, where each report keeps its own theme.
+// The chosen theme is shown by a window, as the current tab of the strip (PrototypeBar.astro): a copy of
+// the track in the chosen look lies over it, clipped to the chosen item, and travels to the next choice,
+// so a label changes colour at the window's edge instead of cross-fading. Needs JavaScript, like the
+// whole panel (it is hidden without it).
 import type { Direction } from "../content/schemas.ts";
 import { t } from "../lib/i18n.ts";
 
@@ -28,13 +32,18 @@ const PAIRS = [
   <p class="switcher__status" aria-live="polite">Showing the kit in <strong data-theme-name>{first?.name}, {first?.report}</strong>. Each report keeps its own theme.</p>
   <fieldset class="seg">
     <legend class="visually-hidden">{l.direction}</legend>
-    <div class="seg__track">
-      {DIRECTIONS.map((d) => (
-        <label class="seg__item">
-          <input type="radio" name="direction" value={d.id} checked={d.id === direction} data-name={`${d.name}, ${d.report}`} />
-          <span data-press="surface">{d.name}</span>
-        </label>
-      ))}
+    <div class="seg__rail">
+      <div class="seg__track">
+        {DIRECTIONS.map((d) => (
+          <label class="seg__item">
+            <input type="radio" name="direction" value={d.id} checked={d.id === direction} data-name={`${d.name}, ${d.report}`} />
+            <span data-press="surface">{d.name}</span>
+          </label>
+        ))}
+      </div>
+      <div class="seg__track seg__copy" aria-hidden="true" inert>
+        {DIRECTIONS.map((d) => <span class="seg__item"><span>{d.name}</span></span>)}
+      </div>
     </div>
   </fieldset>
   <label class="switcher__field">
@@ -48,6 +57,67 @@ const PAIRS = [
 <script>
   const form = document.querySelector<HTMLFormElement>("[data-switcher]");
   const root = document.documentElement;
+
+  /** The chosen-theme window: stands over the checked item, travels to the next one. A key press and
+   * reduced motion put it in place at once (motion.md §9). Time as the strip's window (Base.astro):
+   * 200 ms plus 25 per 100 px, at most 320, ease. */
+  const placeWindow = (form: HTMLFormElement, radios: NodeListOf<HTMLInputElement>): void => {
+    const rail = form.querySelector<HTMLElement>(".seg__rail");
+    const copy = form.querySelector<HTMLElement>(".seg__copy");
+    if (!rail || !copy) return;
+    let byPointer = false;
+    let flying = false;
+    form.addEventListener("pointerdown", () => { byPointer = true; });
+    form.addEventListener("keydown", () => { byPointer = false; });
+    const boxOf = (): DOMRect | null => {
+      const item = [...radios].find((radio) => radio.checked)?.nextElementSibling;
+      return item ? item.getBoundingClientRect() : null;
+    };
+    const inset = (box: DOMRect): string => {
+      const r = rail.getBoundingClientRect();
+      return `inset(${box.top - r.top}px ${r.right - box.right}px ${r.bottom - box.bottom}px ${box.left - r.left}px round 6px)`;
+    };
+    const snap = (box: DOMRect): void => {
+      copy.style.transition = "none";
+      copy.style.clipPath = inset(box);
+      void copy.offsetWidth; // the next change starts from here, not from the old value
+      copy.style.transition = "";
+    };
+    let last = boxOf();
+    if (!last) return;
+    snap(last);
+    form.dataset["window"] = "";
+
+    form.addEventListener("change", (event) => {
+      if (!(event.target instanceof HTMLInputElement) || event.target.name !== "direction") return;
+      const to = boxOf();
+      if (!to || !last) return;
+      const still = !byPointer || matchMedia("(prefers-reduced-motion: reduce)").matches;
+      if (still) {
+        snap(to);
+      } else {
+        const px = Math.hypot(to.left - last.left, to.top - last.top);
+        copy.style.setProperty("--pill-ms", `${Math.min(320, Math.round(200 + (25 * px) / 100))}ms`);
+        flying = px > 0;
+        copy.style.clipPath = inset(to);
+      }
+      last = to;
+    });
+    const land = (): void => { flying = false; };
+    copy.addEventListener("transitionend", land);
+    copy.addEventListener("transitioncancel", land);
+    // The panel changes size (a font swaps in, the window narrows): standing, the window moves at once;
+    // in flight, it only gets the new target. The observer's first report, on start, is skipped.
+    let first = true;
+    new ResizeObserver(() => {
+      if (first) { first = false; return; }
+      const now = boxOf();
+      if (!now) return;
+      last = now;
+      if (flying) copy.style.clipPath = inset(now);
+      else snap(now);
+    }).observe(rail);
+  };
 
   const remember = (key: string, value: string | null): void => {
     const url = new URL(location.href);
@@ -84,6 +154,7 @@ const PAIRS = [
       remember("type", select.value === "auto" ? null : select.value);
     };
     form.addEventListener("change", handleDirectionChange);
+    placeWindow(form, radios);
     select?.addEventListener("change", handleTypeChange);
     form.addEventListener("submit", (event) => event.preventDefault());
   }

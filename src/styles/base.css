@@ -270,3 +270,5 @@ strong { font-weight: 600; }
 }
 .site-footer p { max-inline-size: var(--measure); }
 .site-footer p + p { margin-block-start: var(--space-2); }
+/* A link in the footer text moves to the next line whole: "UI" at the end of a line and "kit in this theme" on the next read as two things. */
+.site-footer p a:not(.button) { white-space: nowrap; }

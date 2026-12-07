@@ -209,3 +209,23 @@ test("tab strip: a key press puts the window in place at once", async ({ page })
   await page.waitForTimeout(500);
   expect(await travelled(page)).toBe(false);
 });
+
+test("UI kit theme window: a click moves it, an arrow key puts it in place at once", async ({ page }) => {
+  await page.goto("/ui-kit/");
+  await expect(page.locator(".switcher")).toHaveAttribute("data-window", "");
+  await page.evaluate(() => {
+    const w = window as unknown as { __runs: number };
+    w.__runs = 0;
+    document.querySelector(".seg__copy")?.addEventListener("transitionrun", () => { w.__runs += 1; });
+  });
+  const runs = () => page.evaluate(() => (window as unknown as { __runs: number }).__runs);
+  await page.locator(".seg__item", { hasText: "B · Data first" }).first().click();
+  await expect(page.locator("html")).toHaveAttribute("data-direction", "b");
+  await page.waitForTimeout(400);
+  expect(await runs()).toBe(1);
+  await page.getByRole("radio", { name: "B · Data first" }).focus();
+  await page.keyboard.press("ArrowRight");
+  await expect(page.locator("html")).toHaveAttribute("data-direction", "c");
+  await page.waitForTimeout(400);
+  expect(await runs()).toBe(1);
+});
