@@ -8,8 +8,6 @@ import "../styles/interactions.css";
 import Header from "../components/Header.astro";
 import PrototypeBar from "../components/PrototypeBar.astro";
 import Icon from "../components/Icon.astro";
-import KnobsHead from "../components/dev/KnobsHead.astro";
-import KnobsPanel from "../components/dev/KnobsPanel.astro";
 import { t, type Lang } from "../lib/i18n.ts";
 import type { Direction } from "../content/schemas.ts";
 
@@ -100,8 +98,7 @@ const FONTS_FOR: Record<Direction, string[]> = {
         - A second call with no jump leaves the window alone; a page back from the bfcache has a jump.
         - Resize (a scrollbar, a font swap): standing, the window moves at once; in flight it only gets the
           new target. In flight is a flag, not getAnimations(), which lists a transition only after the next
-          style pass. The observer's first report, on start, is skipped.
-        - window.__knobs: values from the dev knobs (KnobsHead.astro); undefined on the built site. */}
+          style pass. The observer's first report, on start, is skipped. */}
     <link rel="expect" href="#proto-nav-copy" blocking="render" />
     <script is:inline>
       (function () {
@@ -144,17 +141,13 @@ const FONTS_FOR: Record<Direction, string[]> = {
           const from = readFrom();
           if (placed && !from) return;
           const still = !canTravel || !from || matchMedia("(prefers-reduced-motion: reduce)").matches;
-          const k = Object.assign({ pillBase: 200, pillPer100: 25, pillMax: 320, pillCurve: "ease" }, window.__knobs && window.__knobs.values);
           const snap = function (b) { copy.style.transition = "none"; copy.style.clipPath = inset(b, wrap); void copy.offsetWidth; copy.style.transition = ""; };
           snap(still ? to : from);
           document.documentElement.setAttribute("data-pill", "");
           placed = true;
           if (!still) {
             const px = Math.hypot(to.x - from.x, to.y - from.y);
-            const ms = Math.min(Math.max(k.pillMax, k.pillBase), Math.round(k.pillBase + (k.pillPer100 * px) / 100));
-            copy.style.setProperty("--pill-ms", ms + "ms");
-            copy.style.setProperty("--pill-ease", k.pillCurve);
-            if (window.__knobs) window.__knobs.lastJump = { px: Math.round(px), ms: ms };
+            copy.style.setProperty("--pill-ms", Math.min(320, Math.round(200 + (25 * px) / 100)) + "ms");
             flying = px > 0;
             copy.style.clipPath = inset(to, wrap);
           }
@@ -176,8 +169,6 @@ const FONTS_FOR: Record<Direction, string[]> = {
         else addEventListener("load", function () { place(false); });
       })();
     </script>
-    {/* Motion knobs for the entrance and the pill: dev server only, never in dist/. */}
-    {import.meta.env.DEV && <KnobsHead />}
     {FONTS_FOR[direction].map((href) => <link rel="preload" href={href} as="font" type="font/woff2" crossorigin />)}
     <script is:inline>
       // Before first paint: a direction or type pair given in the address (?direction=b&type=city),
@@ -225,6 +216,5 @@ const FONTS_FOR: Record<Direction, string[]> = {
     <slot name="after" />
     {/* The page melts into the bottom edge of the screen, on every page and width (edge-fade). */}
     <div class="page-haze" aria-hidden="true"></div>
-    {import.meta.env.DEV && <KnobsPanel />}
   </body>
 </html>
