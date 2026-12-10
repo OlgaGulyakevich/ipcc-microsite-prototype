@@ -203,6 +203,8 @@
   "faq": {
     "document": "IPCC AR6 Working Group I, Frequently Asked Questions, Chapter 1",
     "href": "https://www.ipcc.ch/report/ar6/wg1/downloads/faqs/IPCC_AR6_WGI_FAQ_Chapter_01.pdf",
+    "sizeBytes": 1273775,
+    "pages": 8,
     "items": [
       {
         "code": "FAQ 1.1",
@@ -225,6 +227,9 @@
     {
       "lang": "fr",
       "title": "Les bases scientifiques physiques",
+      "kicker": "Contribution du Groupe de travail I au septième Rapport d’évaluation",
+      "sampleNote": "Contenu d’exemple : messages clés du Résumé à l’intention des décideurs du Groupe de travail I de l’AR6 (2021), dans la traduction officielle du GIEC, cités avec leurs codes.",
+      "outlineNote": "Les chapitres 2 à 12 et l’Atlas portent les titres de la table des matières du rapport du Groupe de travail I de l’AR6, en anglais, pour montrer la liste à sa vraie longueur. Seul le chapitre d’exemple est construit.",
       "video": {
         "youtubeId": "o1qrNV7cwTE",
         "title": "Climate Change 2021: The Physical Science Basis (French)"
@@ -243,6 +248,9 @@
     {
       "lang": "ru",
       "title": "Физическая научная основа",
+      "kicker": "Вклад Рабочей группы I в Седьмой оценочный доклад",
+      "sampleNote": "Пример содержания: главные выводы Резюме для политиков Рабочей группы I ОД6 (2021) в официальном переводе МГЭИК, с их кодами.",
+      "outlineNote": "Главы 2–12 и Атлас названы по оглавлению доклада Рабочей группы I ОД6, на английском, чтобы список был виден в настоящую длину. Собрана только глава-пример.",
       "video": {
         "youtubeId": "fxLU4M3QTKc",
         "title": "Climate Change 2021: The Physical Science Basis (Russian)"

@@ -4,6 +4,7 @@ import { getCollection } from "astro:content";
 import Base from "../layouts/Base.astro";
 import { chapterHref, chapterSlug, chaptersFor, reportHref, reportLangs } from "../lib/content.ts";
 import { LANG_NAMES } from "../lib/i18n.ts";
+import { typo } from "../lib/typo.ts";
 
 const ORDER = ["wg1", "wg2", "cities"];
 const reports = (await getCollection("reports")).sort((a, b) => ORDER.indexOf(a.data.code) - ORDER.indexOf(b.data.code));
@@ -34,7 +35,7 @@ const wg1Chapter = withBase("/en/wg1/chapter-1/");
     <div class="overview__top">
       <header class="overview__head">
         <h1>One template, three report themes</h1>
-        <p class="overview__lead">The same pages and components, themed per report. Each report has a home page and a sample chapter.</p>
+        <p class="overview__lead">{typo("The same pages and components, themed per report. Each report has a home page and a sample chapter.", "en")}</p>
       </header>
 
       <section class="overview__reports" aria-labelledby="h-reports">
@@ -60,7 +61,7 @@ const wg1Chapter = withBase("/en/wg1/chapter-1/");
                   <h3 class="direction__title">
                     <a class="card__link" href={reportHref("en", report.data.code)}>{report.data.title}</a>
                   </h3>
-                  <p class="direction__idea">{DIRECTIONS[report.data.direction].idea}</p>
+                  <p class="direction__idea">{typo(DIRECTIONS[report.data.direction].idea, "en")}</p>
                   <p class="direction__type" aria-hidden="true">{DIRECTIONS[report.data.direction].type}</p>
                   <ul class="direction__links">
                     {chapter && <li><a href={chapterHref("en", report.data.code, chapterSlug(chapter))}>Sample chapter<span class="visually-hidden">: {chapter.data.title}</span></a></li>}

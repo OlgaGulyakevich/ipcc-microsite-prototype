@@ -22,3 +22,14 @@ describe("typo keeps numbers with what belongs to them", () => {
     expect(typo("1850–1900", "en")).toBe("1850–1900");
   });
 });
+
+describe("typo keeps a one-letter English word off the end of a line", () => {
+  it("binds the article a and an to the next word", () => {
+    expect(typo("Each report has a home page and a sample chapter.", "en")).toBe(`Each report has a${NBSP}home page and a${NBSP}sample chapter.`);
+    expect(typo("It is an open question.", "en")).toContain(`an${NBSP}open`);
+  });
+
+  it("leaves longer short words alone, so lines do not turn ragged", () => {
+    expect(typo("the role of human influence in the climate", "en")).toBe("the role of human influence in the climate");
+  });
+});

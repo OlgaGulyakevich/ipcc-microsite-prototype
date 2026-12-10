@@ -222,3 +222,20 @@ test("UI kit theme window: a click moves it, an arrow key puts it in place at on
   await page.waitForTimeout(400);
   expect(await runs()).toBe(1);
 });
+
+test("language menu opens from its button, lists the languages by their own names, closes with Escape", async ({ page }) => {
+  await page.goto("/en/wg1/");
+  const button = page.getByRole("button", { name: "Languages: English" });
+  const menu = page.getByRole("navigation", { name: "Languages" });
+  await expect(menu).toBeHidden();
+  await button.focus();
+  await page.keyboard.press("Enter");
+  await expect(menu).toBeVisible();
+  await expect(menu.getByRole("link", { name: "Français" })).toHaveAttribute("href", "/fr/wg1/");
+  await expect(menu.getByRole("link", { name: "English" })).toHaveAttribute("aria-current", "page");
+  await page.keyboard.press("Tab");
+  await expect(menu.getByRole("link").first()).toBeFocused();
+  await page.keyboard.press("Escape");
+  await expect(menu).toBeHidden();
+  await expect(button).toBeFocused();
+});

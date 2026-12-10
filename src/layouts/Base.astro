@@ -98,7 +98,11 @@ const FONTS_FOR: Record<Direction, string[]> = {
         - A second call with no jump leaves the window alone; a page back from the bfcache has a jump.
         - Resize (a scrollbar, a font swap): standing, the window moves at once; in flight it only gets the
           new target. In flight is a flag, not getAnimations(), which lists a transition only after the next
-          style pass. The observer's first report, on start, is skipped. */}
+          style pass. The observer's first report, on start, is skipped.
+        Language change: the page crossfades instead of jumping (Olga, 10.12.2026: the longer French or
+        Russian title shifted everything at once). A cross-document view transition (base.css), kept only
+        when the next page is the same page in another language; every other navigation skips it, and so
+        does a key press (no animation after a key, motion.md §9). Browsers without it simply load the page. */}
     <link rel="expect" href="#proto-nav-copy" blocking="render" />
     <script is:inline>
       (function () {
@@ -128,6 +132,15 @@ const FONTS_FOR: Record<Direction, string[]> = {
             return null;
           }
         };
+        const samePage = function (a, b) {
+          const strip = function (u) { return new URL(u, location.href).pathname.replace(/\/(en|fr|ru)\//, "/"); };
+          return strip(a) === strip(b) && new URL(a, location.href).pathname !== new URL(b, location.href).pathname;
+        };
+        addEventListener("pageswap", function (event) {
+          if (!event.viewTransition) return;
+          const to = event.activation && event.activation.entry && event.activation.entry.url;
+          if (byKey || !to || !samePage(location.href, to)) event.viewTransition.skipTransition();
+        });
         addEventListener("pageswap", function () {
           const from = box(document.querySelector(".proto-nav-wrap"));
           if (from && !byKey) sessionStorage.setItem(KEY, JSON.stringify(from));

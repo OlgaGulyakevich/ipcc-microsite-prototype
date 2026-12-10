@@ -1,5 +1,6 @@
 ---
-import { LANG_NAMES, t, type Lang } from "../lib/i18n.ts";
+import LangMenu from "./LangMenu.astro";
+import { type Lang } from "../lib/i18n.ts";
 
 type Alternate = { lang: Lang; href: string };
 
@@ -11,7 +12,6 @@ type Props = {
 };
 
 const { lang, homeHref, homeLabel, alternates } = Astro.props;
-const l = t(lang);
 ---
 
 <header class="site-header wrap">
@@ -19,20 +19,5 @@ const l = t(lang);
     <span class="site-header__mark" aria-hidden="true"></span>
     <span class="site-header__report" data-report-home-label>{homeLabel}</span>
   </a>
-  {alternates.length > 1 && (
-    <div class="site-header__tools">
-      <nav aria-label={l.languages}>
-        <ul class="lang-switch">
-          {alternates.map((a) => (
-            <li>
-              <a href={a.href} hreflang={a.lang} lang={a.lang} aria-current={a.lang === lang ? "page" : undefined} data-press="compact">
-                <span aria-hidden="true">{a.lang}</span>
-                <span class="visually-hidden">{LANG_NAMES[a.lang]}</span>
-              </a>
-            </li>
-          ))}
-        </ul>
-      </nav>
-    </div>
-  )}
+  {alternates.length > 1 && <LangMenu lang={lang} alternates={alternates} />}
 </header>

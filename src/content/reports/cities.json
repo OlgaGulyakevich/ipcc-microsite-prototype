@@ -29,6 +29,39 @@
       "lang": "en",
       "sizeBytes": 5218936,
       "pages": 81
+    },
+    {
+      "kind": "pdf",
+      "title": "Synthesis Report, Full Volume",
+      "href": "https://www.ipcc.ch/report/ar6/syr/downloads/report/IPCC_AR6_SYR_FullVolume.pdf",
+      "lang": "en",
+      "sizeBytes": 4913496,
+      "pages": 186
     }
-  ]
+  ],
+  "outline": {
+    "note": "The statements on this page come from the AR6 Synthesis Report: the four sections of its Longer Report stand in for this report’s chapters, with the titles from that report. Only the sample chapter is built.",
+    "chapters": [],
+    "papers": {
+      "heading": "AR6 Synthesis Report, Longer Report",
+      "items": [
+        {
+          "number": 1,
+          "title": "Introduction"
+        },
+        {
+          "number": 2,
+          "title": "Current Status and Trends"
+        },
+        {
+          "number": 3,
+          "title": "Long-Term Climate and Development Futures"
+        },
+        {
+          "number": 4,
+          "title": "Near-Term Responses in a Changing Climate"
+        }
+      ]
+    }
+  }
 }

@@ -94,6 +94,22 @@ strong { font-weight: 600; }
 
 .tabular { font-variant-numeric: tabular-nums; }
 
+/* ---------- Language change: the content crossfades, the frame stands ----------
+   Cross-document view transition, kept by Base.astro only between language versions of one page. Only
+   <main> crossfades; the root (strip, header, sheet, footer) swaps at once, so nothing around the text
+   dims mid-way (Olga, 10.12.2026: the whole-page crossfade read as a blink). */
+@view-transition { navigation: auto; }
+main { view-transition-name: page-main; }
+::view-transition-old(root),
+::view-transition-new(root) { animation: none; }
+::view-transition-group(page-main) { animation-duration: 160ms; animation-timing-function: var(--ease-out); }
+/* The two pages differ in height: each picture keeps its own size, pinned to the top, never stretched. */
+::view-transition-old(page-main),
+::view-transition-new(page-main) { block-size: 100%; object-fit: none; object-position: top; animation-duration: 160ms; animation-timing-function: var(--ease-out); }
+@media (prefers-reduced-motion: reduce) {
+  ::view-transition-group(page-main) { animation: none; } /* no change of size; the fade stays, softened */
+}
+
 /* ---------- Page frame ---------- */
 .skip-link {
   position: absolute;
@@ -172,34 +188,116 @@ strong { font-weight: 600; }
   .site-header__tools { flex-direction: row; align-items: end; gap: var(--space-3); }
 }
 
-.lang-switch {
-  display: flex;
+/* Language menu: a quiet button with the globe and the current language; the menu grows from it,
+   under its right edge (anchor positioning). Where anchoring is missing (Firefox before 2026), the
+   menu stands under the header at the right instead of the screen's centre. */
+.lang-menu__button {
+  anchor-name: --lang-menu;
+  display: inline-flex;
+  align-items: center;
   gap: var(--space-1);
-  list-style: none;
-  margin: 0;
-  padding: 0;
-  font-family: var(--font-label);
-  font-size: var(--label-size);
-  line-height: var(--label-leading);
-}
-.lang-switch a {
-  display: inline-grid;
-  place-items: center;
-  min-inline-size: 44px;
   min-block-size: 44px;
-  padding-inline: var(--space-1);
-  text-decoration: none;
-  text-transform: uppercase;
-  letter-spacing: 0.04em;
-  border-radius: var(--radius-s);
-}
-@media (hover: hover) and (pointer: fine) {
-  .lang-switch a:hover { background: var(--surface); }
-}
-.lang-switch [aria-current="page"] {
+  padding-inline: var(--space-2) var(--space-1);
+  /* A field, as a select is: a hairline at rest, so its width reads as the control's and the menu below
+     matches it (Olga, 10.12.2026: a bare word with a far chevron, or a ground behind empty space, read as broken). */
+  border: 1px solid var(--line);
+  border-radius: var(--radius-m);
+  background: transparent;
   color: var(--ink);
-  font-weight: 500;
-  box-shadow: inset 0 -2px 0 var(--accent);
+  font: 500 var(--small-size) / var(--small-leading) var(--font-text);
+  cursor: pointer;
+  user-select: none;
+  -webkit-tap-highlight-color: transparent;
+  transition: background-color var(--dur-press) var(--ease-out);
+}
+.lang-menu__button svg { inline-size: 18px; block-size: 18px; flex: none; }
+.lang-menu__label { display: grid; justify-items: start; }
+.lang-menu__label > * { grid-area: 1 / 1; }
+.lang-menu__sizer { visibility: hidden; }
+.lang-menu__chevron { display: inline-flex; margin-inline-start: auto; color: var(--ink-2); transition: rotate var(--dur-small) var(--ease-out); }
+.lang-menu__chevron svg { inline-size: 16px; block-size: 16px; }
+@media (hover: hover) and (pointer: fine) {
+  .lang-menu__button:hover { background: var(--surface); }
+}
+.lang-menu__button:has(+ .lang-menu:popover-open) { background: var(--surface); }
+/* The field's box ends where the header's rule ends: the rule runs through the gutter, so the box does too. */
+@media (min-width: 64rem) {
+  .site-header .site-header__tools { margin-inline-end: calc(var(--gutter) * -1); }
+}
+.lang-menu__button:has(+ .lang-menu:popover-open) .lang-menu__chevron { rotate: 180deg; }
+
+.lang-menu {
+  position-anchor: --lang-menu;
+  position-area: bottom span-left;
+  position-try-fallbacks: flip-block;
+  inset: auto;
+  margin: var(--space-1) 0 0;
+  /* Exactly the button's width (Olga, 10.12.2026: one column, one edge). The names inside are smaller than
+     the button's, so they always fit; without anchoring the menu takes its own width. */
+  inline-size: max-content;
+  inline-size: anchor-size(width);
+  padding: var(--u);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-m);
+  background: var(--sheet);
+  color: var(--ink);
+  box-shadow: var(--shadow-float);
+}
+@supports not (anchor-name: --x) {
+  .lang-menu { position: fixed; inset-block-start: 7rem; inset-inline: auto var(--gutter); }
+}
+.lang-menu ul { margin: 0; padding: 0; list-style: none; }
+.lang-menu a {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2);
+  min-block-size: 36px; /* 44 under a finger, below */
+  padding-inline: var(--space-1);
+  white-space: nowrap;
+  border-radius: calc(var(--radius-m) - var(--u));
+  color: var(--ink);
+  font-size: var(--label-size); /* smaller than the button: a list of options, not a heading (Olga, 10.12.2026) */
+  line-height: var(--label-leading);
+  text-decoration: none;
+}
+@media (pointer: coarse), (max-width: 63.99rem) {
+  .lang-menu a { min-block-size: 44px; }
+}
+.lang-menu__code { color: var(--ink-2); font: 500 var(--label-size) / 1 var(--font-label); text-transform: uppercase; letter-spacing: 0.04em; }
+@media (hover: hover) and (pointer: fine) {
+  .lang-menu a:hover { background: var(--surface); }
+}
+.lang-menu a:focus-visible { outline: var(--focus-ring); outline-offset: -2px; }
+/* The current language: a check of colour and a dot, not colour alone. */
+.lang-menu a[aria-current="page"] { color: var(--accent); }
+/* Every row holds the dot's place, so a name stands at the same x in every language (Olga, 10.12.2026:
+   the names jumped as the dot moved). The current one fills it and takes the accent; no change of weight,
+   so its width never changes either. */
+.lang-menu a > span:first-child { display: inline-flex; align-items: center; gap: var(--space-1); }
+.lang-menu a > span:first-child::before { content: ""; flex: none; inline-size: 6px; block-size: 6px; border-radius: 50%; background: transparent; }
+.lang-menu a[aria-current="page"] > span:first-child::before { background: currentColor; }
+/* It grows from the button (motion.md §8: menu 0.97, 8 px, from the trigger), 180 ms in, out a step
+   faster; overlay and display keep it in the top layer while it leaves. Opened rarely, so a real entrance. */
+@media (prefers-reduced-motion: no-preference) {
+  .lang-menu {
+    transform-origin: top right;
+    transition: opacity var(--dur-small-out) var(--ease-out), scale var(--dur-small-out) var(--ease-out), translate var(--dur-small-out) var(--ease-out), overlay var(--dur-small-out) allow-discrete, display var(--dur-small-out) allow-discrete;
+    opacity: 0;
+    scale: 0.97;
+    translate: 0 -8px;
+  }
+  .lang-menu:popover-open { opacity: 1; scale: 1; translate: 0 0; transition-duration: var(--dur-small); }
+  @starting-style {
+    .lang-menu:popover-open { opacity: 0; scale: 0.97; translate: 0 -8px; }
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .lang-menu { transition: opacity var(--dur-small-out) var(--ease-out), overlay var(--dur-small-out) allow-discrete, display var(--dur-small-out) allow-discrete; opacity: 0; }
+  .lang-menu:popover-open { opacity: 1; }
+  @starting-style {
+    .lang-menu:popover-open { opacity: 0; }
+  }
 }
 
 /* ---------- Buttons ---------- */

@@ -9,6 +9,7 @@ import Video from "../components/Video.astro";
 import Lightbox from "../components/Lightbox.astro";
 import TermLookup from "../components/TermLookup.astro";
 import ConfidenceLabel from "../components/Confidence.astro";
+import LangMenu from "../components/LangMenu.astro";
 import { figureHtml } from "../lib/figure-html.ts";
 import { t } from "../lib/i18n.ts";
 
@@ -21,6 +22,7 @@ const SECTIONS = [
   { slug: "k-cards", text: "Cards" },
   { slug: "k-confidence", text: "Confidence and likelihood" },
   { slug: "k-reading", text: "Reading aids" },
+  { slug: "k-parts", text: "Report parts" },
   { slug: "k-video", text: "Video" },
   { slug: "k-empty", text: "Empty state" },
 ];
@@ -158,6 +160,41 @@ const sampleFigures = { kind: "figures", title: "All figures, high resolution", 
       </section>
     </section>
 
+    {/* The parts a report home grows when it has them: the full chapter list, folded annexes, the FAQ and
+        the language menu. Here every theme shows them, Cities included, which has no official list yet. */}
+    <section class="section" aria-labelledby="k-parts">
+      <div class="section__head"><h2 id="k-parts">Report parts</h2><p class="label">Chapter list, annexes, FAQ, languages</p></div>
+      <h3 class="kit-sub">Chapters not built, as rows</h3>
+      <ol class="chapter-list">
+        <li><span class="chapter-list__number">02</span><span class="chapter-list__title">Changing State of the Climate System</span></li>
+        <li><span class="chapter-list__number">03</span><span class="chapter-list__title">Human Influence on the Climate System</span></li>
+        <li><span class="chapter-list__number">Atlas</span><span class="chapter-list__title">A region-by-region assessment of climate change</span></li>
+      </ol>
+      <h3 class="kit-sub">Files folded under the report’s parts</h3>
+      <div class="kit-narrow">
+        <details class="file-group" open>
+          <summary class="file-group__summary">Annexes and index <span class="meta">(12)</span></summary>
+          <ul class="file-list">
+            <li><a href="https://www.ipcc.ch/report/ar6/wg1/downloads/report/IPCC_AR6_WGI_AnnexI.pdf" hreflang="en">Annex I: Observational Products</a><span class="meta">PDF, 649 KB, 28 pages</span></li>
+            <li><a href="https://www.ipcc.ch/report/ar6/wg1/downloads/report/IPCC_AR6_WGI_AnnexVII.pdf" hreflang="en">Annex VII: Glossary</a><span class="meta">PDF, 588 KB, 42 pages</span></li>
+          </ul>
+        </details>
+      </div>
+      <h3 class="kit-sub">A question that opens in place</h3>
+      <div class="faq">
+        <details class="faq__item" open>
+          <summary class="faq__question"><span class="label">FAQ 1.2</span> <span>Where Is Climate Change Most Apparent?</span></summary>
+          <blockquote class="faq__answer" cite="https://www.ipcc.ch/report/ar6/wg1/downloads/faqs/IPCC_AR6_WGI_FAQ_Chapter_01.pdf">
+            <p>The signs of climate change are unequivocal at the global scale and are increasingly apparent on smaller spatial scales.</p>
+          </blockquote>
+        </details>
+      </div>
+      <h3 class="kit-sub">Language menu</h3>
+      <div class="kit-row kit-lang">
+        <LangMenu lang="en" id="kit-lang-menu" alternates={[{ lang: "en", href: withBase("/en/wg1/") }, { lang: "fr", href: withBase("/fr/wg1/") }, { lang: "ru", href: withBase("/ru/wg1/") }]} />
+      </div>
+    </section>
+
     <section class="section" aria-labelledby="k-video">
       <div class="section__head"><h2 id="k-video">Video, before the click</h2></div>
       <Video youtubeId="I1Vx_a6F57Q" title="Climate Change 2021: The Physical Science Basis, trailer" seed="ui-kit" lang="en" videoLang="en" />
@@ -179,6 +216,8 @@ const sampleFigures = { kind: "figures", title: "All figures, high resolution", 
   .kit-row { display: flex; flex-wrap: wrap; gap: var(--space-2) var(--space-3); align-items: center; margin-block-end: var(--space-3); }
   .kit-cell { display: grid; gap: var(--space-1); justify-items: start; }
   .kit-sub { margin-block: var(--space-4) var(--space-2); }
+  .kit-narrow { max-inline-size: 24rem; }
+  .kit-lang { justify-content: start; }
   .kit-swatches { list-style: none; padding: 0; margin: 0 0 var(--space-4); display: grid; gap: var(--space-2); grid-template-columns: repeat(auto-fill, minmax(10rem, 1fr)); }
   .kit-swatches li { display: grid; gap: 4px; font-size: var(--small-size); line-height: var(--small-leading); }
   .kit-swatch { display: block; block-size: var(--space-6); border-radius: var(--radius-m); border: 1px solid var(--line); }

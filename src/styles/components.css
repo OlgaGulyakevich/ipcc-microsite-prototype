@@ -31,7 +31,9 @@
 .cover-accent { fill: none; stroke: var(--cover-accent); stroke-width: 3; }
 .cover-dot { fill: var(--cover-accent); }
 
-/* The source of a section's statements: a quiet line in sentence case, not a second heading in capitals. */
+/* The source of a section's statements: a quiet line in sentence case right under the heading, not a
+   second heading in capitals, and not pushed to the far right where it read as stray text (Olga, 10.12.2026). */
+.section__head:has(.section__source) { flex-direction: column; align-items: start; justify-content: start; gap: var(--u); }
 .section__source { font-size: var(--small-size); line-height: var(--small-leading); max-inline-size: var(--measure); }
 /* What SPM and the dots mean, once, under the first cards that use them. */
 .confidence-key { margin-block-start: var(--space-3); max-inline-size: var(--measure); font-size: var(--small-size); line-height: var(--small-leading); }
@@ -53,7 +55,7 @@
 }
 .chapter-list li {
   display: grid;
-  grid-template-columns: 3.25rem minmax(0, 1fr); /* holds "CCP 7" and "Atlas" as well as "02" */
+  grid-template-columns: 2.75rem minmax(0, 1fr); /* holds "Atlas" as well as "02" */
   gap: var(--space-1);
   break-inside: avoid;
   padding-block: var(--space-1);
@@ -63,6 +65,8 @@
   line-height: var(--small-leading);
 }
 .chapter-list__number { font-family: var(--font-label); font-size: var(--label-size); font-variant-numeric: tabular-nums; padding-block-start: 2px; }
+.chapter-list__heading { margin-block-start: var(--space-4); font-size: var(--small-size); line-height: var(--small-leading); font-weight: 600; letter-spacing: 0; }
+.chapter-list__heading + .chapter-list { margin-block-start: var(--space-1); }
 .chapter-list__note { margin-block-start: var(--space-2); font-size: var(--label-size); line-height: var(--label-leading); max-inline-size: var(--measure); }
 /* Annexes: folded under the report's files, one row each, the name a link and what the file is. */
 .file-group { margin-block-start: var(--space-3); border-block: 1px solid var(--line); }
@@ -81,12 +85,20 @@
 .file-list li { display: grid; padding-block: var(--space-1); border-block-start: 1px solid var(--line); font-size: var(--small-size); line-height: var(--small-leading); }
 .file-list .meta { font-size: var(--label-size); line-height: var(--label-leading); }
 
+/* FAQ beside the FAQ document, as the chapters stand beside the files: 8 and 4 of 12. */
+.faq-row { display: grid; gap: var(--space-4) var(--space-6); grid-template-columns: minmax(0, 1fr); align-items: start; }
+@media (min-width: 64rem) {
+  .faq-row { grid-template-columns: minmax(0, 8fr) minmax(0, 4fr); }
+}
+.section__aside { font-family: var(--font-text); font-size: var(--small-size); font-weight: 400; letter-spacing: 0; }
+
 /* FAQ: a question per row, the answer opens in place. The question is the target (44 px at least). */
-.faq { display: grid; max-inline-size: var(--measure); border-block-end: 1px solid var(--line); }
+.faq { display: grid; border-block-end: 1px solid var(--line); }
+.faq__answer p { max-inline-size: var(--measure); }
 .faq__item { border-block-start: 1px solid var(--line); }
 .faq__question {
   display: grid;
-  grid-template-columns: 5.5rem minmax(0, 1fr);
+  grid-template-columns: 4.5rem minmax(0, 1fr);
   gap: var(--space-2);
   align-items: baseline;
   min-block-size: 44px;
@@ -101,7 +113,7 @@
   .faq__question:hover > span:last-child { color: var(--accent); }
 }
 .faq__item[open] > .faq__question > span:last-child { color: var(--accent); }
-.faq__answer { margin: 0 0 var(--space-3); padding-inline-start: calc(5.5rem + var(--space-2)); }
+.faq__answer { margin: 0 0 var(--space-3); padding-inline-start: calc(4.5rem + var(--space-2)); }
 .faq__answer footer { margin-block-start: var(--space-1); font-size: var(--small-size); line-height: var(--small-leading); }
 @media (max-width: 39.99rem) {
   .faq__question { grid-template-columns: minmax(0, 1fr); gap: var(--u); }
@@ -999,6 +1011,8 @@ em.calibrated { font-style: italic; }
   .proto-nav__dot { display: none; }
   .proto-nav__end { padding: 0; border: 0; }
 }
+/* The spaces around the theme's dot are no-break spaces (PrototypeBar.astro): the tab is a flex box, and a
+   flex item drops ordinary spaces at its edges ("A ·Editorial", 10.12.2026). */
 .proto-nav__label { font-size: 0.6875rem; letter-spacing: 0.08em; text-transform: uppercase; color: var(--frame-ink-3); }
 .proto-nav__track { display: flex; gap: 2px; margin: 0; padding: 2px; list-style: none; border: 1px solid rgb(255 255 255 / 0.12); border-radius: 8px; background: rgb(255 255 255 / 0.05); }
 .proto-nav__tab {

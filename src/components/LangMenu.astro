@@ -1,0 +1,37 @@
+---
+// Language menu: one button with the current language, a menu of the others under it (native popover:
+// Escape and a press outside close it, no script). Each language is named in itself. It holds the six
+// UN languages the brief names, where a row of codes would not fit a phone. The header uses it; the
+// components page shows it too, under its own id.
+import Icon from "./Icon.astro";
+import { LANG_NAMES, t, type Lang } from "../lib/i18n.ts";
+
+type Props = { lang: Lang; alternates: { lang: Lang; href: string }[]; id?: string };
+const { lang, alternates, id = "lang-menu" } = Astro.props;
+const l = t(lang);
+---
+
+<div class="site-header__tools">
+  <button class="lang-menu__button" type="button" popovertarget={id} data-press="compact">
+    <Icon name="globe" />
+    {/* The width of the longest language name, held by invisible copies: the button never changes size
+        between languages, and the menu below takes exactly this width. */}
+    <span class="lang-menu__label">
+      <span><span class="visually-hidden">{l.languages}: </span><span lang={lang}>{LANG_NAMES[lang]}</span></span>
+      {alternates.map((a) => <span class="lang-menu__sizer" aria-hidden="true">{LANG_NAMES[a.lang]}</span>)}
+    </span>
+    <span class="lang-menu__chevron"><Icon name="chevron" /></span>
+  </button>
+  <nav class="lang-menu" id={id} popover aria-label={l.languages}>
+    <ul>
+      {alternates.map((a) => (
+        <li>
+          <a href={a.href} hreflang={a.lang} lang={a.lang} aria-current={a.lang === lang ? "page" : undefined}>
+            <span>{LANG_NAMES[a.lang]}</span>
+            <span class="lang-menu__code" aria-hidden="true">{a.lang}</span>
+          </a>
+        </li>
+      ))}
+    </ul>
+  </nav>
+</div>

@@ -55,7 +55,12 @@ const numberAndUnit = (text: string): string =>
     // A reference never loses its number at a line end: "footnote 4", "Table SPM.1", "Figure 1.2".
     .replace(/\b(footnote|Footnote|Table|Figure|statement|SPM|page|pages|Chapter|chapter) (?=[\dA-Z])/g, "$1\u00A0");
 
+// English: only the article "a" or "an" (and "I") is bound to the next word, so a line never ends on it
+// (Olga, 10.12.2026: "has a / home page"). Not every short word, which made French ragged (above).
+const englishArticles = (text: string): string => text.replace(/(^|[\s(])(a|an|A|An|I) (?=\S)/g, "$1$2\u00A0");
+
 export const typo = (text: string, lang: Lang): string => {
   const set = numberAndUnit(engine(lang).execute(text));
-  return lang === "fr" ? frenchSpacing(set) : set;
+  if (lang === "fr") return frenchSpacing(set);
+  return lang === "en" ? englishArticles(set) : set;
 };

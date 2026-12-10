@@ -105,7 +105,11 @@ export const reportSchema = z.object({
             title: z.string().min(3),
           }),
         )
-        .min(1),
+        .default([]),
+      /** A second group after the chapters, with its own heading and numbering (WG II: Cross-Chapter Papers). */
+      papers: z
+        .object({ heading: z.string().min(3), items: z.array(z.object({ number: z.number().int().positive(), title: z.string().min(3) })).min(1) })
+        .optional(),
     })
     .optional(),
   /** Questions from the report's FAQ: the opening paragraph of each answer, quoted, with its code. */
@@ -113,6 +117,8 @@ export const reportSchema = z.object({
     .object({
       document: z.string().min(3),
       href: httpsUrl,
+      sizeBytes: z.number().int().positive(),
+      pages: z.number().int().positive(),
       items: z.array(z.object({ code: z.string().regex(/^FAQ \d+\.\d+$/), question: z.string().min(10), answer: z.string().min(40) })).min(1),
     })
     .optional(),
@@ -121,6 +127,10 @@ export const reportSchema = z.object({
       z.object({
         lang: langSchema,
         title: z.string(),
+        /** Interface text in this language (marked for review by the IPCC translation service), not report text. */
+        kicker: z.string().optional(),
+        sampleNote: z.string().optional(),
+        outlineNote: z.string().optional(),
         video: z.object({ youtubeId: z.string().regex(/^[\w-]{11}$/), title: z.string() }).optional(),
         downloads: z.array(downloadSchema).default([]),
       }),

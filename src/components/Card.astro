@@ -24,6 +24,9 @@ type StatementProps = Base & {
   href?: string | undefined;
   confidence?: Confidence | undefined;
   stat?: { value: string; unit: string; label: string; series?: number[] | undefined; seriesLabel?: string | undefined; quoteRepeatsLabel?: boolean | undefined } | undefined;
+  /** "hide": the number, its meaning and the code lead; the sentence is read out but not shown, and the
+   *  card leads to it in the chapter (theme B, where the numbers lead). */
+  quote?: "show" | "hide" | undefined;
 };
 
 type ChapterProps = Base & {
@@ -75,8 +78,13 @@ const ICON = { pdf: "pdf", figures: "figures", slides: "slides" } as const;
           <span class="card__stat-unit">{props.stat.unit}</span>
         </p>
         <Heading class="card__stat-label">{props.stat.label}</Heading>
-        {/* The quote stays when it adds a range, a period or a caveat; when it only repeats the label, the number stands alone (its code still leads to the full sentence). */}
-        {props.stat.quoteRepeatsLabel ? <p class="visually-hidden">{props.text}</p> : <blockquote class="card__quote"><p>{props.text}</p></blockquote>}
+        {/* The quote stays when it adds a range, a period or a caveat; when it only repeats the label, or the
+            theme lets the numbers lead, the number stands alone (its code still leads to the full sentence). */}
+        {props.quote === "hide" || props.stat.quoteRepeatsLabel ? (
+          <p class="visually-hidden">{props.text}</p>
+        ) : (
+          <blockquote class="card__quote"><p>{props.text}</p></blockquote>
+        )}
       </>
     ) : (
       <blockquote class="card__thesis"><p>{props.text}</p></blockquote>
@@ -88,7 +96,7 @@ const ICON = { pdf: "pdf", figures: "figures", slides: "slides" } as const;
       </span>
       {props.href && (
         <a class="card__link card__action" href={props.href}>
-          {l.openSection}<span class="visually-hidden">: SPM {props.code}</span>
+          <span class="card__action-text">{l.openSection}</span><span class="visually-hidden">: SPM {props.code}</span>
           <Icon name="arrow" />
         </a>
       )}
