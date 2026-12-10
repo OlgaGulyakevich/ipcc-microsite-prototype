@@ -60,27 +60,12 @@
 
 /* The keyboard is answered at once: a key is pressed again and again (motion.md). */
 [data-press]:focus-visible,
-[data-press]:focus-visible::before,
-.seg__item input:focus-visible + [data-press],
-.seg__item input:focus-visible + [data-press]::before { transition: none; }
+[data-press]:focus-visible::before { transition: none; }
 
 /* A finger has no hover: from rest to press is half the way, so the press goes deeper. */
 @media (hover: none) {
   [data-press="large"]:active { transform: scale(0.95) translateZ(0); }
   [data-press="compact"]:active { transform: scale(0.9) translateZ(0); }
-}
-
-/* Chips: an invisible radio lies over the pill, so the radio is what is pressed. :active reaches
-   the label (its ancestor) and not the pill beside it; the label hands the press on. */
-/* The pill's own transition (.seg__item span) outweighs [data-press]; restate it here. */
-.seg .seg__item > [data-press] { transition: transform var(--dur-release-small) var(--ease-out), background-color var(--dur-press) var(--ease-out); }
-.seg__item:active > [data-press]::before { opacity: 0.08; transition-duration: var(--dur-press); }
-.seg__item:active > [data-press="compact"] { transform: scale(0.92) translateZ(0); transition-duration: var(--dur-press); }
-@media (hover: hover) and (pointer: fine) {
-  .seg__item:hover:active > [data-press="compact"] { transform: translateY(2px) translateZ(0); }
-}
-@media (hover: none) {
-  .seg__item:active > [data-press="compact"] { transform: scale(0.9) translateZ(0); }
 }
 
 /* The play button: the circle gives, the link over the whole poster stays put. */
@@ -95,9 +80,7 @@
 @media (prefers-reduced-motion: reduce) {
   [data-press],
   [data-press]:hover,
-  [data-press]:active,
-  .seg__item:active > [data-press],
-  .seg__item:hover:active > [data-press] {
+  [data-press]:active {
     transform: none;
     will-change: auto;
   }

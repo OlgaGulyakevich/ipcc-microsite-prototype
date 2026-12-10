@@ -34,7 +34,7 @@ const reports = Object.fromEntries(
   readdirSync("src/content/reports").map((f) => {
     const r = JSON.parse(readFileSync(join("src/content/reports", f), "utf-8")) as {
       code: string; cycle: string; title: string; kicker: string; coverSeed: string; direction: keyof typeof THEMES;
-      translations?: { lang: string; title: string }[];
+      translations?: { lang: string; title: string; cycle?: string; kicker?: string }[];
     };
     return [r.code, r];
   }),
@@ -56,7 +56,7 @@ const ogPages: Og[] = [
 for (const r of Object.values(reports)) {
   const mark = r.cycle;
   ogPages.push({ file: `en--${r.code}`, kicker: `${mark} · ${r.kicker}`, title: r.title, seed: r.coverSeed, direction: r.direction });
-  for (const tr of r.translations ?? []) ogPages.push({ file: `${tr.lang}--${r.code}`, kicker: `${mark} · ${r.kicker}`, title: tr.title, seed: r.coverSeed, direction: r.direction });
+  for (const tr of r.translations ?? []) ogPages.push({ file: `${tr.lang}--${r.code}`, kicker: `${tr.cycle ?? mark} · ${tr.kicker ?? r.kicker}`, title: tr.title, seed: r.coverSeed, direction: r.direction });
   ogPages.push({ file: `en--${r.code}--chapter-1`, kicker: `${mark} · ${r.title} · Chapter 1`, title: chapterTitle(r.code), seed: r.coverSeed, direction: r.direction });
 }
 

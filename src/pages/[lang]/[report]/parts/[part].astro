@@ -33,7 +33,7 @@ const built = (await chaptersFor(r.code, lang))[0];
 const homes = Object.fromEntries(
   r.translations.map((tr) => [
     tr.lang,
-    { href: reportHref(tr.lang, r.code), title: tr.title, back: t(tr.lang).reportHome, brand: `${r.cycle} · ${tr.title}` },
+    { href: reportHref(tr.lang, r.code), title: tr.title, back: t(tr.lang).reportHome, brand: `${tr.cycle ?? r.cycle} · ${tr.title}` },
   ]),
 );
 ---

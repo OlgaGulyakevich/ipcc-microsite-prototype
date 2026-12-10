@@ -243,7 +243,8 @@
           "sizeBytes": 42600174,
           "pages": 308
         }
-      ]
+      ],
+      "cycle": "Exemple AR7"
     },
     {
       "lang": "ru",
@@ -264,7 +265,8 @@
           "sizeBytes": 6348601,
           "pages": 48
         }
-      ]
+      ],
+      "cycle": "Образец AR7"
     }
   ]
 }

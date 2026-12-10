@@ -716,30 +716,6 @@ em.calibrated { font-style: italic; }
 .chart .f-ssp-4 { fill: var(--chart-ssp-4); }
 .chart .f-ssp-5 { fill: var(--chart-ssp-5); }
 
-/* Segmented control on native radios */
-.seg { border: 0; margin: var(--space-2) 0 0; padding: 0; min-inline-size: 0; }
-.seg legend { padding: 0; margin-block-end: var(--space-1); }
-.seg__track { display: flex; flex-wrap: wrap; gap: 4px; }
-.seg__item { position: relative; display: inline-flex; }
-.seg__item input { position: absolute; inset: 0; opacity: 0; margin: 0; cursor: pointer; }
-.seg__item span {
-  display: inline-grid;
-  place-items: center;
-  min-block-size: 36px;
-  padding-inline: var(--space-2);
-  border: 1px solid var(--line);
-  border-radius: 999px;
-  background: var(--sheet);
-  font: 500 var(--label-size) / var(--label-leading) var(--font-label);
-  letter-spacing: 0.02em;
-  transition: background-color var(--dur-press) var(--ease-out);
-}
-@media (hover: hover) and (pointer: fine) {
-  .seg__item input:hover + span { background: var(--surface-hover); }
-}
-.seg__item input:checked + span { background: var(--ink); border-color: var(--ink); color: var(--sheet); }
-.seg__item input:focus-visible + span { outline: var(--focus-ring); outline-offset: 2px; }
-
 .table-wrap { overflow-x: auto; margin-block-start: var(--space-2); border-radius: var(--radius-s); }
 .table-wrap:focus-visible { outline: var(--focus-ring); outline-offset: 2px; }
 .data-table { inline-size: 100%; border-collapse: collapse; font-size: var(--small-size); line-height: var(--small-leading); font-variant-numeric: tabular-nums; }
@@ -1064,6 +1040,9 @@ em.calibrated { font-style: italic; }
   .proto-nav__end .proto-nav__tab:not([aria-current]) { border: 1px solid rgb(255 255 255 / 0.12); background: rgb(255 255 255 / 0.05); padding-inline: var(--space-2); }
 }
 .proto-nav__tab[aria-current] { color: var(--frame-ground); }
+/* On the components page: the theme the page is shown in. The window stays on Components (the page); the
+   chosen theme is marked in the strip's own light, a lit ground and full-strength text. */
+.proto-nav__tab[data-selected] { color: var(--frame-ink); background: rgb(255 255 255 / 0.12); }
 /* Without the script: the current tab's own ground. */
 .proto-nav__pill {
   position: absolute;
@@ -1122,46 +1101,11 @@ em.calibrated { font-style: italic; }
 
 /* It needs JavaScript, so without it it is not shown at all. */
 html:not([data-js]) .switcher { display: none; }
-/* Themes on the left, type pair on the right: the panel uses its width instead of crowding the left edge. */
+/* The status line, then the type pair (the theme is chosen in the prototype bar). */
 .switcher { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--space-2) var(--space-4); }
 .switcher__status { flex-basis: 100%; margin: 0; color: var(--frame-ink-2); }
 .switcher__status strong { color: #ffffff; font-weight: 500; }
-.switcher .seg { margin: 0; padding: 0; border: 0; min-inline-size: 0; }
 .switcher .label { color: var(--frame-ink-2); font-family: inherit; white-space: nowrap; } /* "TYPE PAIR" broke in two on a phone */
-/* The same track as the report tabs in the strip: one look for "switch between these". */
-.switcher .seg__track { display: flex; flex-wrap: wrap; gap: 2px; padding: 2px; border: 1px solid rgb(255 255 255 / 0.12); border-radius: 8px; background: rgb(255 255 255 / 0.05); }
-.switcher .seg__item span {
-  min-block-size: 32px;
-  padding-inline: var(--space-2);
-  border: 0;
-  border-radius: 6px;
-  background: transparent;
-  color: var(--frame-ink-2);
-  font: inherit;
-  letter-spacing: 0;
-  white-space: nowrap;
-}
-@media (hover: hover) and (pointer: fine) {
-  .switcher .seg__item input:not(:checked):hover + span { background: rgb(255 255 255 / 0.08); color: #ffffff; }
-}
-.switcher .seg__item input:checked + span { background: var(--frame-ink); color: var(--frame-ground); }
-.switcher .seg__item input:focus-visible + span { outline: 2px solid var(--frame-ink); outline-offset: 2px; }
-/* The chosen theme is a window over a copy of the track (ThemePreview.astro), as the strip's current tab:
-   the copy has one opaque ground, the round of the window gives the pill its shape, ease. */
-.seg__rail { position: relative; }
-.seg__copy {
-  position: absolute;
-  inset: 0;
-  visibility: hidden;
-  pointer-events: none;
-  clip-path: inset(50%);
-  transition: clip-path var(--pill-ms, 250ms) ease;
-}
-.switcher .seg__copy { border-color: transparent; background: var(--frame-ink); }
-.switcher .seg__copy .seg__item span { color: var(--frame-ground); }
-.switcher[data-window] .seg__copy { visibility: visible; }
-.switcher[data-window] .seg__item input:checked + span { background: transparent; color: var(--frame-ink-2); }
-@media (prefers-reduced-motion: reduce) { .seg__copy { transition: none; } }
 .switcher__field { display: flex; align-items: center; gap: var(--space-1); min-inline-size: 0; max-inline-size: 100%; }
 .switcher__field select { min-inline-size: 0; flex: 0 1 auto; }
 /* Own chevron: the system one sits against the right border, and padding moves only the text. It stands

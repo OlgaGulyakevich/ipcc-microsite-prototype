@@ -32,7 +32,14 @@
   --gutter: 1rem;
   --page-max: 80rem;
 
-  /* Type pairs. A theme picks one; the "Type pair" control can swap it. */
+  /* Type pairs. A theme picks one; the "Type pair" control can swap it.
+     Why these, where they could pass for defaults (craft-review 10.12.2026, "prove why"; Olga kept both):
+     - The label face of A and B is a monospace, and it is the page's metadata voice, not a tech costume:
+       SPM codes, file format and size, chapter numbers, and the labels of the page's working layer (the
+       kicker, "On this page", "Source document", "Note", the report line in the header) speak in one voice,
+       apart from the report's own text, which is serif (A) or sans (B).
+     - C's display face is Roboto Condensed because it is the heading face of ipcc.ch itself: C is the
+       theme closest to today's site, and a condensed face keeps a long report title large on a phone. */
   --pair-serif-text: "Source Serif 4", "Serif Fallback", Georgia, serif;
   --pair-serif-display: var(--pair-serif-text);
   --pair-serif-label: "IBM Plex Mono", ui-monospace, monospace;

@@ -138,6 +138,8 @@ export const reportSchema = z.object({
         title: z.string(),
         /** Interface text in this language (marked for review by the IPCC translation service), not report text. */
         kicker: z.string().optional(),
+        /** The cycle as the header shows it in this language ("Exemple AR7"); interface text. */
+        cycle: z.string().optional(),
         sampleNote: z.string().optional(),
         outlineNote: z.string().optional(),
         video: z.object({ youtubeId: z.string().regex(/^[\w-]{11}$/), title: z.string() }).optional(),

@@ -284,6 +284,13 @@
   margin-inline: 0;
   box-shadow: 0 1px 2px rgb(57 55 69 / 0.06), 0 8px 24px rgb(57 55 69 / 0.08);
 }
+/* Phone: the cover takes about a quarter of the screen and the text card starts a step closer, so the title,
+   the statement and "All chapters" are in the first screen too (craft-review 10.12.2026: the button stood at
+   y 974 in an 844 window). The cover still leads: it is the first and largest thing. */
+@media (max-width: 39.99rem) {
+  [data-direction="c"] .hero__cover { min-block-size: 23svh; }
+  [data-direction="c"] .hero__text { padding-block-start: var(--space-3); }
+}
 @media (min-width: 64rem) {
   [data-direction="c"] .hero__text {
     max-inline-size: 46rem;

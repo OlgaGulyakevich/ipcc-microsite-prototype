@@ -39,7 +39,7 @@ const alternates = [{ lang, href: chapterHref(lang, c.report, chapterSlug(chapte
 const homes = Object.fromEntries(
   r.translations.map((tr) => [
     tr.lang,
-    { href: reportHref(tr.lang, c.report), title: tr.title, back: t(tr.lang).reportHome, brand: `${r.cycle} · ${tr.title}` },
+    { href: reportHref(tr.lang, c.report), title: tr.title, back: t(tr.lang).reportHome, brand: `${tr.cycle ?? r.cycle} · ${tr.title}` },
   ]),
 );
 const pdf = c.pdf;

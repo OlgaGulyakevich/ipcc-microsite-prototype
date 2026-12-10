@@ -24,10 +24,14 @@ const current = (href: string, isHere: boolean): "page" | "true" | undefined =>
 // Tabs carry the theme's name, the same words as the cards on the overview (craft-persona 10.12.2026:
 // "A · WG I" mixed the theme's letter with an abbreviation a newcomer does not know). Which report wears
 // the theme is in each page's own header.
+// On the components page the same tabs choose the theme the page is shown in (Olga, 10.12.2026: a second
+// row of the same names in the page's panel did something else). Links to ?direction=, so they work
+// without a script; with one, a click repaints in place (ThemePreview.astro) and marks the chosen tab.
+const onKit = path.startsWith("/ui-kit");
 const REPORTS = [
-  { href: "/en/wg1/", letter: "A", name: "Editorial", here: /^\/[a-z]{2}\/wg1\//.test(path) },
-  { href: "/en/wg2/", letter: "B", name: "Data first", here: /^\/[a-z]{2}\/wg2\//.test(path) },
-  { href: "/en/cities/", letter: "C", name: "Cover first", here: /^\/[a-z]{2}\/cities\//.test(path) },
+  { id: "a", href: onKit ? "/ui-kit/" : "/en/wg1/", letter: "A", name: "Editorial", here: /^\/[a-z]{2}\/wg1\//.test(path) },
+  { id: "b", href: onKit ? "/ui-kit/?direction=b" : "/en/wg2/", letter: "B", name: "Data first", here: /^\/[a-z]{2}\/wg2\//.test(path) },
+  { id: "c", href: onKit ? "/ui-kit/?direction=c" : "/en/cities/", letter: "C", name: "Cover first", here: /^\/[a-z]{2}\/cities\//.test(path) },
 ];
 ---
 
@@ -41,7 +45,7 @@ const REPORTS = [
           <span class="proto-nav__label" id="proto-reports" aria-hidden="true">Themes</span>
           <ul class="proto-nav__track" aria-labelledby="proto-reports">
             {REPORTS.map((report) => (
-              <li><a class="proto-nav__tab" data-press="surface" href={withBase(report.href)} aria-current={current(report.href, report.here)}>{current(report.href, report.here) && <span class="proto-nav__pill" aria-hidden="true"></span>}<span class="proto-nav__letter">{report.letter}<span class="proto-nav__dot">{"\u00A0·\u00A0"}</span></span>{report.name}</a></li>
+              <li><a class="proto-nav__tab" data-press="surface" href={withBase(report.href)} aria-current={onKit ? undefined : current(report.href, report.here)} data-kit-theme={onKit ? report.id : undefined}>{current(report.href, report.here) && <span class="proto-nav__pill" aria-hidden="true"></span>}<span class="proto-nav__letter">{report.letter}<span class="proto-nav__dot">{"\u00A0·\u00A0"}</span></span>{report.name}</a></li>
             ))}
           </ul>
         </div>

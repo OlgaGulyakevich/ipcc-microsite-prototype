@@ -60,7 +60,7 @@ const pageTitle = `${title}: ${r.kicker} (prototype)`;
   ogImage={ogPath(Astro.url.pathname)}
   alternates={alternates}
   homeHref={reportHref(lang, r.code)}
-  homeLabel={`${r.cycle} · ${title}`}
+  homeLabel={`${translation?.cycle ?? r.cycle} · ${title}`}
 >
   <main id="main" class="wrap report">
     {/* The first screen: what the report says and where to start reading. In B the headline numbers stand

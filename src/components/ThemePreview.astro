@@ -3,10 +3,9 @@
 // A tool of the prototype, so it has the dark ground of the prototype strip.
 // The choice goes into the address (?direction=b&type=city), so a reload or a shared link keeps it;
 // it never follows the reader to a report, where each report keeps its own theme.
-// The chosen theme is shown by a window, as the current tab of the strip (PrototypeBar.astro): a copy of
-// the track in the chosen look lies over it, clipped to the chosen item, and travels to the next choice,
-// so a label changes colour at the window's edge instead of cross-fading. Needs JavaScript, like the
-// whole panel (it is hidden without it).
+// The theme itself is chosen in the prototype bar above (Olga, 10.12.2026: the panel had a second row of the
+// same theme names). The panel says which theme is shown and holds the type pair. Needs JavaScript (it is
+// hidden without it).
 import type { Direction } from "../content/schemas.ts";
 import { t } from "../lib/i18n.ts";
 
@@ -29,23 +28,7 @@ const PAIRS = [
 ---
 
 <form class="switcher" data-switcher data-default={direction} lang="en" aria-label="Theme preview">
-  <p class="switcher__status" aria-live="polite">Showing the kit in <strong data-theme-name>{first?.name}, {first?.report}</strong>. Each report keeps its own theme.</p>
-  <fieldset class="seg">
-    <legend class="visually-hidden">{l.direction}</legend>
-    <div class="seg__rail">
-      <div class="seg__track">
-        {DIRECTIONS.map((d) => (
-          <label class="seg__item">
-            <input type="radio" name="direction" value={d.id} checked={d.id === direction} data-name={`${d.name}, ${d.report}`} />
-            <span data-press="surface">{d.name}</span>
-          </label>
-        ))}
-      </div>
-      <div class="seg__track seg__copy" aria-hidden="true" inert>
-        {DIRECTIONS.map((d) => <span class="seg__item"><span>{d.name}</span></span>)}
-      </div>
-    </div>
-  </fieldset>
+  <p class="switcher__status" aria-live="polite">Showing the kit in <strong data-theme-name>{first?.name}, {first?.report}</strong>. Choose the theme in the bar above; each report keeps its own.</p>
   <label class="switcher__field">
     <span class="label">{l.typePair}</span>
     <select name="type">
@@ -55,69 +38,12 @@ const PAIRS = [
 </form>
 
 <script>
+  // The theme is chosen in the prototype bar (its theme tabs lead to ?direction= on this page): a click
+  // repaints in place, keeps the choice in the address, marks the chosen tab and says it here. Without the
+  // script the tabs are plain links and the address sets the theme before the first paint (Base.astro).
   const form = document.querySelector<HTMLFormElement>("[data-switcher]");
   const root = document.documentElement;
-
-  /** The chosen-theme window: stands over the checked item, travels to the next one. A key press and
-   * reduced motion put it in place at once (motion.md §9). Time as the strip's window (Base.astro):
-   * 200 ms plus 25 per 100 px, at most 320, ease. */
-  const placeWindow = (form: HTMLFormElement, radios: NodeListOf<HTMLInputElement>): void => {
-    const rail = form.querySelector<HTMLElement>(".seg__rail");
-    const copy = form.querySelector<HTMLElement>(".seg__copy");
-    if (!rail || !copy) return;
-    let byPointer = false;
-    let flying = false;
-    form.addEventListener("pointerdown", () => { byPointer = true; });
-    form.addEventListener("keydown", () => { byPointer = false; });
-    const boxOf = (): DOMRect | null => {
-      const item = [...radios].find((radio) => radio.checked)?.nextElementSibling;
-      return item ? item.getBoundingClientRect() : null;
-    };
-    const inset = (box: DOMRect): string => {
-      const r = rail.getBoundingClientRect();
-      return `inset(${box.top - r.top}px ${r.right - box.right}px ${r.bottom - box.bottom}px ${box.left - r.left}px round 6px)`;
-    };
-    const snap = (box: DOMRect): void => {
-      copy.style.transition = "none";
-      copy.style.clipPath = inset(box);
-      void copy.offsetWidth; // the next change starts from here, not from the old value
-      copy.style.transition = "";
-    };
-    let last = boxOf();
-    if (!last) return;
-    snap(last);
-    form.dataset["window"] = "";
-
-    form.addEventListener("change", (event) => {
-      if (!(event.target instanceof HTMLInputElement) || event.target.name !== "direction") return;
-      const to = boxOf();
-      if (!to || !last) return;
-      const still = !byPointer || matchMedia("(prefers-reduced-motion: reduce)").matches;
-      if (still) {
-        snap(to);
-      } else {
-        const px = Math.hypot(to.left - last.left, to.top - last.top);
-        copy.style.setProperty("--pill-ms", `${Math.min(320, Math.round(200 + (25 * px) / 100))}ms`);
-        flying = px > 0;
-        copy.style.clipPath = inset(to);
-      }
-      last = to;
-    });
-    const land = (): void => { flying = false; };
-    copy.addEventListener("transitionend", land);
-    copy.addEventListener("transitioncancel", land);
-    // The panel changes size (a font swaps in, the window narrows): standing, the window moves at once;
-    // in flight, it only gets the new target. The observer's first report, on start, is skipped.
-    let first = true;
-    new ResizeObserver(() => {
-      if (first) { first = false; return; }
-      const now = boxOf();
-      if (!now) return;
-      last = now;
-      if (flying) copy.style.clipPath = inset(now);
-      else snap(now);
-    }).observe(rail);
-  };
+  const NAMES: Record<string, string> = { a: "A · Editorial, the WG I theme", b: "B · Data first, the WG II theme", c: "C · Cover first, the Cities theme" };
 
   const remember = (key: string, value: string | null): void => {
     const url = new URL(location.href);
@@ -128,24 +54,27 @@ const PAIRS = [
 
   if (form) {
     const fallback = form.dataset["default"] ?? "a";
-    const radios = form.querySelectorAll<HTMLInputElement>('input[name="direction"]');
     const select = form.querySelector<HTMLSelectElement>('select[name="type"]');
     const status = form.querySelector("[data-theme-name]");
-    const showName = (radio: HTMLInputElement): void => {
-      if (status) status.textContent = radio.dataset["name"] ?? "";
+    const tabs = document.querySelectorAll<HTMLAnchorElement>("[data-kit-theme]");
+    const show = (id: string): void => {
+      tabs.forEach((tab) => {
+        if (tab.dataset["kitTheme"] === id) tab.setAttribute("data-selected", "");
+        else tab.removeAttribute("data-selected");
+      });
+      if (status) status.textContent = NAMES[id] ?? "";
     };
-    radios.forEach((radio) => {
-      radio.checked = radio.value === (root.dataset["direction"] ?? fallback);
-      if (radio.checked) showName(radio);
-    });
+    show(root.dataset["direction"] ?? fallback);
     if (select) select.value = root.dataset["type"] ?? "auto";
 
-    const handleDirectionChange = (event: Event): void => {
-      const input = event.target;
-      if (!(input instanceof HTMLInputElement) || input.name !== "direction") return;
-      root.dataset["direction"] = input.value;
-      remember("direction", input.value === fallback ? null : input.value);
-      showName(input);
+    const handleThemeClick = (event: MouseEvent): void => {
+      const tab = (event.currentTarget as HTMLAnchorElement | null);
+      const id = tab?.dataset["kitTheme"];
+      if (!id || event.metaKey || event.ctrlKey || event.shiftKey) return;
+      event.preventDefault();
+      root.dataset["direction"] = id;
+      remember("direction", id === fallback ? null : id);
+      show(id);
     };
     const handleTypeChange = (): void => {
       if (!select) return;
@@ -153,8 +82,7 @@ const PAIRS = [
       else root.dataset["type"] = select.value;
       remember("type", select.value === "auto" ? null : select.value);
     };
-    form.addEventListener("change", handleDirectionChange);
-    placeWindow(form, radios);
+    tabs.forEach((tab) => tab.addEventListener("click", handleThemeClick));
     select?.addEventListener("change", handleTypeChange);
     form.addEventListener("submit", (event) => event.preventDefault());
   }

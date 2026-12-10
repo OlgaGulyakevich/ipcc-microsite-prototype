@@ -49,17 +49,18 @@ test("lightbox opens from a 'Figure 1.3' reference in the text", async ({ page }
   await expect(page.locator("[data-lightbox-title]")).toHaveText("Figure 1.3");
 });
 
-test("UI kit theme preview works from the keyboard and keeps the choice in the address", async ({ page }) => {
+test("components page: the theme is chosen from the keyboard and kept in the address", async ({ page }) => {
   await page.goto("/ui-kit/");
-  const a = page.getByRole("radio", { name: "A · Editorial" });
-  await a.focus();
-  await page.keyboard.press("ArrowRight");
+  const strip = page.getByRole("navigation", { name: "Prototype pages" });
+  await strip.getByRole("link", { name: "B · Data first" }).focus();
+  await page.keyboard.press("Enter");
   await expect(page.locator("html")).toHaveAttribute("data-direction", "b");
   await expect(page).toHaveURL(/direction=b/);
   await page.reload();
-  await expect(page.getByRole("radio", { name: "B · Data first" })).toBeChecked();
-  // a report keeps its own theme: the preview never follows the reader there
-  await page.getByRole("navigation", { name: "Prototype pages" }).getByRole("link", { name: "A · Editorial" }).click();
+  await expect(page.locator("html")).toHaveAttribute("data-direction", "b");
+  await expect(strip.getByRole("link", { name: "B · Data first" })).toHaveAttribute("data-selected", "");
+  // a report keeps its own theme: the choice never follows the reader there
+  await page.goto("/en/wg1/");
   await expect(page.locator("html")).toHaveAttribute("data-direction", "a");
 });
 
@@ -203,24 +204,17 @@ test("tab strip: a key press puts the window in place at once", async ({ page })
   expect(await travelled(page)).toBe(false);
 });
 
-test("UI kit theme window: a click moves it, an arrow key puts it in place at once", async ({ page }) => {
+// On the components page the strip's theme tabs show the page in that theme, in place, and keep it in the
+// address; the strip's window stays on Components, the page you are on (Olga, 10.12.2026).
+test("components page: the strip's theme tabs repaint the page and keep the choice", async ({ page }) => {
   await page.goto("/ui-kit/");
-  await expect(page.locator(".switcher")).toHaveAttribute("data-window", "");
-  await page.evaluate(() => {
-    const w = window as unknown as { __runs: number };
-    w.__runs = 0;
-    document.querySelector(".seg__copy")?.addEventListener("transitionrun", () => { w.__runs += 1; });
-  });
-  const runs = () => page.evaluate(() => (window as unknown as { __runs: number }).__runs);
-  await page.locator(".seg__item", { hasText: "B · Data first" }).first().click();
+  const strip = page.getByRole("navigation", { name: "Prototype pages" });
+  await strip.getByRole("link", { name: "B · Data first" }).click();
   await expect(page.locator("html")).toHaveAttribute("data-direction", "b");
-  await page.waitForTimeout(400);
-  expect(await runs()).toBe(1);
-  await page.getByRole("radio", { name: "B · Data first" }).focus();
-  await page.keyboard.press("ArrowRight");
-  await expect(page.locator("html")).toHaveAttribute("data-direction", "c");
-  await page.waitForTimeout(400);
-  expect(await runs()).toBe(1);
+  await expect(page).toHaveURL(/\/ui-kit\/\?direction=b$/);
+  await expect(strip.getByRole("link", { name: "B · Data first" })).toHaveAttribute("data-selected", "");
+  await expect(strip.getByRole("link", { name: "Components" })).toHaveAttribute("aria-current", "page");
+  await expect(page.locator("[data-theme-name]")).toContainText("Data first");
 });
 
 test("language menu opens from its button, lists the languages by their own names, closes with Escape", async ({ page }) => {
