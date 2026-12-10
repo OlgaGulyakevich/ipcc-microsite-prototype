@@ -40,6 +40,11 @@ const mainPdf = downloads.find((d) => d.kind === "pdf");
 // With the full chapter list (outline), the first screen leads to the list, as the AR6 pages lead to the
 // report's parts: the reader looks for a topic, not for chapter 1.
 const chapterCount = chapters.length + (r.outline?.chapters.length ?? 0);
+// Files with the report's parts lead; annexes fold under them (the AR6 page lists twelve as a grid).
+const reportFiles = downloads.filter((d) => d.kind !== "pdf" || d.group !== "annexes");
+const annexFiles = downloads.filter((d) => d.kind === "pdf" && d.group === "annexes");
+// The FAQ is English text: shown on the English home, where the statements are English too.
+const faq = lang === "en" ? r.faq : undefined;
 const pageTitle = `${title}: ${r.kicker} (prototype)`;
 ---
 
@@ -75,7 +80,7 @@ const pageTitle = `${title}: ${r.kicker} (prototype)`;
             <p class="hero__actions">
               {chapterCount > 1 ? (
                 <a class="button button--primary hero__to-list" href="#h-chapters" data-press="large">
-                  {l.chapters} ({chapterCount})
+                  {l.allChapters}
                   <Icon name="arrow" />
                 </a>
               ) : firstChapterHref && firstChapter && (
@@ -87,7 +92,8 @@ const pageTitle = `${title}: ${r.kicker} (prototype)`;
               {mainPdf && (
                 <a class="button button--secondary" href={mainPdf.href} hreflang={mainPdf.lang} data-press="large">
                   <Icon name="pdf" />
-                  <span>PDF, {formatBytes(mainPdf.sizeBytes, lang)}<span class="visually-hidden">: {mainPdf.title}</span></span>
+                  {/* Says which document, not only the format (Olga, 10.12.2026: "PDF, 3.4 MB" did not say what loads). */}
+                  <span>{l.spm}<span class="hero__file">PDF, {formatBytes(mainPdf.sizeBytes, lang)}</span>{mainPdf.title !== l.spm && <span class="visually-hidden">: {mainPdf.title}</span>}</span>
                 </a>
               )}
             </p>
@@ -149,7 +155,7 @@ const pageTitle = `${title}: ${r.kicker} (prototype)`;
               <ol class="chapter-list" lang="en">
                 {r.outline.chapters.map((c) => (
                   <li>
-                    <span class="chapter-list__number">{c.number ? String(c.number).padStart(2, "0") : ""}</span>
+                    <span class="chapter-list__number">{c.number ? String(c.number).padStart(2, "0") : c.label}</span>
                     <span class="chapter-list__title">{c.title}</span>
                   </li>
                 ))}
@@ -163,13 +169,48 @@ const pageTitle = `${title}: ${r.kicker} (prototype)`;
         <section class="section" aria-labelledby="h-downloads">
           <div class="section__head"><h2 id="h-downloads">{l.downloads}</h2></div>
           <ul class="card-grid">
-            {downloads.map((d) => (
+            {reportFiles.map((d) => (
               <li><Card variant="download" lang={lang} download={d} /></li>
             ))}
           </ul>
+          {annexFiles.length > 0 && (
+            <details class="file-group">
+              <summary class="file-group__summary">{l.annexes} <span class="meta">({annexFiles.length})</span></summary>
+              <ul class="file-list">
+                {annexFiles.map((d) => (
+                  <li>
+                    <a href={d.href} hreflang={d.lang} lang={d.lang === lang ? undefined : d.lang}>{d.title}</a>
+                    <span class="meta">PDF, {formatBytes(d.sizeBytes, lang)}{d.kind === "pdf" && `, ${d.pages} ${l.pages}`}</span>
+                  </li>
+                ))}
+              </ul>
+            </details>
+          )}
         </section>
       )}
     </div>
+
+    {/* The report's own questions, for a wide audience: the opening paragraph of each answer, quoted with
+        its code, opens in place (a native details); the whole answer is in the FAQ document. */}
+    {faq && (
+      <section class="section" aria-labelledby="h-faq">
+        <div class="section__head">
+          <h2 id="h-faq">{l.faq}</h2>
+          <p class="section__source meta">{faq.document}</p>
+        </div>
+        <div class="faq">
+          {faq.items.map((item) => (
+            <details class="faq__item">
+              <summary class="faq__question"><span class="label">{item.code}</span> <span>{item.question}</span></summary>
+              <blockquote class="faq__answer" cite={faq.href}>
+                <p>{typo(item.answer, lang)}</p>
+                <footer class="meta"><a href={faq.href} hreflang="en">{l.fullAnswer}: {item.code} (PDF)</a></footer>
+              </blockquote>
+            </details>
+          ))}
+        </div>
+      </section>
+    )}
 
     <section class="section" aria-labelledby="h-video">
       <div class="section__head"><h2 id="h-video">{l.video}</h2></div>

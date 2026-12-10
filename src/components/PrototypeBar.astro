@@ -41,7 +41,7 @@ const REPORTS = [
           <span class="proto-nav__label" id="proto-reports" aria-hidden="true">Themes</span>
           <ul class="proto-nav__track" aria-labelledby="proto-reports">
             {REPORTS.map((report) => (
-              <li><a class="proto-nav__tab" data-press="surface" href={withBase(report.href)} aria-current={current(report.href, report.here)}>{current(report.href, report.here) && <span class="proto-nav__pill" aria-hidden="true"></span>}<span class="proto-nav__letter">{report.letter}<span class="proto-nav__dot"> · </span></span>{report.name}</a></li>
+              <li><a class="proto-nav__tab" data-press="surface" href={withBase(report.href)} aria-current={current(report.href, report.here)}>{current(report.href, report.here) && <span class="proto-nav__pill" aria-hidden="true"></span>}<span class="proto-nav__letter">{report.letter}<span class="proto-nav__dot">{" · "}</span></span>{report.name}</a></li>
             ))}
           </ul>
         </div>
@@ -52,7 +52,7 @@ const REPORTS = [
         <div class="proto-nav__group">
           <span class="proto-nav__label">Themes</span>
           <ul class="proto-nav__track">
-            {REPORTS.map((report) => <li><span class="proto-nav__tab"><span class="proto-nav__letter">{report.letter}<span class="proto-nav__dot"> · </span></span>{report.name}</span></li>)}
+            {REPORTS.map((report) => <li><span class="proto-nav__tab"><span class="proto-nav__letter">{report.letter}<span class="proto-nav__dot">{" · "}</span></span>{report.name}</span></li>)}
           </ul>
         </div>
         <div class="proto-nav__end"><span class="proto-nav__tab">Components</span></div>

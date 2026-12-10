@@ -30,5 +30,106 @@
       "sizeBytes": 5218936,
       "pages": 81
     }
-  ]
+  ],
+  "outline": {
+    "note": "Chapters 2 to 18 and the seven Cross-Chapter Papers (CCP) carry the titles from the table of contents of the AR6 Working Group II report, so the list is seen at its real length. Only the sample chapter is built.",
+    "chapters": [
+      {
+        "number": 2,
+        "title": "Terrestrial and Freshwater Ecosystems and Their Services"
+      },
+      {
+        "number": 3,
+        "title": "Oceans and Coastal Ecosystems and Their Services"
+      },
+      {
+        "number": 4,
+        "title": "Water"
+      },
+      {
+        "number": 5,
+        "title": "Food, Fibre and Other Ecosystem Products"
+      },
+      {
+        "number": 6,
+        "title": "Cities, Settlements and Key Infrastructure"
+      },
+      {
+        "number": 7,
+        "title": "Health, Wellbeing and the Changing Structure of Communities"
+      },
+      {
+        "number": 8,
+        "title": "Poverty, Livelihoods and Sustainable Development"
+      },
+      {
+        "number": 9,
+        "title": "Africa"
+      },
+      {
+        "number": 10,
+        "title": "Asia"
+      },
+      {
+        "number": 11,
+        "title": "Australasia"
+      },
+      {
+        "number": 12,
+        "title": "Central and South America"
+      },
+      {
+        "number": 13,
+        "title": "Europe"
+      },
+      {
+        "number": 14,
+        "title": "North America"
+      },
+      {
+        "number": 15,
+        "title": "Small Islands"
+      },
+      {
+        "label": "CCP 1",
+        "title": "Biodiversity Hotspots"
+      },
+      {
+        "label": "CCP 2",
+        "title": "Cities and Settlements by the Sea"
+      },
+      {
+        "label": "CCP 3",
+        "title": "Deserts, Semiarid Areas and Desertification"
+      },
+      {
+        "label": "CCP 4",
+        "title": "Mediterranean Region"
+      },
+      {
+        "label": "CCP 5",
+        "title": "Mountains"
+      },
+      {
+        "label": "CCP 6",
+        "title": "Polar Regions"
+      },
+      {
+        "label": "CCP 7",
+        "title": "Tropical Forests"
+      },
+      {
+        "number": 16,
+        "title": "Key Risks across Sectors and Regions"
+      },
+      {
+        "number": 17,
+        "title": "Decision-Making Options for Managing Risk"
+      },
+      {
+        "number": 18,
+        "title": "Climate Resilient Development Pathways"
+      }
+    ]
+  }
 }

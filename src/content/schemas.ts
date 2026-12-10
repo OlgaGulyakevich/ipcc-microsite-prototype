@@ -50,6 +50,8 @@ const pdfDownload = z.object({
     .number({ error: "A PDF needs its page count (pages), shown next to the link." })
     .int()
     .positive(),
+  /** Where the file is listed: with the report's parts (default) or folded among the annexes. */
+  group: z.enum(["report", "annexes"]).optional(),
 });
 
 const figuresDownload = z.object({
@@ -94,7 +96,24 @@ export const reportSchema = z.object({
   outline: z
     .object({
       note: z.string().min(20, { error: "Say where the titles come from and that these chapters are not built." }),
-      chapters: z.array(z.object({ number: z.number().int().positive().optional(), title: z.string().min(3) })).min(1),
+      chapters: z
+        .array(
+          z.object({
+            number: z.number().int().positive().optional(),
+            /** For a part without a number, the short name in the number's place: "Atlas", "CCP 1". */
+            label: z.string().optional(),
+            title: z.string().min(3),
+          }),
+        )
+        .min(1),
+    })
+    .optional(),
+  /** Questions from the report's FAQ: the opening paragraph of each answer, quoted, with its code. */
+  faq: z
+    .object({
+      document: z.string().min(3),
+      href: httpsUrl,
+      items: z.array(z.object({ code: z.string().regex(/^FAQ \d+\.\d+$/), question: z.string().min(10), answer: z.string().min(40) })).min(1),
     })
     .optional(),
   translations: z

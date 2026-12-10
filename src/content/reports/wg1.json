@@ -21,10 +21,134 @@
       "lang": "en",
       "sizeBytes": 3361797,
       "pages": 32
+    },
+    {
+      "kind": "pdf",
+      "title": "Technical Summary",
+      "href": "https://www.ipcc.ch/report/ar6/wg1/downloads/report/IPCC_AR6_WGI_TS.pdf",
+      "lang": "en",
+      "sizeBytes": 32438548,
+      "pages": 112
+    },
+    {
+      "kind": "pdf",
+      "title": "Full Report",
+      "href": "https://www.ipcc.ch/report/ar6/wg1/downloads/report/IPCC_AR6_WGI_FullReport.pdf",
+      "lang": "en",
+      "sizeBytes": 423349528,
+      "pages": 2409
+    },
+    {
+      "kind": "pdf",
+      "title": "Front Matter",
+      "href": "https://www.ipcc.ch/report/ar6/wg1/downloads/report/IPCC_AR6_WGI_FrontMatter.pdf",
+      "lang": "en",
+      "sizeBytes": 1174845,
+      "pages": 16,
+      "group": "annexes"
+    },
+    {
+      "kind": "pdf",
+      "title": "Annex I: Observational Products",
+      "href": "https://www.ipcc.ch/report/ar6/wg1/downloads/report/IPCC_AR6_WGI_AnnexI.pdf",
+      "lang": "en",
+      "sizeBytes": 649177,
+      "pages": 28,
+      "group": "annexes"
+    },
+    {
+      "kind": "pdf",
+      "title": "Annex II: Models",
+      "href": "https://www.ipcc.ch/report/ar6/wg1/downloads/report/IPCC_AR6_WGI_AnnexII.pdf",
+      "lang": "en",
+      "sizeBytes": 1421536,
+      "pages": 52,
+      "group": "annexes"
+    },
+    {
+      "kind": "pdf",
+      "title": "Annex III: Radiative Forcing",
+      "href": "https://www.ipcc.ch/report/ar6/wg1/downloads/report/IPCC_AR6_WGI_AnnexIII.pdf",
+      "lang": "en",
+      "sizeBytes": 512932,
+      "pages": 14,
+      "group": "annexes"
+    },
+    {
+      "kind": "pdf",
+      "title": "Annex IV: Modes of Variability",
+      "href": "https://www.ipcc.ch/report/ar6/wg1/downloads/report/IPCC_AR6_WGI_AnnexIV.pdf",
+      "lang": "en",
+      "sizeBytes": 60957015,
+      "pages": 40,
+      "group": "annexes"
+    },
+    {
+      "kind": "pdf",
+      "title": "Annex V: Monsoons",
+      "href": "https://www.ipcc.ch/report/ar6/wg1/downloads/report/IPCC_AR6_WGI_AnnexV.pdf",
+      "lang": "en",
+      "sizeBytes": 348301,
+      "pages": 12,
+      "group": "annexes"
+    },
+    {
+      "kind": "pdf",
+      "title": "Annex VI: Climatic Impact-Drivers and Extreme Indices",
+      "href": "https://www.ipcc.ch/report/ar6/wg1/downloads/report/IPCC_AR6_WGI_AnnexVI.pdf",
+      "lang": "en",
+      "sizeBytes": 332234,
+      "pages": 10,
+      "group": "annexes"
+    },
+    {
+      "kind": "pdf",
+      "title": "Annex VII: Glossary",
+      "href": "https://www.ipcc.ch/report/ar6/wg1/downloads/report/IPCC_AR6_WGI_AnnexVII.pdf",
+      "lang": "en",
+      "sizeBytes": 588085,
+      "pages": 42,
+      "group": "annexes"
+    },
+    {
+      "kind": "pdf",
+      "title": "Annex VIII: Acronyms",
+      "href": "https://www.ipcc.ch/report/ar6/wg1/downloads/report/IPCC_AR6_WGI_AnnexVIII.pdf",
+      "lang": "en",
+      "sizeBytes": 72098,
+      "pages": 10,
+      "group": "annexes"
+    },
+    {
+      "kind": "pdf",
+      "title": "Annex IX: List of Contributors",
+      "href": "https://www.ipcc.ch/report/ar6/wg1/downloads/report/IPCC_AR6_WGI_AnnexIX.pdf",
+      "lang": "en",
+      "sizeBytes": 265145,
+      "pages": 20,
+      "group": "annexes"
+    },
+    {
+      "kind": "pdf",
+      "title": "Annex X: Expert Reviewers",
+      "href": "https://www.ipcc.ch/report/ar6/wg1/downloads/report/IPCC_AR6_WGI_AnnexX.pdf",
+      "lang": "en",
+      "sizeBytes": 640404,
+      "pages": 52,
+      "group": "annexes"
+    },
+    {
+      "kind": "pdf",
+      "title": "Index",
+      "href": "https://www.ipcc.ch/report/ar6/wg1/downloads/report/IPCC_AR6_WGI_Index.pdf",
+      "lang": "en",
+      "sizeBytes": 830866,
+      "pages": 54,
+      "group": "annexes"
     }
   ],
   "outline": {
-    "note": "Chapters 2 to 12 and the Atlas carry the titles of the AR6 Working Group I report, so the list is seen at its real length. Only the sample chapter is built.",
+    "note": "Chapters 2 to 12 and the Atlas carry the titles from the table of contents of the AR6 Working Group I report, so the list is seen at its real length. Only the sample chapter is built.",
     "chapters": [
       {
         "number": 2,
@@ -71,7 +195,29 @@
         "title": "Climate Change Information for Regional Impact and for Risk Assessment"
       },
       {
-        "title": "Atlas"
+        "label": "Atlas",
+        "title": "A region-by-region assessment of climate change"
+      }
+    ]
+  },
+  "faq": {
+    "document": "IPCC AR6 Working Group I, Frequently Asked Questions, Chapter 1",
+    "href": "https://www.ipcc.ch/report/ar6/wg1/downloads/faqs/IPCC_AR6_WGI_FAQ_Chapter_01.pdf",
+    "items": [
+      {
+        "code": "FAQ 1.1",
+        "question": "Do We Understand Climate Change Better Now Compared to When the IPCC Started?",
+        "answer": "Yes, much better. The first IPCC report, released in 1990, concluded that human-caused climate change would soon become evident, but could not yet confirm that it was already happening. Today, evidence is overwhelming that the climate has indeed changed since the pre-industrial era and that human activities are the principal cause of that change. With much more data and better models, we also understand more about how the atmosphere interacts with the ocean, ice, snow, ecosystems and land surfaces of the Earth. Computer climate simulations have also improved dramatically, incorporating many more natural processes and providing projections at much higher resolutions."
+      },
+      {
+        "code": "FAQ 1.2",
+        "question": "Where Is Climate Change Most Apparent?",
+        "answer": "The signs of climate change are unequivocal at the global scale and are increasingly apparent on smaller spatial scales. The high northern latitudes show the largest temperature increase, with clear effects on sea ice and glaciers. The warming in the tropical regions is also apparent because the natural year-to-year variations in temperature there are small. Long-term changes in other variables such as rainfall and some weather and climate extremes have also now become apparent in many regions."
+      },
+      {
+        "code": "FAQ 1.3",
+        "question": "What Can Past Climate Teach Us About the Future?",
+        "answer": "In the past, the Earth has experienced prolonged periods of elevated greenhouse gas concentrations that caused global temperatures and sea levels to rise. Studying these past warm periods informs us about the potential long-term consequences of increasing greenhouse gases in the atmosphere."
       }
     ]
   },
