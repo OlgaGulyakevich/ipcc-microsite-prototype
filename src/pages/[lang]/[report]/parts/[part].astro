@@ -5,6 +5,7 @@
 import { getCollection } from "astro:content";
 import Base from "../../../../layouts/Base.astro";
 import Card from "../../../../components/Card.astro";
+import Icon from "../../../../components/Icon.astro";
 import { t } from "../../../../lib/i18n.ts";
 import { typo } from "../../../../lib/typo.ts";
 import { chapterHref, chapterSlug, chaptersFor, ogPath, outlineParts, reportHref, type OutlinePart } from "../../../../lib/content.ts";
@@ -56,8 +57,12 @@ const built = (await chaptersFor(r.code, lang))[0];
           ))}
         </ul>
       </section>
-      <p class="part__back">
-        <a class="button button--secondary" href={`${reportHref(lang, r.code)}#h-chapters`} data-press="large">{l.reportHome}</a>
+      {/* The way back as on a built chapter: the same button, its own section's spacing. */}
+      <p class="section chapter__back">
+        <a class="button button--secondary" href={`${reportHref(lang, r.code)}#h-chapters`} data-press="large">
+          <span>{l.reportHome}: {r.title}</span>
+          <Icon name="arrow" />
+        </a>
       </p>
     </main>
   </div>

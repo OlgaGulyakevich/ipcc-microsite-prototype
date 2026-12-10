@@ -29,6 +29,8 @@ The prototype has no analytics. A real build would add one tag, loaded after the
 
 What works on AR6 stays: the short menu, the static build, and the Summary for Policymakers one click from the landing page.
 
+The AR6 pages each theme starts from: [Working Group I](https://www.ipcc.ch/report/ar6/wg1/) for A, [Working Group II](https://www.ipcc.ch/report/ar6/wg2/) for B, the [Synthesis Report](https://www.ipcc.ch/report/ar6/syr/) for C, whose statements on cities stand in for the Special Report on Cities until it is published.
+
 ## Three directions on one template
 
 | Direction | Report | Character | Pages |
