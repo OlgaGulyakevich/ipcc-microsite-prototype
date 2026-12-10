@@ -16,20 +16,20 @@ Two AR6 report pages against the prototype’s report home and chapter, the same
 | --- | --- | --- |
 | Built on | Gatsby 4.19.2 (July 2022) and 4.25.5 (February 2023) | Astro 7, static files for any LAMP host |
 | Third-party servers contacted on page open | 16 and 13–14: two icon-font CDNs, Google Fonts for Roboto (IPCC Sans itself is on the site), YouTube, analytics, a session recorder | 0: fonts and icons served from the site |
-| Page weight on first load | 7.0–7.2 and 5.1–5.6 MB unpacked, 2.3–2.4 and 1.9–2.0 MB over the network | 198 KB report, 281 KB chapter unpacked; 138 and 200 KB over the network |
-| JavaScript on first load | 5.4–5.6 and 4.2–4.7 MB unpacked, 1.7 and 1.4–1.5 MB over the network. The site’s own code is under 1 MB; the rest is the YouTube player, Google Tag Manager loading the same library up to five times, and Hotjar on Working Group I | No script file: 5 KB inline on the report, 11 KB on a chapter |
+| Page weight on first load | 7.0–7.2 and 5.1–5.6 MB unpacked, 2.3–2.4 and 1.9–2.0 MB over the network | 227 KB report, 300 KB chapter unpacked; 144 and 204 KB over the network |
+| JavaScript on first load | 5.4–5.6 and 4.2–4.7 MB unpacked, 1.7 and 1.4–1.5 MB over the network. The site’s own code is under 1 MB; the rest is the YouTube player, Google Tag Manager loading the same library up to five times, and Hotjar on Working Group I | No script file: 7 KB inline on the report, 12 KB on a chapter |
 | Video | The YouTube player loads on page open (Synthesis Report) | Loads on click, from `youtube-nocookie.com` |
 | Skip link and `<main>` | Neither | Both, and every page works from the keyboard |
 | Links with no accessible name | 5: the logo and the social icons | 0, checked by axe on every page |
 | Languages | The page in English only, no `hreflang` | `/en/ /fr/ /ru/` with `hreflang`; report text only from official IPCC translations |
 
-Checked on 7 December 2026 with Playwright on a phone, the first load plus 5 seconds, two runs per page. The AR6 numbers change from load to load, so they are ranges; the prototype gave the same numbers both times. Unpacked is what the browser parses, over the network is what it downloads. The desktop request got a bot check instead of the page, so these are the phone numbers.
+The AR6 pages were checked on 7 December 2026, the prototype again on 11 December 2026 after its redesign. Both were measured with Playwright on a phone: the first load plus 5 seconds, two runs per page. The prototype’s script is `scripts/measure-weight.ts`. The AR6 numbers change from load to load, so they are ranges; the prototype gave the same numbers both times. Unpacked is what the browser parses, over the network is what it downloads. The desktop request got a bot check instead of the page, so these are the phone numbers.
 
 The prototype has no analytics. A real build would add one tag, loaded after the page.
 
 What works on AR6 stays: the short menu, the static build, and the Summary for Policymakers one click from the landing page.
 
-The AR6 pages each theme starts from: [Working Group I](https://www.ipcc.ch/report/ar6/wg1/) for A, [Working Group II](https://www.ipcc.ch/report/ar6/wg2/) for B, the [Synthesis Report](https://www.ipcc.ch/report/ar6/syr/) for C, whose statements on cities stand in for the Special Report on Cities until it is published.
+Each theme starts from an AR6 page. A starts from [Working Group I](https://www.ipcc.ch/report/ar6/wg1/), B from [Working Group II](https://www.ipcc.ch/report/ar6/wg2/), C from the [Synthesis Report](https://www.ipcc.ch/report/ar6/syr/). Until the Special Report on Cities is published, C quotes what the Synthesis Report says about cities.
 
 ## Three directions on one template
 
