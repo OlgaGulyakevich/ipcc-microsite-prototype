@@ -58,5 +58,13 @@ test("hreflang lists only languages with official text", async ({ page }) => {
 
 test("PDF links show size and page count", async ({ page }) => {
   await page.goto("/en/wg1/");
-  await expect(page.locator(".card--download .card__meta").first()).toHaveText(/PDF, [\d.]+\s?MB, \d+ pages/);
+  const card = page.locator(".card--download").first();
+  await expect(card.locator(".card__line > .label:first-child")).toHaveText(/PDF · [\d.]+\s?MB/);
+  await expect(card.locator(".card__meta")).toHaveText(/\d+\s?pages/);
+});
+
+// Russian counts take three forms: "48 страниц", not "48 с." (Olga, 10.12.2026: the short form read as nothing).
+test("Russian page counts are words with the right form", async ({ page }) => {
+  await page.goto("/ru/wg1/");
+  await expect(page.locator(".card--download .card__meta").first()).toHaveText(/^48\sстраниц$/);
 });

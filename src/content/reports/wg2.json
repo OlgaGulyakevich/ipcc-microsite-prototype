@@ -136,5 +136,29 @@
         }
       ]
     }
+  },
+  "faq": {
+    "document": "IPCC AR6 Working Group II, Chapter 1: Point of Departure and Key Concepts, Frequently Asked Questions",
+    "fileTitle": "Chapter 1, with its questions at the end",
+    "href": "https://www.ipcc.ch/report/ar6/wg2/downloads/report/IPCC_AR6_WGII_Chapter01.pdf",
+    "sizeBytes": 3943780,
+    "pages": 78,
+    "items": [
+      {
+        "code": "FAQ 1.1",
+        "question": "What are the goals of climate change adaptation?",
+        "answer": "The goals of climate change adaptation, as a broad concept, are to reduce risk and vulnerability to climate change, strengthen resilience, enhance well-being and the capacity to anticipate, and respond successfully to change. Existing international frameworks provide a high-level direction for coordinating, financing and assessing progress toward these goals. However, specifying the goals for specific adaptation actions is not straightforward because the impacts of climate change affect people and nature in many different ways requiring different adaptation actions. Thereby, goals that accompany these actions are diverse. Goals can relate to health, water or food security, jobs and employment, poverty eradication and social equity, biodiversity and ecosystem services at international, national and local levels."
+      },
+      {
+        "code": "FAQ 1.2",
+        "question": "Is climate change adaptation urgent?",
+        "answer": "Climate impacts, such as stronger heat waves, longer droughts, more frequent floods, accelerating sea level rise and storm surges, are already being observed in some regions, and people around the world are increasingly perceiving changing climates, regarding these changes as significant and considering climate action as a matter of high urgency. Reducing climate risk to levels that avoid threatening private or social norms and ensuring sustainable development will require immediate and long-term adaptation efforts by governments, business, civil society and individuals at a scale and speed significantly faster than the current trends."
+      },
+      {
+        "code": "FAQ 1.3",
+        "question": "What constitutes successful adaptation to climate change?",
+        "answer": "The success of climate change adaptation is dependent on the extent to which relevant actions reduce risk and vulnerability, as well as achieve their respective goals. At a global scale, these goals are set and tracked according to international frameworks and conventions. At smaller scales, such as local and national, goals are dependent on the specific impacts being managed, the actions being taken and the relevant scale. While success can take shape as uniquely as goals can, the degree to which an adaptation is feasible, effective and conforms to principles of justice represents important attributes for measuring success across actions. Adaptation responses that lead to increased risk and impacts are considered maladaptation."
+      }
+    ]
   }
 }

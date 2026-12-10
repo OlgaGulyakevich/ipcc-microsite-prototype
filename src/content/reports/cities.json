@@ -63,5 +63,29 @@
         }
       ]
     }
+  },
+  "faq": {
+    "document": "IPCC AR6 Working Group II, Chapter 6: Cities, Settlements and Key Infrastructure, Frequently Asked Questions",
+    "fileTitle": "Chapter 6, with its questions at the end",
+    "href": "https://www.ipcc.ch/report/ar6/wg2/downloads/report/IPCC_AR6_WGII_Chapter06.pdf",
+    "sizeBytes": 3651767,
+    "pages": 134,
+    "items": [
+      {
+        "code": "FAQ 6.1",
+        "question": "Why and how are cities, settlements and different types of infrastructure especially vulnerable to the impacts of climate change?",
+        "answer": "Cities, settlements and infrastructure become vulnerable when investment decisions fail to take the risks of climate change fully into account. Such failures can result from a lack of understanding, competing priorities, a lack of finance or access to appropriate technology. Around the world, smaller cities and poorer populations are often most vulnerable and suffer the most over time, while large cities can register the greatest losses to individual events."
+      },
+      {
+        "code": "FAQ 6.2",
+        "question": "What are the key climate risks faced by cities, settlements and vulnerable populations today, and how will these risks change in a mid-century (2050) 2°C warmer world?",
+        "answer": "Climate change will interact with the changing physical environment in cities and settlements to create or exacerbate a range of risks. Rising temperatures and heatwaves will cause human illness and morbidity, as well as infrastructure degradation and failures, while heavy rainfall and sea level rise will worsen flooding. Low-income groups and other vulnerable populations will be affected most severely because of where they live and their limited ability to cope with these stresses."
+      },
+      {
+        "code": "FAQ 6.3",
+        "question": "What adaptation actions in human settlements can contribute to reducing climate risks and building resilience across building, neighbourhood, city and global scales?",
+        "answer": "Settlements bring together many activities, so climate action will be most effective if it is integrated and collaborative. This requires (i) embedding information on climate change risks into decisions; (ii) building capacity of communities and institutions; (iii) using both nature-based and traditional engineering approaches; (iv) working in partnership with diverse local planning and community organisations; and (v) sharing best practice with other settlements."
+      }
+    ]
   }
 }

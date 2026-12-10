@@ -8,6 +8,9 @@ for (const page of PAGES) {
       await tab.goto(`${page.path}?direction=${direction}`);
       await expect(tab.locator("html")).toHaveAttribute("data-direction", direction);
       await tab.evaluate(() => document.fonts.ready);
+      // Contrast is read on the page at rest: the overview's entrance fades its cards in, and a frame halfway
+      // through reads as low contrast (10.12.2026, the B card on a phone).
+      await tab.evaluate(() => Promise.all(document.getAnimations().map((a) => a.finished.catch(() => undefined))));
       const results = await new AxeBuilder({ page: tab })
         .withTags(["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22aa", "best-practice"])
         .analyze();

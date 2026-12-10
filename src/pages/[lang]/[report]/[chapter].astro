@@ -5,7 +5,7 @@ import Toc from "../../../components/Toc.astro";
 import Lightbox from "../../../components/Lightbox.astro";
 import TermLookup from "../../../components/TermLookup.astro";
 import Icon from "../../../components/Icon.astro";
-import { formatBytes, t, type Lang } from "../../../lib/i18n.ts";
+import { formatBytes, formatPages, t, type Lang } from "../../../lib/i18n.ts";
 import { typo } from "../../../lib/typo.ts";
 import { chapterHref, chapterSlug, ogPath, reportHref } from "../../../lib/content.ts";
 
@@ -70,7 +70,7 @@ const pdf = c.pdf;
           <p class="chapter__source">
             <span class="label">{l.chapterSource}</span>
             <a href={pdf.href} hreflang={pdf.lang}>{pdf.title}</a>
-            <span class="meta">PDF, {formatBytes(pdf.sizeBytes, lang)}, {pdf.pages} {l.pages}</span>
+            <span class="meta">PDF, {formatBytes(pdf.sizeBytes, lang)}, {formatPages(pdf.pages, lang)}</span>
           </p>
         </div>
         <div class="prose">

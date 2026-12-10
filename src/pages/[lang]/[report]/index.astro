@@ -2,13 +2,12 @@
 import { getCollection } from "astro:content";
 import Base from "../../../layouts/Base.astro";
 import Card from "../../../components/Card.astro";
-import StatTable from "../../../components/StatTable.astro";
 import Cover from "../../../components/Cover.astro";
 import Video from "../../../components/Video.astro";
 import Confidence from "../../../components/Confidence.astro";
 import Icon from "../../../components/Icon.astro";
 import { withoutTrailingConfidence } from "../../../lib/confidence.ts";
-import { formatBytes, t, type Lang } from "../../../lib/i18n.ts";
+import { formatBytes, formatPages, t, type Lang } from "../../../lib/i18n.ts";
 import { typo } from "../../../lib/typo.ts";
 import { chapterHref, chapterSlug, chaptersFor, ogPath, reportHref, reportLangs, statementsFor } from "../../../lib/content.ts";
 
@@ -111,39 +110,23 @@ const pageTitle = `${title}: ${r.kicker} (prototype)`;
           <h2 id="h-statements">{l.headline}</h2>
           {hero && <p class="section__source meta">{hero.data.source.document}</p>}
         </div>
-        {/* B leads with numbers: a table, its columns named once (StatTable). A and C keep cards. */}
-        {r.direction === "b" ? (
-          <StatTable
-            lang={lang}
-            labelledby="h-statements"
-            hrefLang="en"
-            rows={cards.flatMap(({ data }) =>
-              data.stat
-                ? [{ code: data.code, ...data.stat, confidence: data.confidence, href: chapterLink(data.chapterAnchor) }]
-                : [],
-            )}
-          />
-        ) : (
-          <>
-            <ul class="stat-grid">
-              {cards.map((s) => (
-                <li>
-                  <Card
-                    variant="statement"
-                    lang={lang}
-                    code={s.data.code}
-                    text={typo(withoutTrailingConfidence(s.data.text, s.data.confidence), lang)}
-                    confidence={s.data.confidence}
-                    stat={s.data.stat}
-                    href={chapterLink(s.data.chapterAnchor)}
-                    hrefLang="en"
-                  />
-                </li>
-              ))}
-            </ul>
-            {anyConfidence && <p class="confidence-key meta">{l.confidenceKey}</p>}
-          </>
-        )}
+        <ul class="stat-grid">
+          {cards.map((s) => (
+            <li>
+              <Card
+                variant="statement"
+                lang={lang}
+                code={s.data.code}
+                text={typo(withoutTrailingConfidence(s.data.text, s.data.confidence), lang)}
+                confidence={s.data.confidence}
+                stat={s.data.stat}
+                href={chapterLink(s.data.chapterAnchor)}
+                hrefLang="en"
+              />
+            </li>
+          ))}
+        </ul>
+        {anyConfidence && <p class="confidence-key meta">{l.confidenceKey}</p>}
       </section>
     </div>
 
@@ -214,7 +197,7 @@ const pageTitle = `${title}: ${r.kicker} (prototype)`;
                 {annexFiles.map((d) => (
                   <li>
                     <a href={d.href} hreflang={d.lang} lang={d.lang === lang ? undefined : d.lang}>{d.title}</a>
-                    <span class="meta">PDF, {formatBytes(d.sizeBytes, lang)}{d.kind === "pdf" && `, ${d.pages} ${l.pages}`}</span>
+                    <span class="meta">PDF, {formatBytes(d.sizeBytes, lang)}{d.kind === "pdf" && `, ${formatPages(d.pages, lang)}`}</span>
                   </li>
                 ))}
               </ul>
@@ -238,7 +221,7 @@ const pageTitle = `${title}: ${r.kicker} (prototype)`;
           <div class="faq" lang="en">
             {faq.items.map((item) => (
               <details class="faq__item">
-                <summary class="faq__question"><span class="label">{item.code}</span> <span>{item.question}</span><Icon name="chevron" /></summary>
+                <summary class="faq__question"><span>{item.question}</span><Icon name="chevron" /></summary>
                 <blockquote class="faq__answer" cite={faq.href}>
                   <p>{typo(item.answer, "en")}</p>
                   <footer class="meta"><a href={faq.href} hreflang="en">{l.fullAnswer}: {item.code} (PDF)</a></footer>
@@ -246,7 +229,7 @@ const pageTitle = `${title}: ${r.kicker} (prototype)`;
               </details>
             ))}
           </div>
-          <Card variant="download" lang={lang} download={{ kind: "pdf", title: l.allFaqs, href: faq.href, lang, sizeBytes: faq.sizeBytes, pages: faq.pages }} />
+          <Card variant="download" lang={lang} download={{ kind: "pdf", title: faq.fileTitle ?? l.allFaqs, href: faq.href, lang: faq.fileTitle ? "en" : lang, sizeBytes: faq.sizeBytes, pages: faq.pages }} />
         </div>
       </section>
     )}

@@ -1,16 +1,19 @@
 ---
 /**
- * Card: one component, three variants. The whole card is clickable, but there is exactly one
- * link inside, with a clear name; its ::after covers the card (clickable-card recipe).
- *   download  - file icon, title, size and page count
- *   statement - big number or short thesis, confidence, and the link to the chapter section on the
- *               code's line, so every card ends the same way, with or without a link
+ * Card: one component, three variants, one anatomy. The whole card is clickable, but there is exactly one
+ * link inside, with a clear name; its ::after covers the card (clickable-card recipe). Every card opens with
+ * its top line (card__line): what it is on the left, its action mark ([OPEN], [DOWNLOAD]) at the right end,
+ * shown on hover and keyboard focus. The mark is never anywhere else (Olga, 10.12.2026).
+ *   download  - file icon, a label line (format and size) with [Download] at its end on hover and focus,
+ *               title, length
+ *   statement - big number or short thesis, code and confidence; the whole card leads to the chapter
+ *               section, [OPEN] on hover and focus
  *   chapter   - line diagram on a plate, number, title, [OPEN] mark on hover and focus
  */
 import Icon from "./Icon.astro";
 import Diagram from "./Diagram.astro";
 import ConfidenceLabel from "./Confidence.astro";
-import { formatBytes, t, type Lang } from "../lib/i18n.ts";
+import { formatBytes, formatPages, t, type Lang } from "../lib/i18n.ts";
 import type { Confidence, Download } from "../content/schemas.ts";
 
 type Base = { lang: Lang; headingLevel?: "h2" | "h3" | "h4" };
@@ -23,7 +26,7 @@ type StatementProps = Base & {
   text: string;
   href?: string | undefined;
   confidence?: Confidence | undefined;
-  stat?: { value: string; unit: string; label: string; series?: number[] | undefined; seriesLabel?: string | undefined; quoteRepeatsLabel?: boolean | undefined } | undefined;
+  stat?: { value: string; unit: string; label?: string | undefined; series?: number[] | undefined; seriesLabel?: string | undefined; quoteRepeatsLabel?: boolean | undefined } | undefined;
   /** Language of the chapter the card leads to, when it is not the page's (chapters exist in English only). */
   hrefLang?: Lang | undefined;
 };
@@ -45,11 +48,12 @@ const props = Astro.props;
 const l = t(props.lang);
 const Heading = props.headingLevel ?? "h3";
 
-const fileMeta = (d: Download): string => {
-  const size = formatBytes(d.sizeBytes, props.lang);
-  if (d.kind === "pdf") return `PDF, ${size}, ${d.pages} ${l.pages}`;
-  if (d.kind === "figures") return `ZIP, ${size}, ${d.count} ${l.figuresCount}`;
-  return `PPTX, ${size}, ${d.slides} ${l.slides}`;
+const FORMAT = { pdf: "PDF", figures: "ZIP", slides: "PPTX" } as const;
+const fileKind = (d: Download): string => `${FORMAT[d.kind]} · ${formatBytes(d.sizeBytes, props.lang)}`;
+const fileLength = (d: Download): string => {
+  if (d.kind === "pdf") return formatPages(d.pages, props.lang);
+  if (d.kind === "figures") return `${d.count} ${l.figuresCount}`;
+  return `${d.slides} ${l.slides}`;
 };
 const ICON = { pdf: "pdf", figures: "figures", slides: "slides" } as const;
 ---
@@ -57,26 +61,36 @@ const ICON = { pdf: "pdf", figures: "figures", slides: "slides" } as const;
 {props.variant === "download" && (
   <article class="card card--download" data-press="surface">
     <span class="card__icon"><Icon name={ICON[props.download.kind]} /></span>
+    {/* As on the chapter card: a label line on top (what the file is, how heavy), [DOWNLOAD] at its right
+        end, then the title and the length (Olga, 10.12.2026). */}
     <div>
+      <p class="card__line"><span class="label">{fileKind(props.download)}</span><span class="card__state label" aria-hidden="true">{l.markDownload}</span></p>
       <Heading class="card__title">
         <a class="card__link" href={props.download.href} hreflang={props.download.lang} lang={props.download.lang === props.lang ? undefined : props.download.lang}>
           {props.download.title}
         </a>
       </Heading>
-      <p class="card__meta meta">{fileMeta(props.download)}</p>
+      <p class="card__meta meta">{fileLength(props.download)}</p>
     </div>
   </article>
 )}
 
 {props.variant === "statement" && (
   <article class="card card--statement" data-press={props.href ? "surface" : undefined}>
+    <p class="card__line">
+      <span class="card__source">
+        <span class="label">SPM {props.code}</span>
+        {props.confidence && <ConfidenceLabel level={props.confidence} />}
+      </span>
+      {props.href && <span class="card__state label" aria-hidden="true">{l.markOpen}</span>}
+    </p>
     {props.stat ? (
       <>
         <p class="card__stat">
           <span class="card__stat-value">{props.stat.value}</span>
           <span class="card__stat-unit">{props.stat.unit}</span>
         </p>
-        <Heading class="card__stat-label">{props.stat.label}</Heading>
+        {props.stat.label && <Heading class="card__stat-label">{props.stat.label}</Heading>}
         {/* The quote stays when it adds a range, a period or a caveat; when it only repeats the label, the
             number stands alone (its code still leads to the full sentence). */}
         {props.stat.quoteRepeatsLabel ? (
@@ -88,18 +102,16 @@ const ICON = { pdf: "pdf", figures: "figures", slides: "slides" } as const;
     ) : (
       <blockquote class="card__thesis"><p>{props.text}</p></blockquote>
     )}
-    <p class="card__foot">
-      <span class="card__source">
-        <span class="label">SPM {props.code}</span>
-        {props.confidence && <ConfidenceLabel level={props.confidence} />}
-      </span>
-      {props.href && (
-        <a class="card__link card__action" href={props.href} hreflang={props.hrefLang}>
-          <span class="card__action-text">{l.openSection}{props.hrefLang && props.hrefLang !== props.lang && <> · {l.inEnglish}</>}</span><span class="visually-hidden">: SPM {props.code}</span>
-          <Icon name="arrow" />
+    {/* The card's one link has no words on the card: the whole card is its target and [OPEN] says what it
+        does at the end of the card's top line, as on chapter and file cards (Olga, 10.12.2026). The link
+        still has a name to be heard. */}
+    {props.href && (
+      <>
+        <a class="card__link" href={props.href} hreflang={props.hrefLang}>
+          <span class="visually-hidden">{l.openSection}{props.hrefLang && props.hrefLang !== props.lang && <> · {l.inEnglish}</>}: SPM {props.code}</span>
         </a>
-      )}
-    </p>
+      </>
+    )}
   </article>
 )}
 
@@ -107,10 +119,9 @@ const ICON = { pdf: "pdf", figures: "figures", slides: "slides" } as const;
   <article class="card card--chapter" data-press="surface">
     <div class="card__plate"><Diagram kind={props.diagram} /></div>
     <div class="card__body">
-      <p class="label">{l.chapter} {props.number}{props.contentLang && props.contentLang !== props.lang && <> · {l.inEnglish}</>}</p>
+      <p class="card__line"><span class="label">{l.chapter} {props.number}{props.contentLang && props.contentLang !== props.lang && <> · {l.inEnglish}</>}</span><span class="card__state label" aria-hidden="true">{l.markOpen}</span></p>
       <Heading class="card__title"><a class="card__link" href={props.href} hreflang={props.contentLang} lang={props.contentLang && props.contentLang !== props.lang ? props.contentLang : undefined}>{props.title}</a></Heading>
       <p class="card__meta meta" lang={props.contentLang && props.contentLang !== props.lang ? props.contentLang : undefined}>{props.description}</p>
     </div>
-    <span class="card__state label" aria-hidden="true">[Open]</span>
   </article>
 )}

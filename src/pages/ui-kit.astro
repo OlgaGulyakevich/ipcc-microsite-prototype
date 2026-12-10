@@ -2,7 +2,6 @@
 import Base from "../layouts/Base.astro";
 import { withBase } from "../lib/base.ts";
 import Card from "../components/Card.astro";
-import StatTable from "../components/StatTable.astro";
 import ThemePreview from "../components/ThemePreview.astro";
 import Toc from "../components/Toc.astro";
 import Icon from "../components/Icon.astro";
@@ -123,16 +122,6 @@ const sampleFigures = { kind: "figures", title: "All figures, high resolution", 
           <Card variant="statement" lang="fr" code="A.3" hrefLang="en" href={withBase("/en/wg1/chapter-1/?from=fr#extremes")} text="Le changement climatique d’origine humaine affecte déjà de nombreux extrêmes météorologiques et climatiques dans toutes les régions du monde." />
         </li>
       </ul>
-      <h3 class="kit-sub" id="kit-stat-table">Statements as a table: theme B, where the numbers lead; a row without a section is not a link</h3>
-      <StatTable
-        lang="en"
-        labelledby="kit-stat-table"
-        rows={[
-          { code: "A.2.1", value: "3.7", unit: "mm a year", label: "sea level rise, 2006–2018", confidence: "high-confidence", href: withBase("/en/wg2/chapter-1/#observed-impacts") },
-          { code: "A.2.2", value: "3.3–3.6", unit: "billion people", label: "live in contexts highly vulnerable to climate change", href: withBase("/en/wg2/chapter-1/#vulnerability") },
-          { code: "A.2.4", value: "½", unit: "of the world’s population", label: "face severe water scarcity for part of the year", confidence: "medium-confidence" },
-        ]}
-      />
       <h3 class="kit-sub">Chapter: default and with the [Open] mark (hover, keyboard focus)</h3>
       <ul class="card-grid">
         <li><Card variant="chapter" lang="en" href={withBase("/en/wg1/chapter-1/")} number={1} title="The current state of the climate" description="Observed warming, greenhouse gases, ice, ocean and extremes." diagram="temperature" /></li>
@@ -197,7 +186,7 @@ const sampleFigures = { kind: "figures", title: "All figures, high resolution", 
       <h3 class="kit-sub">A question that opens in place</h3>
       <div class="faq">
         <details class="faq__item" open>
-          <summary class="faq__question"><span class="label">FAQ 1.2</span> <span>Where Is Climate Change Most Apparent?</span><Icon name="chevron" /></summary>
+          <summary class="faq__question"><span>Where Is Climate Change Most Apparent?</span><Icon name="chevron" /></summary>
           <blockquote class="faq__answer" cite="https://www.ipcc.ch/report/ar6/wg1/downloads/faqs/IPCC_AR6_WGI_FAQ_Chapter_01.pdf">
             <p>The signs of climate change are unequivocal at the global scale and are increasingly apparent on smaller spatial scales.</p>
           </blockquote>

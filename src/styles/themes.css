@@ -166,9 +166,9 @@
 @supports (grid-template-rows: subgrid) {
   @container stat-grid (min-width: 62rem) {
     [data-direction="a"] .card--statement:has(> .card__stat) { grid-template-columns: auto minmax(0, 1fr); column-gap: var(--space-3); }
-    [data-direction="a"] .card--statement > .card__stat { grid-row: 1 / 3; grid-column: 1; align-self: last baseline; }
-    [data-direction="a"] .card--statement > .card__stat-label { grid-row: 1 / 3; grid-column: 2; align-self: last baseline; }
-    [data-direction="a"] .card--statement > :is(.card__quote, .card__foot) { grid-column: 1 / -1; }
+    [data-direction="a"] .card--statement > .card__stat { grid-row: 2 / 4; grid-column: 1; align-self: last baseline; }
+    [data-direction="a"] .card--statement > .card__stat-label { grid-row: 2 / 4; grid-column: 2; align-self: last baseline; }
+    [data-direction="a"] .card--statement > :is(.card__quote, .card__line) { grid-column: 1 / -1; }
   }
 }
 
@@ -192,7 +192,8 @@
   [data-direction="b"] .report__lead {
     grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
     grid-template-rows: auto auto;
-    column-gap: var(--space-6);
+    gap: var(--space-4) var(--space-6); /* the row gap was the hero's own: the statements beside it sat 10 px
+                                           under the cover band, the hero's text 32 px (Olga, 10.12.2026) */
     align-items: start;
   }
   [data-direction="b"] .hero {
@@ -202,7 +203,7 @@
     grid-template-rows: subgrid;
     row-gap: var(--space-4);
   }
-  [data-direction="b"] .hero__cover { grid-column: 1 / -1; grid-row: 1; aspect-ratio: 6 / 1; }
+  [data-direction="b"] .hero__cover { grid-column: 1 / -1; grid-row: 1; aspect-ratio: 8 / 1; } /* 8 : 1 so the tiles and the main button fit the first screen at 1440 × 900 (craft-review 10.12.2026) */
   [data-direction="b"] .hero__text { grid-column: 1; grid-row: 2; align-self: start; align-content: start; }
   /* The numbers column runs longer than the statement: the statement and its buttons stay in view
      beside the numbers while they scroll, instead of leaving an empty column (Olga, 10.12.2026).
@@ -238,7 +239,17 @@
 /* B: a compact card (Olga, 10.12.2026: the sentence under each number made the 2 × 2 taller than the
    screen). The number, what it means, and the line of code, confidence and the way into the chapter. The
    action keeps its words (Olga, 10.12.2026: a bare arrow did not say where it leads). */
-[data-direction="b"] .stat-grid .card { padding-block: var(--space-2); }
+/* B: tiles, not a table (Olga, 10.12.2026): the top line (code, confidence, [OPEN]), the number and what it
+   means. The quoted sentence stays for a screen reader and in the chapter the tile opens. */
+[data-direction="b"] .stat-grid .card__quote { position: absolute; inline-size: 1px; block-size: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+/* Both pairs in the first screen at 1440 × 900 (Olga: "fit, do not inflate"): three rows, not four (the
+   quote takes none), a tighter step, the number one step down. The 24 px from the edges stays: the top
+   line and its mark stand where they stand on every card. */
+@supports (grid-template-rows: subgrid) {
+  [data-direction="b"] .stat-grid > li,
+  [data-direction="b"] .stat-grid > li > .card--statement { grid-row: span 3; row-gap: var(--space-1); }
+}
+[data-direction="b"] .stat-grid .card__stat-value { font-size: 2.5rem; }
 /* B: the statement steps back so the numbers beside it lead */
 [data-direction="b"] .hero__statement p { font-size: var(--text-size); line-height: var(--text-leading); }
 @media (max-width: 39.99rem) {
@@ -295,7 +306,7 @@
    The number stays in the quoted sentence, so nothing from the report is lost. */
 [data-direction="c"] .card--statement > :is(.card__stat, .card__stat-label) { display: none; }
 [data-direction="c"] .card--statement > .card__quote {
-  grid-row: 1 / 4;
+  grid-row: 2 / 5;
   font-family: var(--font-text);
   font-weight: 600;
   font-size: var(--text-size);

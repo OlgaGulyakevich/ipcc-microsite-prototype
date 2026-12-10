@@ -116,6 +116,9 @@ export const reportSchema = z.object({
   faq: z
     .object({
       document: z.string().min(3),
+      /** The file's name on its download card, when the file is not the chapter's FAQ alone (WG II prints
+       *  the questions at the end of each chapter, so its file is the whole chapter). English only. */
+      fileTitle: z.string().optional(),
       href: httpsUrl,
       sizeBytes: z.number().int().positive(),
       pages: z.number().int().positive(),
@@ -150,7 +153,9 @@ export const statementSchema = z
       .object({
         value: z.string(),
         unit: z.string(),
-        label: z.string(),
+        /** What the number means, in our words: interface text, so in French and Russian it is ours too
+         *  (marked for review by the IPCC translation service), while the quote under it is official. */
+        label: z.string().optional(),
         series: z.array(z.number()).min(2).optional(),
         seriesLabel: z.string().optional(),
         /** The quote under the number only repeats its label: the card shows the number alone. */

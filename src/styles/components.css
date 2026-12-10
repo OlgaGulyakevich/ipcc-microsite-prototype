@@ -110,7 +110,8 @@
 .faq__item { border-block-start: 1px solid var(--line); }
 .faq__question {
   display: grid;
-  grid-template-columns: 4.5rem minmax(0, 1fr) 20px;
+  grid-template-columns: minmax(0, 1fr) 20px; /* the question and the chevron: the code "FAQ 1.1" lives in the
+     answer's link to the PDF, where it finds the answer (Olga, 10.12.2026: in the row it was noise) */
   gap: var(--space-2);
   align-items: baseline;
   min-block-size: 44px;
@@ -122,19 +123,12 @@
 .faq__question::-webkit-details-marker { display: none; }
 .faq__question:focus-visible { outline: var(--focus-ring); outline-offset: 2px; }
 @media (hover: hover) and (pointer: fine) {
-  .faq__question:hover > span:not(.label) { color: var(--accent); }
+  .faq__question:hover > span { color: var(--accent); }
 }
-.faq__item[open] > .faq__question > span:not(.label) { color: var(--accent); }
+.faq__item[open] > .faq__question > span { color: var(--accent); }
 .faq__question > svg { align-self: center; }
-.faq__answer { margin: 0 0 var(--space-3); padding-inline-start: calc(4.5rem + var(--space-2)); }
+.faq__answer { margin: 0 0 var(--space-3); }
 .faq__answer footer { margin-block-start: var(--space-1); font-size: var(--small-size); line-height: var(--small-leading); }
-@media (max-width: 39.99rem) {
-  .faq__question { grid-template-columns: minmax(0, 1fr) 20px; gap: var(--u) var(--space-2); }
-  .faq__question > .label { grid-column: 1; }
-  .faq__question > span:not(.label) { grid-column: 1; }
-  .faq__question > svg { grid-column: 2; grid-row: 1 / 3; align-self: center; }
-  .faq__answer { padding-inline-start: 0; }
-}
 
 /* The jump to the list points down. */
 .hero__to-list svg { rotate: 90deg; }
@@ -184,11 +178,14 @@
 .card__title { font-family: var(--font-display); font-weight: var(--display-weight); font-size: var(--text-size); line-height: var(--text-leading); letter-spacing: 0; }
 .card__meta { font-size: var(--small-size); line-height: var(--small-leading); }
 
-/* The [OPEN] mark: shown on hover and on keyboard focus, never the only cue (the title is a link). */
+/* The card's top line: what the card is on the left (chapter number, file format and size, SPM code and
+   confidence), its action mark at the right end. One place for the mark on every card (Olga, 10.12.2026:
+   top right on one card and at the bottom on another, on the same page). */
+.card__line { display: flex; align-items: baseline; justify-content: space-between; gap: var(--space-1) var(--space-2); margin: 0; }
+/* The mark: the card's target action, shown on hover and on keyboard focus, never the only cue. */
 .card__state {
-  position: absolute;
-  inset-block-start: var(--space-3);
-  inset-inline-end: var(--space-3);
+  flex: none;
+  white-space: nowrap;
   opacity: 0;
   transition: opacity var(--dur-small-out) var(--ease-out);
 }
@@ -214,25 +211,7 @@
 .card__stat-label { font-family: var(--font-text); font-size: var(--text-size); line-height: var(--text-leading); font-weight: 600; letter-spacing: 0; text-wrap: balance; } /* what the number means: read second, so it is ink, not grey */
 .card__quote { margin: 0; font-size: var(--small-size); line-height: var(--small-leading); color: var(--ink-2); }
 .card__thesis { margin: 0; font-family: var(--font-display); font-size: var(--text-size); line-height: var(--text-leading); }
-/* The card's action ends the code's line (Impeccable, 10.12.2026: below it, it was the quietest thing on the
-   card, and a card without a link kept an empty row). The report colour and an arrow; the whole card is its target. */
-.card__action { display: inline-flex; align-items: center; gap: 4px; margin-inline-start: auto; color: var(--accent); font-size: var(--small-size); line-height: var(--small-leading); font-weight: 600; text-decoration: none; white-space: nowrap; }
-.card__action svg { inline-size: 16px; block-size: 16px; }
-/* Code and confidence on the left, wrapping inside their own cell; the action holds the first line on
-   the right, so in a row of cards every code and every action stand on one line. */
-.card__foot { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: start; gap: var(--space-1) var(--space-2); margin: auto 0 0; padding-block-start: var(--space-1); }
-.card__source { display: flex; flex-wrap: wrap; align-items: center; gap: var(--u) var(--space-2); padding-block-start: 2px; } /* 2px: the 20px code sits on the 24px action's line */
-/* Narrow cards (two in a grid under 56rem, a phone): the action takes its own line under the code, so
-   the confidence words never break in two beside it. Same for every card in the grid, so rows still align. */
-@container stat-grid (max-width: 56rem) {
-  .card__foot { grid-template-columns: minmax(0, 1fr); }
-  .card__action { margin-inline-start: 0; justify-self: start; }
-}
-/* Three in a row are as narrow as two under 56rem until the grid is 80rem wide. */
-@container stat-grid (max-width: 80rem) {
-  .stat-grid:has(> li:nth-child(3):last-child) .card__foot { grid-template-columns: minmax(0, 1fr); }
-  .stat-grid:has(> li:nth-child(3):last-child) .card__action { margin-inline-start: 0; justify-self: start; }
-}
+.card__source { display: flex; flex-wrap: wrap; align-items: center; gap: var(--u) var(--space-2); } /* code and confidence wrap inside their cell; the mark keeps the line's end */
 
 /* Cards in a row share their rows: number, what it means, quote, and the line of code and action. Each
    row is as tall as its tallest cell in the row, so a unit that wraps or a missing quote never shifts
@@ -245,68 +224,11 @@
     grid-template-rows: subgrid;
     row-gap: var(--space-2);
   }
-  .card--statement > .card__stat { grid-row: 1; }
-  .card--statement > .card__stat-label { grid-row: 2; }
-  .card--statement > .card__quote { grid-row: 3; }
-  .card--statement > .card__thesis { grid-row: 1 / 4; }
-  .card--statement > .card__foot { grid-row: 4; margin: 0; align-self: start; }
-}
-
-/* ---------- Stat table: headline numbers as rows (theme B, data first) ---------- */
-/* The column headings say once what each column is; a row is number, meaning, confidence and
-   an arrow. The meaning is the row's only link and its ::after covers the row (the clickable-card
-   recipe on a table row), so the row is one target and the reader hears one name. */
-.stat-table {
-  inline-size: 100%;
-  border-collapse: collapse;
-  font-variant-numeric: tabular-nums;
-}
-.stat-table thead :is(th, td) {
-  padding: 0 var(--space-3) var(--space-1) 0;
-  border-block-end: 1px solid var(--ink-2);
-  color: var(--ink-2);
-  font-weight: 400;
-  text-align: start;
-  white-space: nowrap;
-}
-.stat-table__row { position: relative; border-block-end: 1px solid var(--line); }
-.stat-table__row > * { padding: var(--space-2) var(--space-3) var(--space-2) 0; vertical-align: baseline; text-align: start; }
-.stat-table__number {
-  white-space: nowrap;
-  font-family: var(--font-display);
-  font-size: var(--h2-size);
-  line-height: var(--h2-leading);
-  font-weight: var(--display-weight);
-  letter-spacing: -0.01em;
-  color: var(--accent);
-}
-.stat-table__row > .stat-table__number { padding-inline-end: var(--space-1); text-align: end; }
-.stat-table__unit { font-size: var(--small-size); line-height: var(--small-leading); color: var(--ink-2); }
-.stat-table__meaning { font-size: var(--small-size); line-height: var(--small-leading); font-weight: 600; text-wrap: balance; }
-.stat-table__link { color: inherit; text-decoration: none; }
-.stat-table__link::after { content: ""; position: absolute; inset: 0; }
-.stat-table__link:focus-visible { outline: none; }
-.stat-table__row:has(.stat-table__link:focus-visible) { outline: var(--focus-ring); outline-offset: -2px; }
-.stat-table__confidence { white-space: nowrap; }
-.stat-table__confidence-inline { display: none; }
-.stat-table__row > .stat-table__go { padding-inline-end: var(--space-1); inline-size: 20px; min-inline-size: 20px; color: var(--accent); vertical-align: middle; } /* the whole row is pressed: its arrow on the row's axis */
-.stat-table__go svg { display: inline-block; inline-size: 20px; min-inline-size: 20px; block-size: 20px; vertical-align: -4px; }
-@media (hover: hover) and (pointer: fine) {
-  .stat-table__row--link { transition: background-color var(--dur-hover) var(--ease-out); }
-  .stat-table__row--link:hover { background: var(--surface-hover); }
-}
-.stat-table__note { margin: var(--space-2) 0 0; }
-/* A phone: the confidence goes under the meaning and its column goes, so the row fits in 390 px. */
-@media (max-width: 39.99rem) {
-  .stat-table__unit { min-inline-size: 4.5rem; }
-  .stat-table__row > *, .stat-table thead :is(th, td) { padding-inline-end: var(--space-2); }
-  .stat-table__confidence-col { display: none; }
-  .stat-table__confidence-inline { display: block; margin-block-start: 4px; font-weight: 400; }
-  .stat-table__confidence-inline .confidence { flex-wrap: wrap; row-gap: 0; }
-  .stat-table__confidence-inline em { white-space: nowrap; } /* "high confidence" moves under the dots whole */
-  /* No room for the arrow column at 390: the whole row is still the link, and the table had squeezed
-     the arrow to a dash. */
-  .stat-table__go, .stat-table thead td { display: none; }
+  .card--statement > .card__line { grid-row: 1; }
+  .card--statement > .card__stat { grid-row: 2; }
+  .card--statement > .card__stat-label { grid-row: 3; }
+  .card--statement > .card__quote { grid-row: 4; }
+  .card--statement > .card__thesis { grid-row: 2 / 5; }
 }
 
 /* Confidence: words first, the dots only repeat them (colour is never the only cue). */
@@ -325,6 +247,8 @@
 
 /* Download variant */
 .card--download { flex-direction: row; align-items: start; gap: var(--space-2); }
+.card--download > div { flex: 1; min-inline-size: 0; }
+.card--download .card__line { margin-block-end: 4px; color: var(--ink-2); }
 .card__icon { flex: none; /* in C the card is the surface itself: see themes.css */ inline-size: 40px; block-size: 40px; display: grid; place-items: center; border-radius: var(--radius-m); background: var(--surface); color: var(--ink); }
 .card__icon svg { inline-size: 24px; block-size: 24px; }
 .card--download .card__title { font-family: var(--font-text); font-weight: 600; font-size: var(--small-size); line-height: var(--small-leading); }
@@ -405,7 +329,9 @@
 @media (min-width: 40rem) {
   .card-grid:has(> li:only-child > .card--chapter) { grid-template-columns: minmax(0, 1fr); }
   .card-grid > li:only-child > .card--chapter { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); align-items: center; }
-  .card-grid > li:only-child > .card--chapter .card__body { padding: var(--space-3); }
+  /* The top line stands where it stands on every card: 24 px (the card's 16 + 8) from the top and the right
+     edge, as on file and statement cards (Olga, 10.12.2026: the paddings differed, so did the marks). */
+  .card-grid > li:only-child > .card--chapter .card__body { align-self: start; padding: var(--space-1); }
   .card-grid > li:only-child > .card--chapter .card__plate { aspect-ratio: 3 / 2; }
   .card-grid > li:only-child > .card--chapter .card__plate svg { inline-size: 64%; }
 }
@@ -1061,6 +987,10 @@ em.calibrated { font-style: italic; }
 @media (max-width: 39.99rem) {
   .proto-nav > .proto-nav__tab,
   .proto-nav__end .proto-nav__tab { min-block-size: 44px; }
+  /* On a phone the two page links stand alone in a row: in plain text they did not read as something to
+     press (Olga, 10.12.2026). They take the frame of the theme track, so the strip has one kind of control. */
+  .proto-nav > .proto-nav__tab:not([aria-current]),
+  .proto-nav__end .proto-nav__tab:not([aria-current]) { border: 1px solid rgb(255 255 255 / 0.12); background: rgb(255 255 255 / 0.05); padding-inline: var(--space-2); }
 }
 .proto-nav__tab[aria-current] { color: var(--frame-ground); }
 /* Without the script: the current tab's own ground. */

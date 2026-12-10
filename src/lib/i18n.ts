@@ -19,17 +19,14 @@ const en = {
   contents: "On this page",
   readChapter: "Read chapter",
   openSection: "Read in the chapter",
-  statNumber: "Number",
-  statMeaning: "What it means",
-  statConfidence: "Confidence",
-  statRowsNote: "Each row opens its section of the chapter.",
+  markOpen: "[Open]",
+  markDownload: "[Download]",
   source: "Source",
   backToText: "Back to the text",
   inEnglish: "in English",
   currentSection: "current section",
   topOfChapter: "Top of the chapter",
   sample: "Sample content",
-  pages: "pages",
   slides: "slides",
   figuresCount: "figures",
   playVideo: "Play video",
@@ -82,14 +79,11 @@ const fr: Labels = {
   backToText: "Retour au texte",
   inEnglish: "en anglais",
   openSection: "Lire dans le chapitre",
-  statNumber: "Chiffre",
-  statMeaning: "Ce qu’il signifie",
-  statConfidence: "Confiance",
-  statRowsNote: "Chaque ligne ouvre sa section du chapitre.",
+  markOpen: "[Ouvrir]",
+  markDownload: "[Télécharger]",
   currentSection: "section en cours",
   topOfChapter: "Début du chapitre",
   sample: "Contenu d’exemple",
-  pages: "pages",
   playVideo: "Lire la vidéo",
   videoNote: "La vidéo est chargée depuis youtube-nocookie.com seulement après un clic.",
   watchOnYoutube: "Voir sur YouTube",
@@ -122,14 +116,11 @@ const ru: Labels = {
   backToText: "Вернуться к тексту",
   inEnglish: "на английском",
   openSection: "Читать в главе",
-  statNumber: "Число",
-  statMeaning: "Что оно значит",
-  statConfidence: "Уверенность",
-  statRowsNote: "Каждая строка открывает свой раздел главы.",
+  markOpen: "[Открыть]",
+  markDownload: "[Скачать]",
   currentSection: "текущий раздел",
   topOfChapter: "К началу главы",
   sample: "Пример содержания",
-  pages: "с.",
   playVideo: "Смотреть видео",
   videoNote: "Видео загружается с youtube-nocookie.com только после нажатия.",
   watchOnYoutube: "Смотреть на YouTube",
@@ -161,4 +152,16 @@ export const formatBytes = (bytes: number, lang: Lang): string => {
   const [kb, mb] = units[lang];
   const nf = new Intl.NumberFormat(NUMBER_LOCALE[lang], { maximumFractionDigits: 1 });
   return bytes >= 1_000_000 ? `${nf.format(bytes / 1_000_000)}\u00A0${mb}` : `${nf.format(Math.round(bytes / 1000))}\u00A0${kb}`;
+};
+
+/** A page count in words the reader knows: "48 pages", "48 pages", "48 страниц" (Olga, 10.12.2026: "48 с."
+ *  read as nothing). Russian takes three forms, so the form comes from the language's plural rules. */
+const PAGE_WORDS: Record<Lang, Partial<Record<Intl.LDMLPluralRule, string>> & { other: string }> = {
+  en: { one: "page", other: "pages" },
+  fr: { one: "page", other: "pages" },
+  ru: { one: "страница", few: "страницы", many: "страниц", other: "страницы" },
+};
+export const formatPages = (count: number, lang: Lang): string => {
+  const form = new Intl.PluralRules(NUMBER_LOCALE[lang]).select(count);
+  return `${count}\u00A0${PAGE_WORDS[lang][form] ?? PAGE_WORDS[lang].other}`;
 };

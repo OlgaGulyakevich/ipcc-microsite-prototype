@@ -1,0 +1,18 @@
+{
+  "report": "wg1",
+  "lang": "fr",
+  "code": "A.2.1",
+  "text": "Depuis 1750, les augmentations des concentrations de CO₂ (47 %) et de CH₄ (156 %) dépassent largement – et les augmentations de N₂O (23 %) sont similaires à – l’ampleur de leurs variations naturelles plurimillénaires entre les périodes glaciaires et interglaciaires des derniers 800 000 ans au moins (confiance très élevée).",
+  "stat": {
+    "value": "47",
+    "unit": "%",
+    "label": "hausse de la concentration de CO₂ depuis 1750"
+  },
+  "chapterAnchor": "unprecedented-changes",
+  "source": {
+    "document": "GIEC, Changement climatique 2021 : les bases scientifiques physiques. Résumé à l’intention des décideurs (traduction officielle)",
+    "url": "https://www.ipcc.ch/report/ar6/wg1/downloads/report/IPCC_AR6_WGI_SummaryVolume_French.pdf",
+    "officialTranslation": true,
+    "section": "A.2.1"
+  }
+}
