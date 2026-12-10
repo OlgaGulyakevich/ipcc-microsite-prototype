@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { typo } from "../../src/lib/typo.ts";
+import { headingTypo, typo } from "../../src/lib/typo.ts";
 
 const NBSP = " ";
 const WORD_JOINER = "⁠";
@@ -31,5 +31,12 @@ describe("typo keeps a one-letter English word off the end of a line", () => {
 
   it("leaves longer short words alone, so lines do not turn ragged", () => {
     expect(typo("the role of human influence in the climate", "en")).toBe("the role of human influence in the climate");
+  });
+});
+
+describe("headingTypo", () => {
+  it("keeps a hyphenated word whole in a heading", () => {
+    expect(headingTypo("Scenario-based Projections and Near-term Information", "en")).toContain("Scenario-⁠based");
+    expect(headingTypo("Scenario-based Projections and Near-term Information", "en")).toContain("Near-⁠term");
   });
 });

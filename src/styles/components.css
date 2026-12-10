@@ -45,6 +45,11 @@
 .read-row .card-grid:not(:has(.card--chapter)) { grid-template-columns: minmax(0, 1fr); }
 @media (min-width: 64rem) {
   .read-row:has(> :nth-child(2)) { grid-template-columns: minmax(0, 8fr) minmax(0, 4fr); align-items: start; }
+  /* The files stay beside the long chapter list while it scrolls past (Impeccable, 11.12.2026: the column
+     ended at a third of the row, a void under it). Only when the column fits the screen. */
+  @media (min-height: 40rem) {
+    .read-row > :nth-child(2) { position: sticky; inset-block-start: var(--space-4); }
+  }
 }
 
 /* The parts not built, as rows (from the report's table of contents): a tabular number and the title, in
@@ -80,6 +85,8 @@
    (home, part pages, components): narrower, the [DOWNLOAD] mark has no room on the top line and wraps to
    an empty row under it (Olga, 10.12.2026, the components page). */
 .card-grid--files { grid-template-columns: minmax(0, 1fr); max-inline-size: 26rem; }
+/* The ways on at a chapter's end: next part, report home; one row, wrapping on a phone. */
+.chapter__back { display: flex; flex-wrap: wrap; gap: var(--space-2); }
 .chapter-list__number { font-family: var(--font-label); font-size: var(--label-size); font-variant-numeric: tabular-nums; padding-block-start: 2px; }
 .chapter-list__heading { margin-block-start: var(--space-4); font-size: var(--small-size); line-height: var(--small-leading); font-weight: 600; letter-spacing: 0; }
 .chapter-list__heading + .chapter-list { margin-block-start: var(--space-1); }

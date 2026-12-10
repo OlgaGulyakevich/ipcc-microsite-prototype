@@ -7,8 +7,8 @@ import TermLookup from "../../../components/TermLookup.astro";
 import Icon from "../../../components/Icon.astro";
 import LanguageReturn from "../../../components/LanguageReturn.astro";
 import { formatBytes, formatPages, t, type Lang } from "../../../lib/i18n.ts";
-import { typo } from "../../../lib/typo.ts";
-import { chapterHref, chapterSlug, ogPath, reportHref } from "../../../lib/content.ts";
+import { headingTypo, typo } from "../../../lib/typo.ts";
+import { chapterHref, chapterSlug, ogPath, outlineParts, partHref, reportHref } from "../../../lib/content.ts";
 
 export const getStaticPaths = async () => {
   const chapters = await getCollection("chapters");
@@ -43,6 +43,8 @@ const homes = Object.fromEntries(
   ]),
 );
 const pdf = c.pdf;
+const parts = outlineParts(r);
+const next = parts.chapters[0] ?? parts.papers[0];
 ---
 
 <Base
@@ -62,7 +64,7 @@ const pdf = c.pdf;
             pill at the bottom also leads through the sections) and stand in the left column on a wide screen. */}
         <header class="chapter__head">
           <p class="kicker">{l.chapter} {c.number}</p>
-          <h1>{typo(c.title, "en")}</h1>
+          <h1>{headingTypo(c.title, "en")}</h1>
           <p class="sample-note"><span class="sample-note__label label">{l.note}</span> {c.sampleNote}</p>
         </header>
         <div class="chapter__aside">
@@ -93,7 +95,15 @@ const pdf = c.pdf;
             </dl>
           </section>
         )}
+        {/* The way on: the next part of the report, as in the real report (Impeccable, 11.12.2026: the chapter
+            ended in "Report home" only). Its page says it is not built and where it is. */}
         <p class="section chapter__back">
+          {next && (
+            <a class="button button--secondary" href={partHref(c.report, next.slug)} data-keep-from>
+              <span>{`Next: ${next.kicker} · ${next.title}`}</span>
+              <Icon name="arrow" />
+            </a>
+          )}
           <a class="button button--secondary" href={reportHref(lang, c.report)} data-report-home="button">
             <span data-report-home-label>{l.reportHome}: {r.title}</span>
             <Icon name="arrow" />

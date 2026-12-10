@@ -96,6 +96,9 @@ export const reportSchema = z.object({
   outline: z
     .object({
       note: z.string().min(20, { error: "Say where the titles come from and that these chapters are not built." }),
+      /** Where an unbuilt part is, said on its page: a file of the report (by title, shown first) or the
+       *  report's page on ipcc.ch when none of the report's files holds it. */
+      partsIn: z.object({ name: z.string().min(3), download: z.string().optional(), url: httpsUrl.optional() }),
       chapters: z
         .array(
           z.object({

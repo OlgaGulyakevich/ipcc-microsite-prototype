@@ -149,6 +149,10 @@
   ],
   "outline": {
     "note": "Chapters 2 to 12 and the Atlas carry the titles from the table of contents of the AR6 Working Group I report, so the list is seen at its real length. Only the sample chapter is built.",
+    "partsIn": {
+      "name": "the Full Report",
+      "download": "Full Report"
+    },
     "chapters": [
       {
         "number": 2,

@@ -54,3 +54,11 @@ test("the chapter opened from the French home leads back to it", async ({ page }
   await expect(page.locator('a[data-report-home="button"]')).toHaveAttribute("href", /\/fr\/wg1\/$/);
   await expect(page.locator('a[data-report-home="brand"]')).toHaveAttribute("href", /\/fr\/wg1\/$/);
 });
+
+// A chapter ends with the way on to the next part, not only back home (Impeccable, 11.12.2026).
+test("the chapter ends with a link to the next part", async ({ page }) => {
+  await page.goto("/en/wg1/chapter-1/");
+  await page.getByRole("link", { name: /^Next: Chapter 2/ }).click();
+  await expect(page).toHaveURL(/\/en\/wg1\/parts\/chapter-2\/$/);
+  await expect(page.getByText("It is in the Full Report")).toBeVisible();
+});

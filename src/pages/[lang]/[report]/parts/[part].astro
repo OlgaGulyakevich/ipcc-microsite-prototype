@@ -8,7 +8,7 @@ import Card from "../../../../components/Card.astro";
 import Icon from "../../../../components/Icon.astro";
 import LanguageReturn from "../../../../components/LanguageReturn.astro";
 import { t } from "../../../../lib/i18n.ts";
-import { typo } from "../../../../lib/typo.ts";
+import { headingTypo } from "../../../../lib/typo.ts";
 import { chapterHref, chapterSlug, chaptersFor, ogPath, outlineParts, reportHref, type OutlinePart } from "../../../../lib/content.ts";
 
 export const getStaticPaths = async () => {
@@ -27,7 +27,12 @@ const { report, part } = Astro.props as Props;
 const r = report.data;
 const lang = "en" as const;
 const l = t(lang);
-const files = r.downloads.filter((d) => d.kind !== "pdf" || d.group !== "annexes");
+// The file the part is in comes first, so the page answers "where is it" before anything else
+// (Impeccable, 11.12.2026: the page did not say which file held the chapter).
+const where = r.outline?.partsIn;
+const files = r.downloads
+  .filter((d) => d.kind !== "pdf" || d.group !== "annexes")
+  .sort((a, b) => Number(b.title === where?.download) - Number(a.title === where?.download));
 const built = (await chaptersFor(r.code, lang))[0];
 // The homes a reader can come from: a French or Russian home links here with ?from (LanguageReturn).
 const homes = Object.fromEntries(
@@ -51,22 +56,32 @@ const homes = Object.fromEntries(
     <main id="main" class="part">
       <header class="chapter__head">
         <p class="kicker">{part.kicker}</p>
-        <h1>{typo(part.title, "en")}</h1>
+        <h1>{headingTypo(part.title, "en")}</h1>
         <p class="sample-note">
           <span class="sample-note__label label">{l.note}</span>
-          {" "}Not built in this prototype: only {built ? <a href={chapterHref(lang, r.code, chapterSlug(built))} data-keep-from>{`chapter ${built.data.number}`}</a> : "one chapter"} is. This part is in the report’s files below.
+          {" "}Not built in this prototype. It is in {where?.url ? <a href={where.url} hreflang="en">{where.name}</a> : where?.name ?? "the report’s files below"}.
         </p>
       </header>
-      <section class="section" aria-labelledby="h-part-files">
-        <div class="section__head"><h2 id="h-part-files">{l.downloads}</h2></div>
-        <ul class="card-grid card-grid--files">
-          {files.map((d) => (
-            <li><Card variant="download" lang={lang} download={d} /></li>
-          ))}
-        </ul>
-      </section>
-      {/* The way back as on a built chapter: the same button, its own section's spacing. */}
+      {/* The files only when one of them holds the part: WG II's are the Synthesis Report the sample
+          quotes, which does not, so its part pages lead to ipcc.ch instead. */}
+      {where?.download && (
+        <section class="section" aria-labelledby="h-part-files">
+          <div class="section__head"><h2 id="h-part-files">{l.downloads}</h2></div>
+          <ul class="card-grid card-grid--files">
+            {files.map((d) => (
+              <li><Card variant="download" lang={lang} download={d} /></li>
+            ))}
+          </ul>
+        </section>
+      )}
+      {/* Two ways on: the chapter that is built, and back to the report; as on a built chapter. */}
       <p class="section chapter__back">
+        {built && (
+          <a class="button button--secondary" href={chapterHref(lang, r.code, chapterSlug(built))} data-press="large" data-keep-from>
+            <span>{`Read chapter ${built.data.number}, the one built`}</span>
+            <Icon name="arrow" />
+          </a>
+        )}
         <a class="button button--secondary" href={`${reportHref(lang, r.code)}#h-chapters`} data-press="large" data-report-home="button">
           <span data-report-home-label>{l.reportHome}: {r.title}</span>
           <Icon name="arrow" />

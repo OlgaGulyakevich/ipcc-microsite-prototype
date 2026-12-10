@@ -106,7 +106,6 @@ const sampleFigures = { kind: "figures", title: "All figures, high resolution", 
                     >
                       <Icon name="download" />
                       Download
-                      <span class="visually-hidden">, {variant} button, {state} state example</span>
                     </button>
                   </td>
                 ))}
@@ -138,7 +137,7 @@ const sampleFigures = { kind: "figures", title: "All figures, high resolution", 
         </li>
       </ul>
       <h3 class="kit-sub">Chapter: default and with the [Open] mark (hover, keyboard focus)</h3>
-      <ul class="card-grid">
+      <ul class="card-grid kit-three">
         <li><Card variant="chapter" lang="en" href={withBase("/en/wg1/chapter-1/")} number={1} title="The current state of the climate" description="Observed warming, greenhouse gases, ice, ocean and extremes." diagram="temperature" /></li>
         <li class="kit-forced-open"><Card variant="chapter" lang="en" href={withBase("/en/cities/chapter-1/")} number={1} title="Cities in a changing climate" description="What climate change already does to cities." diagram="city" /></li>
         <li><Card variant="chapter" lang="en" href={withBase("/en/wg2/chapter-1/")} number={1} title="Observed impacts and adaptation" description="Losses and damages, vulnerability, adaptation." diagram="people" /></li>
@@ -257,6 +256,7 @@ const sampleFigures = { kind: "figures", title: "All figures, high resolution", 
   .kit-row { display: flex; flex-wrap: wrap; gap: var(--space-2) var(--space-3); align-items: center; margin-block-end: var(--space-3); }
   .kit-sub { margin-block: var(--space-4) var(--space-2); }
   .kit-narrow { max-inline-size: 24rem; }
+  @media (min-width: 64rem) { .kit-three { grid-template-columns: repeat(3, minmax(0, 1fr)); } } /* three cards, one row: at 1280 the third stood alone (Impeccable, 11.12.2026) */
   .kit-specimens { display: grid; gap: var(--space-5) var(--space-6); grid-template-columns: minmax(0, 1fr); }
   @media (min-width: 64rem) { .kit-specimens { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
   .kit-specimen { display: grid; align-content: start; gap: var(--space-2); margin: 0; }

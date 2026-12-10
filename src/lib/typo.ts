@@ -64,3 +64,10 @@ export const typo = (text: string, lang: Lang): string => {
   if (lang === "fr") return frenchSpacing(set);
   return lang === "en" ? englishArticles(set) : set;
 };
+
+/**
+ * A heading keeps a hyphenated word whole: a word joiner after the hyphen ("Scenario-based", "Near-term"),
+ * so the browser does not break the word at its hyphen (Impeccable, 11.12.2026). Headings only: in body
+ * text a break at a hyphen helps the line.
+ */
+export const headingTypo = (text: string, lang: Lang): string => typo(text, lang).replace(/(\p{L})-(?=\p{L})/gu, "$1-⁠");

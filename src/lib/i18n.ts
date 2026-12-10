@@ -33,7 +33,6 @@ const en = {
   videoNote: "Plays from youtube-nocookie.com after you press play. Nothing loads from YouTube before that.",
   watchOnYoutube: "Watch on YouTube",
   languages: "Languages",
-  direction: "Direction",
   typePair: "Type pair",
   recommended: "Recommended",
   glossary: "Terms on this page",
