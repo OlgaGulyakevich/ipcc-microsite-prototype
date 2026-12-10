@@ -4,13 +4,23 @@
 
 An independent study of IPCC report microsites, AR7 and the Special Report on Cities. One Astro template with a theme per report, shown on real pages in three visual directions.
 
-[![The overview page: one template, three report themes](docs/overview.webp)](https://olgagulyakevich.github.io/ipcc-microsite-prototype/)
+[![The overview page: one template, three report themes](docs/overview-2026-12.webp)](https://olgagulyakevich.github.io/ipcc-microsite-prototype/)
 
 **Live:** [olgagulyakevich.github.io/ipcc-microsite-prototype](https://olgagulyakevich.github.io/ipcc-microsite-prototype/), start at the overview.
 
+## What it redesigns
+
+The IPCC gives each report its own microsite on ipcc.ch. AR7 reports are not out yet, so the prototype redesigns three AR6 report sites and fills them with their own AR6 texts, as a template for AR7.
+
+| Original on ipcc.ch | The redesign | Theme |
+| --- | --- | --- |
+| [AR6 Working Group I](https://www.ipcc.ch/report/ar6/wg1/) | [report](https://olgagulyakevich.github.io/ipcc-microsite-prototype/en/wg1/) · [chapter](https://olgagulyakevich.github.io/ipcc-microsite-prototype/en/wg1/chapter-1/) · [français](https://olgagulyakevich.github.io/ipcc-microsite-prototype/fr/wg1/) · [русский](https://olgagulyakevich.github.io/ipcc-microsite-prototype/ru/wg1/) | A, editorial |
+| [AR6 Working Group II](https://www.ipcc.ch/report/ar6/wg2/) | [report](https://olgagulyakevich.github.io/ipcc-microsite-prototype/en/wg2/) · [chapter](https://olgagulyakevich.github.io/ipcc-microsite-prototype/en/wg2/chapter-1/) | B, data first |
+| [AR6 Synthesis Report](https://www.ipcc.ch/report/ar6/syr/), its statements on cities | [report](https://olgagulyakevich.github.io/ipcc-microsite-prototype/en/cities/) · [chapter](https://olgagulyakevich.github.io/ipcc-microsite-prototype/en/cities/chapter-1/) | C, cover first, for the Special Report on Cities in AR7 |
+
 ## The AR6 sites today, and what changes
 
-Two AR6 report pages against the prototype’s report home and chapter, the same check on the same day.
+Two AR6 report pages against the prototype’s report home and chapter, measured the same way.
 
 | | AR6 today ([Synthesis Report](https://www.ipcc.ch/report/ar6/syr/), [Working Group I](https://www.ipcc.ch/report/ar6/wg1/)) | This prototype ([report](https://olgagulyakevich.github.io/ipcc-microsite-prototype/en/wg1/), [chapter](https://olgagulyakevich.github.io/ipcc-microsite-prototype/en/wg1/chapter-1/)) |
 | --- | --- | --- |
@@ -28,8 +38,6 @@ The AR6 pages were checked on 7 December 2026, the prototype again on 11 Decembe
 The prototype has no analytics. A real build would add one tag, loaded after the page.
 
 What works on AR6 stays: the short menu, the static build, and the Summary for Policymakers one click from the landing page.
-
-Each theme starts from an AR6 page. A starts from [Working Group I](https://www.ipcc.ch/report/ar6/wg1/), B from [Working Group II](https://www.ipcc.ch/report/ar6/wg2/), C from the [Synthesis Report](https://www.ipcc.ch/report/ar6/syr/). Until the Special Report on Cities is published, C quotes what the Synthesis Report says about cities.
 
 ## Three directions on one template
 
