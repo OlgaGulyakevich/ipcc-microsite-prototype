@@ -43,7 +43,7 @@ pdf:
 
 {A.1.6} It is [virtually certain](term:virtually-certain) that the global upper ocean (0–700 m) has warmed since the 1970s and [extremely likely](term:extremely-likely) that human influence is the main driver. It is [virtually certain](term:virtually-certain) that human-caused CO₂ emissions are the main driver of current global acidification of the surface open ocean. There is [high confidence](term:high-confidence) that oxygen levels have dropped in many upper ocean regions since the mid-20th century and [medium confidence](term:medium-confidence) that human influence contributed to this drop.
 
-{A.1.7} Global mean sea level increased by 0.20 [0.15 to 0.25] m between 1901 and 2018. The average rate of sea level rise was 1.3 [0.6 to 2.1] mm yr⁻¹ between 1901 and 1971, increasing to 1.9 [0.8 to 2.9] mm yr⁻¹ between 1971 and 2006, and further increasing to 3.7 [3.2 to 4.2] mm yr⁻¹ between 2006 and 2018 ([high confidence](term:high-confidence)), see [Figure 1.3](figure:wg1-sea-level-rate). Human influence was [very likely](term:very-likely) the main driver of these increases since at least 1971.
+{A.1.7} Global mean sea level increased by 0.20 [0.15 to 0.25] m between 1901 and 2018. The average rate of sea level rise was 1.3 [0.6 to 2.1] mm yr⁻¹ between 1901 and 1971, increasing to 1.9 [0.8 to 2.9] mm yr⁻¹ between 1971 and 2006, and further increasing to 3.7 [3.2 to 4.2] mm yr⁻¹ between 2006 and 2018 ([high confidence](term:high-confidence)), see [Figure 1.2](figure:wg1-sea-level-rate). Human influence was [very likely](term:very-likely) the main driver of these increases since at least 1971.
 
 <div data-figure="wg1-sea-level-rate"></div>
 
@@ -69,6 +69,6 @@ pdf:
 
 {B.1} **Global surface temperature will continue to increase until at least mid-century under all emissions scenarios considered. Global warming of 1.5°C and 2°C will be exceeded during the 21st century unless deep reductions in CO₂ and other greenhouse gas emissions occur in the coming decades.**
 
-The best estimates behind this statement are in Table SPM.1 of the Summary for Policymakers. [Figure 1.2](figure:wg1-scenario-warming) draws them as lines, with the same numbers in a table.
+The best estimates behind this statement are in Table SPM.1 of the Summary for Policymakers. [Figure 1.3](figure:wg1-scenario-warming) draws them as lines, with the same numbers in a table.
 
 <div data-figure="wg1-scenario-warming"></div>

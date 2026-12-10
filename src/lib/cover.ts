@@ -58,15 +58,22 @@ export const makeCover = (key: string, width = 1200, height = 630): Cover => {
   const values: number[][] = [];
   let min = Infinity;
   let max = -Infinity;
-  let peak: Point = [0, 0];
+  // The dot marks the highest point of the middle of the drawing, not of the whole: each theme crops the
+  // cover differently (a tall column in A, a 6 : 1 band in B, a low band in C), and a peak near an edge
+  // was cut in half (Olga, 10.12.2026). The middle quarter-to-three-quarters across and 38-62 % down
+  // stays in view in every crop.
+  let peak: Point = [width / 2, height / 2];
+  let peakValue = -Infinity;
+  const inMiddle = (x: number, y: number): boolean => x >= width * 0.25 && x <= width * 0.75 && y >= height * 0.38 && y <= height * 0.62;
   for (let j = 0; j <= rows; j += 1) {
     const row: number[] = [];
     for (let i = 0; i <= cols; i += 1) {
       const v = field(i * cw, j * ch);
       row.push(v);
       if (v < min) min = v;
-      if (v > max) {
-        max = v;
+      if (v > max) max = v;
+      if (v > peakValue && inMiddle(i * cw, j * ch)) {
+        peakValue = v;
         peak = [i * cw, j * ch];
       }
     }

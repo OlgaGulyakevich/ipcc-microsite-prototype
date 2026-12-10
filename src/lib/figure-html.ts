@@ -45,7 +45,7 @@ const pngInfo = (id: string): { href: string; size?: number } => {
   return existsSync(file) ? { href, size: statSync(file).size } : { href };
 };
 
-// The numbers behind figure 1.2, on demand: a summary figure shows where each scenario ends up, and
+// The numbers behind figure 1.3, on demand: a summary figure shows where each scenario ends up, and
 // those who check numbers open the table (Puckett, Refining Presscut: details on demand). Every period,
 // with the codes; the observed 2011–2020 value is one measurement, so it is in the caption, not a column.
 const scenarioNumbers = (id: string, lang: Lang): string => {
@@ -65,7 +65,7 @@ export const figureHtml = (id: string, lang: Lang): string => {
   const pngMeta = png.size ? ` <span class="meta">${PNG_WIDTH} × ${PNG_HEIGHT}, ${formatBytes(png.size, lang)}</span>` : "";
   const label = `${l.figure} ${f.number}`;
   return `<figure class="figure" id="fig-${id}" data-figure-id="${id}" data-chart="${f.chart}">
-<div class="figure__frame" role="img" aria-label="${esc(f.alt)}">${renderChart(f.chart, "inline", f.title)}</div>
+<div class="figure__frame" role="img" aria-label="${esc(f.alt)}" data-enlarge="${esc(l.enlarge)}">${renderChart(f.chart, "inline", f.title)}</div>
 ${f.chart === "scenario-warming" ? scenarioNumbers(id, lang) : ""}
 <figcaption class="figure__caption"><span class="label">${esc(label)}</span> <strong class="figure__title">${esc(f.title)}.</strong> ${esc(f.caption)} <span class="figure__credit">${esc(f.credit)}</span></figcaption>
 <p class="figure__actions"><a class="button button--secondary" href="${withBase(`/figures/${id}.svg`)}" data-lightbox-open="${id}" aria-haspopup="dialog" data-press="large">${esc(l.openFigure)}<span class="visually-hidden">: ${esc(label)}</span></a> <a class="button button--ghost" href="${png.href}" download data-press="large">${l.downloadPng}<span class="visually-hidden">, ${esc(label)}</span></a>${pngMeta}</p>

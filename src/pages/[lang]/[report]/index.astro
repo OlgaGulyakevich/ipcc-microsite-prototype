@@ -4,7 +4,10 @@ import Base from "../../../layouts/Base.astro";
 import Card from "../../../components/Card.astro";
 import Cover from "../../../components/Cover.astro";
 import Video from "../../../components/Video.astro";
-import { t, type Lang } from "../../../lib/i18n.ts";
+import Confidence from "../../../components/Confidence.astro";
+import Icon from "../../../components/Icon.astro";
+import { withoutTrailingConfidence } from "../../../lib/confidence.ts";
+import { formatBytes, t, type Lang } from "../../../lib/i18n.ts";
 import { typo } from "../../../lib/typo.ts";
 import { chapterHref, chapterSlug, chaptersFor, ogPath, reportHref, reportLangs, statementsFor } from "../../../lib/content.ts";
 
@@ -29,6 +32,11 @@ const alternates = reportLangs(report).map((code) => ({ lang: code, href: report
 const firstChapter = chapters[0];
 const chapterLink = (anchor?: string): string | undefined =>
   lang === "en" && firstChapter && anchor ? `${chapterHref("en", r.code, chapterSlug(firstChapter))}#${anchor}` : undefined;
+// Chapters are in English. From a French or Russian home the link says where the reader came from, so
+// the chapter's way back leads to that home, not to the English one ([chapter].astro, ?from=).
+const fromHere = (href: string): string => (lang === "en" ? href : `${href}?from=${lang}`);
+const firstChapterHref = firstChapter ? fromHere(chapterHref("en", r.code, chapterSlug(firstChapter))) : undefined;
+const mainPdf = downloads.find((d) => d.kind === "pdf");
 const pageTitle = `${title}: ${r.kicker} (prototype)`;
 ---
 
@@ -42,71 +50,92 @@ const pageTitle = `${title}: ${r.kicker} (prototype)`;
   homeHref={reportHref(lang, r.code)}
   homeLabel={`${r.cycle} · ${title}`}
 >
-  <main id="main" class="wrap">
-    <section class="hero" aria-labelledby="report-title">
-      <div class="hero__cover"><Cover seed={r.coverSeed} /></div>
-      <div class="hero__text">
-        <p class="kicker" lang="en">{r.kicker}</p>
-        <h1 id="report-title">{title}</h1>
-        {hero && (
-          <blockquote class="hero__statement" cite={hero.data.source.url}>
-            <p>{typo(hero.data.text, lang)}</p>
-            <footer class="hero__source label">
-              {l.source}: <a href={hero.data.source.url} hreflang={lang}>SPM {hero.data.code}</a>
-            </footer>
-          </blockquote>
-        )}
-        <p class="sample-note" lang="en">{r.sampleNote}</p>
-      </div>
-    </section>
+  <main id="main" class="wrap report">
+    {/* The first screen: what the report says and where to start reading. In B the headline numbers stand
+        beside the statement (report__lead is two columns there); in A and C they follow it. */}
+    <div class="report__lead">
+      <section class="hero" aria-labelledby="report-title">
+        <div class="hero__cover"><Cover seed={r.coverSeed} /></div>
+        <div class="hero__text">
+          <p class="kicker" lang="en">{r.kicker}</p>
+          <h1 id="report-title">{title}</h1>
+          {hero && (
+            <blockquote class="hero__statement" cite={hero.data.source.url}>
+              <p>{typo(withoutTrailingConfidence(hero.data.text, hero.data.confidence), lang)}</p>
+              <footer class="hero__source">
+                <span class="meta">{l.source}: <a href={hero.data.source.url} hreflang={lang}>{l.spm} (SPM) {hero.data.code}</a></span>
+                {hero.data.confidence && <Confidence level={hero.data.confidence} />}
+              </footer>
+            </blockquote>
+          )}
+          {(firstChapterHref || mainPdf) && (
+            <p class="hero__actions">
+              {firstChapterHref && firstChapter && (
+                <a class="button button--primary" href={firstChapterHref} hreflang={lang === "en" ? undefined : "en"} data-press="large">
+                  {l.readChapter} {firstChapter.data.number}{lang !== "en" && <> ({l.inEnglish})</>}
+                  <Icon name="arrow" />
+                </a>
+              )}
+              {mainPdf && (
+                <a class="button button--secondary" href={mainPdf.href} hreflang={mainPdf.lang} data-press="large">
+                  <Icon name="pdf" />
+                  <span>PDF, {formatBytes(mainPdf.sizeBytes, lang)}<span class="visually-hidden">: {mainPdf.title}</span></span>
+                </a>
+              )}
+            </p>
+          )}
+          <p class="sample-note"><span class="sample-note__label label">{l.note}</span> <span lang="en">{r.sampleNote}</span></p>
+        </div>
+      </section>
 
-    <section class="section" aria-labelledby="h-statements">
-      <div class="section__head">
-        <h2 id="h-statements">{l.headline}</h2>
-        {hero && <p class="label">{hero.data.source.document}</p>}
-      </div>
-      <ul class="stat-grid">
-        {cards.map((s) => (
-          <li>
-            <Card
-              variant="statement"
-              lang={lang}
-              code={s.data.code}
-              text={typo(s.data.text, lang)}
-              confidence={s.data.confidence}
-              stat={s.data.stat}
-              href={chapterLink(s.data.chapterAnchor)}
-            />
-          </li>
-        ))}
-      </ul>
-    </section>
-
-    {/* Chapters exist in English only. Every language keeps the section, so the page has the same
-        structure as the English one; the card says the chapter is in English. */}
-    {chapters.length > 0 && (
-      <section class="section" aria-labelledby="h-chapters">
-        <div class="section__head"><h2 id="h-chapters">{l.chapters}</h2></div>
-        <ul class="card-grid">
-          {chapters.map((c) => (
+      <section class="section report__statements" aria-labelledby="h-statements">
+        <div class="section__head">
+          <h2 id="h-statements">{l.headline}</h2>
+          {hero && <p class="section__source meta">{hero.data.source.document}</p>}
+        </div>
+        <ul class="stat-grid">
+          {cards.map((s) => (
             <li>
               <Card
-                variant="chapter"
+                variant="statement"
                 lang={lang}
-                href={chapterHref("en", r.code, chapterSlug(c))}
-                number={c.data.number}
-                title={c.data.title}
-                description={c.data.description}
-                diagram={c.data.diagram}
-                contentLang="en"
+                code={s.data.code}
+                text={typo(withoutTrailingConfidence(s.data.text, s.data.confidence), lang)}
+                confidence={s.data.confidence}
+                stat={s.data.stat}
+                href={chapterLink(s.data.chapterAnchor)}
               />
             </li>
           ))}
         </ul>
+        <p class="confidence-key meta">{l.confidenceKey}</p>
       </section>
-    )}
+    </div>
 
-    <div class="media-row">
+    {/* Chapter and files share a row: the chapter takes two thirds, the files the last third.
+        Chapters exist in English only; every language keeps the section and says so on the card. */}
+    <div class="read-row">
+      {chapters.length > 0 && (
+        <section class="section" aria-labelledby="h-chapters">
+          <div class="section__head"><h2 id="h-chapters">{l.chapters}</h2></div>
+          <ul class="card-grid">
+            {chapters.map((c) => (
+              <li>
+                <Card
+                  variant="chapter"
+                  lang={lang}
+                  href={fromHere(chapterHref("en", r.code, chapterSlug(c)))}
+                  number={c.data.number}
+                  title={c.data.title}
+                  description={c.data.description}
+                  diagram={c.data.diagram}
+                  contentLang="en"
+                />
+              </li>
+            ))}
+          </ul>
+        </section>
+      )}
       {downloads.length > 0 && (
         <section class="section" aria-labelledby="h-downloads">
           <div class="section__head"><h2 id="h-downloads">{l.downloads}</h2></div>
@@ -117,11 +146,11 @@ const pageTitle = `${title}: ${r.kicker} (prototype)`;
           </ul>
         </section>
       )}
-
-      <section class="section" aria-labelledby="h-video">
-        <div class="section__head"><h2 id="h-video">{l.video}</h2></div>
-        <Video youtubeId={video.youtubeId} title={video.title} seed={r.coverSeed} lang={lang} videoLang={video.lang} />
-      </section>
     </div>
+
+    <section class="section" aria-labelledby="h-video">
+      <div class="section__head"><h2 id="h-video">{l.video}</h2></div>
+      <Video youtubeId={video.youtubeId} title={video.title} seed={r.coverSeed} lang={lang} videoLang={video.lang} />
+    </section>
   </main>
 </Base>

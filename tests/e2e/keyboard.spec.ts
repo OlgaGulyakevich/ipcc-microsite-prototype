@@ -42,11 +42,11 @@ test("lightbox opened with a mouse shows no focus ring on Close; Tab reaches Clo
   expect(await dialog.locator("[data-lightbox-png]").evaluate((a) => a === document.activeElement)).toBe(true);
 });
 
-test("lightbox opens from a 'Figure 1.2' reference in the text", async ({ page }) => {
+test("lightbox opens from a 'Figure 1.3' reference in the text", async ({ page }) => {
   await page.goto("/en/wg1/chapter-1/");
   await page.locator('[data-figure-ref="wg1-scenario-warming"]').first().click();
   await expect(page.locator("dialog[data-lightbox]")).toBeVisible();
-  await expect(page.locator("[data-lightbox-title]")).toHaveText("Figure 1.2");
+  await expect(page.locator("[data-lightbox-title]")).toHaveText("Figure 1.3");
 });
 
 test("UI kit theme preview works from the keyboard and keeps the choice in the address", async ({ page }) => {
@@ -71,7 +71,7 @@ test("type pair control changes the fonts in the UI kit", async ({ page }) => {
   expect(family).toContain("Roboto Condensed"); // the city pair's display face since 33a4e39
 });
 
-test("figure 1.2: the numbers open on demand, with the level in words and the code", async ({ page }) => {
+test("figure 1.3: the numbers open on demand, with the level in words and the code", async ({ page }) => {
   await page.goto("/en/wg1/chapter-1/");
   const figure = page.locator('.figure[data-chart="scenario-warming"]');
   const table = figure.getByRole("table");

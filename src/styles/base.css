@@ -6,6 +6,8 @@
 *::after { box-sizing: border-box; }
 
 html {
+  /* The scrollbar in the page's own greys, not the system's (craft-review 10.12.2026). */
+  scrollbar-color: color-mix(in oklab, var(--ink-2) 45%, var(--backdrop)) var(--backdrop);
   -webkit-text-size-adjust: 100%;
   text-size-adjust: 100%;
   font-synthesis: none; /* no fake italics or bold: a missing file shows at once */
@@ -250,17 +252,36 @@ strong { font-weight: 600; }
   margin-block-end: var(--space-4);
 }
 
+/* A service note about the sample, set as a note and not as the lead: small, grey, with its label
+   (craft-review 10.12.2026: on a chapter it read as the chapter's first paragraph). */
 .sample-note {
   color: var(--ink-2);
   font-size: var(--small-size);
   line-height: var(--small-leading);
   max-inline-size: var(--measure);
+  padding-inline-start: var(--space-2);
+  border-inline-start: 2px solid var(--line);
+}
+.sample-note__label { margin-inline-end: var(--u); }
+
+/* ---------- Touch targets: 44 px on a phone or under a finger ----------
+   An inline link grows its target with padding and gives the space back with a negative margin, so
+   the line does not move (craft-review 10.12.2026 measured 17-24 px on these). A card's action needs
+   none: the whole card is its target. */
+@media (max-width: 63.99rem), (pointer: coarse) {
+  .hero__source a,
+  .chapter__source a {
+    display: inline-block;
+    padding-block: 10px;
+    margin-block: -10px;
+  }
 }
 
 /* ---------- Footer ---------- */
-.site-footer__back { margin-block-end: var(--space-4); }
-.site-footer__arrow { display: inline-flex; scale: -1 1; } /* the arrow icon points forward; back points the other way */
+/* The notice in ink, three facts in grey side by side on a wide screen, the links last. */
 .site-footer {
+  display: grid;
+  gap: var(--space-3);
   margin-block-start: var(--section-gap);
   padding-block: var(--space-5);
   border-block-start: 1px solid var(--line);
@@ -268,7 +289,13 @@ strong { font-weight: 600; }
   font-size: var(--small-size);
   line-height: var(--small-leading);
 }
-.site-footer p { max-inline-size: var(--measure); }
-.site-footer p + p { margin-block-start: var(--space-2); }
-/* A link in the footer text moves to the next line whole: "UI" at the end of a line and "kit in this theme" on the next read as two things. */
-.site-footer p a:not(.button) { white-space: nowrap; }
+.site-footer p { margin: 0; max-inline-size: var(--measure); }
+.site-footer__notice { color: var(--ink); font-weight: 600; }
+.site-footer__facts { display: grid; gap: var(--space-2) var(--space-5); }
+@media (min-width: 64rem) {
+  .site-footer__facts { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+}
+.site-footer__links { display: flex; flex-wrap: wrap; gap: 0 var(--space-4); margin: 0; padding: 0; list-style: none; }
+.site-footer__links a { display: inline-flex; align-items: center; gap: var(--space-1); min-block-size: 44px; color: var(--ink); }
+.site-footer__arrow { display: inline-flex; scale: -1 1; } /* the arrow icon points forward; back points the other way */
+.site-footer__arrow svg { inline-size: 18px; block-size: 18px; }

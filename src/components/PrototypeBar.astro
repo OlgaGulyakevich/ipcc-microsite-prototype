@@ -9,13 +9,11 @@
 // at the window's edge. Repainting the labels had a middle where both were dark on the dark strip (07.12.2026).
 // Without the script the copy stays hidden and the tab's own pill shows the place.
 import { withBase, withoutBase } from "../lib/base.ts";
-import { t } from "../lib/i18n.ts";
 import type { Direction } from "../content/schemas.ts";
 
 type Props = { direction: Direction };
 const { direction } = Astro.props;
 
-const l = t("en");
 const path = withoutBase(Astro.url.pathname);
 
 const current = (href: string, isHere: boolean): "page" | "true" | undefined =>
@@ -30,7 +28,9 @@ const REPORTS = [
 
 <aside class="proto-bar" lang="en" aria-label="Prototype">
   <div class="proto-bar__inner wrap">
-    <p class="proto-bar__note">{l.disclaimer}</p>
+    {/* On a phone the middle words go, so the notice keeps one line: "Unofficial prototype. Not an IPCC
+        product." The whole sentence is in the footer of every page and in the strip on wider screens. */}
+    <p class="proto-bar__note">Unofficial prototype<span class="proto-bar__long"> for a consultancy application</span>. Not an IPCC product.</p>
     <div class="proto-nav-wrap">
       <nav class="proto-nav" aria-label="Prototype pages">
         <a class="proto-nav__tab" data-press="surface" href={withBase("/")} aria-current={current("/", path === "/")}>{current("/", path === "/") && <span class="proto-nav__pill" aria-hidden="true"></span>}Overview</a>

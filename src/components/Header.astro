@@ -15,9 +15,9 @@ const l = t(lang);
 ---
 
 <header class="site-header wrap">
-  <a class="site-header__brand" href={homeHref}>
+  <a class="site-header__brand" href={homeHref} data-report-home="brand">
     <span class="site-header__mark" aria-hidden="true"></span>
-    <span class="site-header__report">{homeLabel}</span>
+    <span class="site-header__report" data-report-home-label>{homeLabel}</span>
   </a>
   {alternates.length > 1 && (
     <div class="site-header__tools">

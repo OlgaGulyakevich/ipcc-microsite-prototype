@@ -11,7 +11,7 @@ const { youtubeId, title, seed, lang, videoLang } = Astro.props;
 const l = t(lang);
 ---
 
-<div class="video" data-video={youtubeId} data-video-title={title}>
+<div class="video" data-video={youtubeId} data-video-title={title} data-video-failed={l.videoFailed} data-video-retry={l.tryAgain} data-video-youtube={l.watchOnYoutube}>
   <div class="video__frame">
     <div class="video__poster"><Cover seed={`${seed}-video`} width={1280} height={720} /></div>
     <a class="video__play" href={`https://www.youtube.com/watch?v=${youtubeId}`} data-video-play>
@@ -19,19 +19,49 @@ const l = t(lang);
       <span class="visually-hidden">{l.playVideo}: <span lang={videoLang === lang ? undefined : videoLang}>{title}</span></span>
     </a>
   </div>
-  <p class="video__title" lang={videoLang === lang ? undefined : videoLang} aria-hidden="true">{title}</p>
-  <p class="video__note">{l.videoNote}</p>
+  <div class="video__text">
+    <p class="video__title" lang={videoLang === lang ? undefined : videoLang} aria-hidden="true">{title}</p>
+    <p class="video__note">{l.videoNote}</p>
+    {/* Error: filled by the script when the player has not loaded in time. The live region is in the page from the start, so the message is announced. */}
+    <div class="video__status" aria-live="polite" data-video-status></div>
+  </div>
 </div>
 
 <script>
-  const handlePlay = (event: MouseEvent): void => {
-    const link = event.currentTarget;
-    if (!(link instanceof HTMLAnchorElement)) return;
-    const box = link.closest<HTMLElement>("[data-video]");
-    const id = box?.dataset["video"];
-    if (!box || !id || !/^[\w-]{11}$/.test(id)) return;
-    event.preventDefault();
-    if (box.dataset["state"]) return; // a second press while the player loads does nothing
+  // A player that has not loaded in 10 s is taken as failed (YouTube blocked, offline): the poster comes
+  // back with a message, a way to try again and the video on YouTube. An iframe has no error event for
+  // a blocked address, so time is the only signal; a late load still wins and plays.
+  const LOAD_TIMEOUT_MS = 10_000;
+
+  const showError = (box: HTMLElement, link: HTMLAnchorElement): void => {
+    box.dataset["state"] = "error";
+    box.querySelector(".video__frame")?.removeAttribute("aria-busy");
+    box.querySelector("iframe")?.remove();
+    link.removeAttribute("aria-disabled");
+    const status = box.querySelector<HTMLElement>("[data-video-status]");
+    if (!status) return;
+    const message = document.createElement("p");
+    message.textContent = box.dataset["videoFailed"] ?? "";
+    const actions = document.createElement("p");
+    actions.className = "video__actions";
+    const retry = document.createElement("button");
+    retry.type = "button";
+    retry.className = "button button--secondary";
+    retry.textContent = box.dataset["videoRetry"] ?? "Try again";
+    retry.addEventListener("click", () => {
+      status.replaceChildren();
+      load(box, link);
+    });
+    const away = document.createElement("a");
+    away.className = "button button--ghost";
+    away.href = link.href;
+    away.textContent = box.dataset["videoYoutube"] ?? "Watch on YouTube";
+    actions.append(retry, away);
+    status.replaceChildren(message, actions);
+  };
+
+  const load = (box: HTMLElement, link: HTMLAnchorElement): void => {
+    const id = box.dataset["video"] ?? "";
     const frame = document.createElement("iframe");
     frame.src = `https://www.youtube-nocookie.com/embed/${encodeURIComponent(id)}?autoplay=1&rel=0`;
     frame.title = box.dataset["videoTitle"] ?? "Video";
@@ -40,10 +70,15 @@ const l = t(lang);
     // Loading: the poster and the button stay while the player loads underneath, unseen; an empty
     // frame for a second or more would read as broken. The player shows itself on load and takes the focus.
     const holder = link.parentElement;
+    const timer = window.setTimeout(() => {
+      if (box.dataset["state"] === "loading") showError(box, link);
+    }, LOAD_TIMEOUT_MS);
     frame.addEventListener(
       "load",
       () => {
+        window.clearTimeout(timer);
         box.dataset["state"] = "playing";
+        box.querySelector("[data-video-status]")?.replaceChildren();
         holder?.removeAttribute("aria-busy");
         holder?.querySelector(".video__poster")?.remove();
         link.remove();
@@ -55,6 +90,18 @@ const l = t(lang);
     holder?.setAttribute("aria-busy", "true");
     link.setAttribute("aria-disabled", "true");
     holder?.append(frame);
+  };
+
+  const handlePlay = (event: MouseEvent): void => {
+    const link = event.currentTarget;
+    if (!(link instanceof HTMLAnchorElement)) return;
+    const box = link.closest<HTMLElement>("[data-video]");
+    const id = box?.dataset["video"];
+    if (!box || !id || !/^[\w-]{11}$/.test(id)) return;
+    event.preventDefault();
+    if (box.dataset["state"] === "loading" || box.dataset["state"] === "playing") return; // a second press while the player loads does nothing
+    box.querySelector("[data-video-status]")?.replaceChildren();
+    load(box, link);
   };
 
   document.querySelectorAll<HTMLAnchorElement>("[data-video-play]").forEach((link) => {

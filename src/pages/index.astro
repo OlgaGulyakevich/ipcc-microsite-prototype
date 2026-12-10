@@ -2,17 +2,17 @@
 import { withBase } from "../lib/base.ts";
 import { getCollection } from "astro:content";
 import Base from "../layouts/Base.astro";
-import Icon from "../components/Icon.astro";
 import { chapterHref, chapterSlug, chaptersFor, reportHref, reportLangs } from "../lib/content.ts";
 import { LANG_NAMES } from "../lib/i18n.ts";
 
 const ORDER = ["wg1", "wg2", "cities"];
 const reports = (await getCollection("reports")).sort((a, b) => ORDER.indexOf(a.data.code) - ORDER.indexOf(b.data.code));
-// What each direction is for, in one line: the reviewer compares ideas, not decoration.
+// What each direction is for, in one line: the reviewer compares ideas, not decoration. The type line
+// is set in the direction's own faces, so the cards differ in the one thing a screenshot this small hides.
 const DIRECTIONS = {
-  a: { name: "A · Editorial", idea: "For long reading. A serif page on a sheet, quiet navigation, the statement first." },
-  b: { name: "B · Data first", idea: "For people who scan numbers. Figures lead, dense contents, tabular digits." },
-  c: { name: "C · Cover first", idea: "For a wide audience on phones. A strong cover, short blocks, large type." },
+  a: { name: "A · Editorial", idea: "For long reading. A serif page on a sheet, quiet navigation, the statement first.", type: "Source Serif 4 · IBM Plex Mono" },
+  b: { name: "B · Data first", idea: "For people who scan numbers. The headline figures beside the statement, dense contents, tabular digits.", type: "IBM Plex Sans · IBM Plex Mono" },
+  c: { name: "C · Cover first", idea: "For a wide audience on phones. A strong cover, short blocks, large type.", type: "Roboto Condensed · Manrope" },
 } as const;
 const items = await Promise.all(
   reports.map(async (report) => ({ report, chapter: (await chaptersFor(report.data.code, "en"))[0] })),
@@ -29,47 +29,53 @@ const wg1Chapter = withBase("/en/wg1/chapter-1/");
   alternates={[{ lang: "en", href: withBase("/") }]}
 >
   <main id="main" class="wrap overview">
-    <header class="overview__head">
-      <p class="kicker">For the IPCC report microsites consultancy</p>
-      <h1>One template, three report themes</h1>
-      <p class="overview__lead">The same pages and components, themed per report. Each report has a home page and a sample chapter; the dark bar at the top brings you back here.</p>
-      <p><a class="button button--primary" href={reportHref("en", "wg1")} data-press="large">Start with report A <Icon name="arrow" /></a></p>
-    </header>
+    {/* The three reports come right under the title and its lead, so the choice is on the first screen.
+        No button picks one for the reviewer: three equal ways in. */}
+    <div class="overview__top">
+      <header class="overview__head">
+        <h1>One template, three report themes</h1>
+        <p class="overview__lead">The same pages and components, themed per report. Each report has a home page and a sample chapter.</p>
+      </header>
 
-    <section aria-labelledby="h-reports">
-      <h2 id="h-reports" class="visually-hidden">Three reports, three themes</h2>
-      <ol class="directions">
-        {items.map(({ report, chapter }) => (
-          <li>
-            <article class="direction" data-press="surface">
-              <div class="direction__shot">
-                <img
-                  src={withBase(`/previews/${report.data.code}@1x.webp`)}
-                  srcset={`${withBase(`/previews/${report.data.code}@1x.webp`)} 720w, ${withBase(`/previews/${report.data.code}@2x.webp`)} 1440w`}
-                  sizes="(min-width: 64rem) 30vw, 100vw"
-                  alt=""
-                  width="720"
-                  height="480"
-                  loading="eager"
-                  decoding="async"
-                />
-              </div>
-              <div class="direction__body">
-                <p class="label">{DIRECTIONS[report.data.direction].name}</p>
-                <h3 class="direction__title">
-                  <a class="card__link" href={reportHref("en", report.data.code)}>{report.data.kicker}: {report.data.title}</a>
-                </h3>
-                <p class="direction__idea">{DIRECTIONS[report.data.direction].idea}</p>
-                <ul class="direction__links">
-                  {chapter && <li><a href={chapterHref("en", report.data.code, chapterSlug(chapter))}>Sample chapter<span class="visually-hidden">: {chapter.data.title}</span></a></li>}
-                  <li><span class="meta">{reportLangs(report).map((code) => LANG_NAMES[code]).join(" · ")}</span></li>
-                </ul>
-              </div>
-            </article>
-          </li>
-        ))}
-      </ol>
-    </section>
+      <section class="overview__reports" aria-labelledby="h-reports">
+        <h2 id="h-reports" class="visually-hidden">Three reports, three themes</h2>
+        <ol class="directions">
+          {items.map(({ report, chapter }) => (
+            <li>
+              <article class={`direction direction--${report.data.direction}`} data-press="surface">
+                <div class="direction__shot">
+                  <img
+                    src={withBase(`/previews/${report.data.code}@1x.webp`)}
+                    srcset={`${withBase(`/previews/${report.data.code}@1x.webp`)} 720w, ${withBase(`/previews/${report.data.code}@2x.webp`)} 1440w`}
+                    sizes="(min-width: 64rem) 30vw, 100vw"
+                    alt=""
+                    width="720"
+                    height="480"
+                    loading="eager"
+                    decoding="async"
+                  />
+                </div>
+                <div class="direction__body">
+                  <p class="label">{DIRECTIONS[report.data.direction].name}</p>
+                  <h3 class="direction__title">
+                    <a class="card__link" href={reportHref("en", report.data.code)}>{report.data.title}</a>
+                  </h3>
+                  <p class="direction__idea">{DIRECTIONS[report.data.direction].idea}</p>
+                  <p class="direction__type" aria-hidden="true">{DIRECTIONS[report.data.direction].type}</p>
+                  <ul class="direction__links">
+                    {chapter && <li><a href={chapterHref("en", report.data.code, chapterSlug(chapter))}>Sample chapter<span class="visually-hidden">: {chapter.data.title}</span></a></li>}
+                    {reportLangs(report).length > 1 && reportLangs(report).filter((code) => code !== "en").map((code) => (
+                      <li><a href={reportHref(code, report.data.code)} hreflang={code} lang={code}>{LANG_NAMES[code]}</a></li>
+                    ))}
+                    <li><span class="meta">{report.data.cycle}</span></li>
+                  </ul>
+                </div>
+              </article>
+            </li>
+          ))}
+        </ol>
+      </section>
+    </div>
 
     <section class="section try" aria-labelledby="h-try">
       <div class="section__head"><h2 id="h-try">What to try</h2><p class="label">Two minutes</p></div>

@@ -87,10 +87,24 @@
   --dur-small-out: 140ms; /* exit about 20% faster than entry (motion.md §4) */
   --dur-dialog: 240ms;
 
+  /* Emissions scenarios, very low to very high, in the hues IPCC gives them (teal, navy, orange, red,
+     dark red), darkened for a light page. Neighbours differ in lightness, not only in hue (Impeccable,
+     10.12.2026: three of five stood at one lightness), and each has its name beside it, so colour is
+     never the only cue. Every one clears 3:1 against every theme's sheet and surface (checked 10.12.2026). */
+  --chart-ssp-1: #0e7f99;
+  --chart-ssp-2: #173c66;
+  --chart-ssp-3: #c46f12;
+  --chart-ssp-4: #a81f26;
+  --chart-ssp-5: #6e1417;
+
   --focus-ring: 2px solid var(--accent);
   --focus-offset: 3px;
 }
 
 @media (min-width: 48rem) {
   :root { --gutter: 2rem; }
+}
+/* Phone: the lead one step smaller, so a line holds about 30 characters, not 24 (craft-review 10.12.2026). */
+@media (max-width: 39.99rem) {
+  :root { --lead-size: 1.375rem; --lead-leading: calc(var(--u) * 8); }
 }

@@ -3,7 +3,8 @@
  * Card: one component, three variants. The whole card is clickable, but there is exactly one
  * link inside, with a clear name; its ::after covers the card (clickable-card recipe).
  *   download  - file icon, title, size and page count
- *   statement - big number or short thesis, small chart, confidence, link to the chapter section
+ *   statement - big number or short thesis, confidence, and the link to the chapter section on the
+ *               code's line, so every card ends the same way, with or without a link
  *   chapter   - line diagram on a plate, number, title, [OPEN] mark on hover and focus
  */
 import Icon from "./Icon.astro";
@@ -22,7 +23,7 @@ type StatementProps = Base & {
   text: string;
   href?: string | undefined;
   confidence?: Confidence | undefined;
-  stat?: { value: string; unit: string; label: string; series?: number[] | undefined; seriesLabel?: string | undefined } | undefined;
+  stat?: { value: string; unit: string; label: string; series?: number[] | undefined; seriesLabel?: string | undefined; quoteRepeatsLabel?: boolean | undefined } | undefined;
 };
 
 type ChapterProps = Base & {
@@ -74,21 +75,24 @@ const ICON = { pdf: "pdf", figures: "figures", slides: "slides" } as const;
           <span class="card__stat-unit">{props.stat.unit}</span>
         </p>
         <Heading class="card__stat-label">{props.stat.label}</Heading>
-        <blockquote class="card__quote"><p>{props.text}</p></blockquote>
+        {/* The quote stays when it adds a range, a period or a caveat; when it only repeats the label, the number stands alone (its code still leads to the full sentence). */}
+        {props.stat.quoteRepeatsLabel ? <p class="visually-hidden">{props.text}</p> : <blockquote class="card__quote"><p>{props.text}</p></blockquote>}
       </>
     ) : (
       <blockquote class="card__thesis"><p>{props.text}</p></blockquote>
     )}
     <p class="card__foot">
-      <span class="label">SPM {props.code}</span>
-      {props.confidence && <ConfidenceLabel level={props.confidence} />}
+      <span class="card__source">
+        <span class="label">SPM {props.code}</span>
+        {props.confidence && <ConfidenceLabel level={props.confidence} />}
+      </span>
+      {props.href && (
+        <a class="card__link card__action" href={props.href}>
+          {l.openSection}<span class="visually-hidden">: SPM {props.code}</span>
+          <Icon name="arrow" />
+        </a>
+      )}
     </p>
-    {props.href && (
-      <a class="card__link card__action" href={props.href}>
-        {l.openSection}<span class="visually-hidden">: SPM {props.code}</span>
-        <Icon name="arrow" />
-      </a>
-    )}
   </article>
 )}
 

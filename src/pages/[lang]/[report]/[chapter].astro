@@ -1,12 +1,11 @@
 ---
 import { getCollection, getEntry, render } from "astro:content";
 import Base from "../../../layouts/Base.astro";
-import Card from "../../../components/Card.astro";
 import Toc from "../../../components/Toc.astro";
 import Lightbox from "../../../components/Lightbox.astro";
 import TermLookup from "../../../components/TermLookup.astro";
 import Icon from "../../../components/Icon.astro";
-import { t, type Lang } from "../../../lib/i18n.ts";
+import { formatBytes, t, type Lang } from "../../../lib/i18n.ts";
 import { typo } from "../../../lib/typo.ts";
 import { chapterHref, chapterSlug, ogPath, reportHref } from "../../../lib/content.ts";
 
@@ -34,6 +33,15 @@ glossary.sort((a, b) => usedTerms.indexOf(a.data.id) - usedTerms.indexOf(b.data.
 
 // Chapters exist in English only: no official translation of chapter text, so no other language.
 const alternates = [{ lang, href: chapterHref(lang, c.report, chapterSlug(chapter)) }];
+// A reader who came from the French or Russian home (?from=fr) goes back there, not to the English one:
+// the script below swaps the address and the words of every way back. Only languages the report has.
+const homes = Object.fromEntries(
+  r.translations.map((tr) => [
+    tr.lang,
+    { href: reportHref(tr.lang, c.report), title: tr.title, back: t(tr.lang).reportHome, brand: `${r.cycle} · ${tr.title}` },
+  ]),
+);
+const pdf = c.pdf;
 ---
 
 <Base
@@ -47,18 +55,24 @@ const alternates = [{ lang, href: chapterHref(lang, c.report, chapterSlug(chapte
   homeLabel={`${r.cycle} · ${r.title}`}
 >
   <div class="chapter wrap">
-    <Toc lang={lang} headings={sections} />
     <main id="main">
-      <article>
+      <article class="chapter__article" data-homes={JSON.stringify(homes)}>
+        {/* The title comes first on every width; the contents follow it (folded on a phone, where the
+            pill at the bottom also leads through the sections) and stand in the left column on a wide screen. */}
         <header class="chapter__head">
-          <p class="kicker"><a href={reportHref(lang, c.report)}>{r.title}</a> · {l.chapter} {c.number}</p>
+          <p class="kicker">{l.chapter} {c.number}</p>
           <h1>{c.title}</h1>
-          <p class="sample-note">{c.sampleNote}</p>
-          <div class="chapter__pdf">
-            <p class="label">{l.pdfOfChapter}</p>
-            <Card variant="download" lang={lang} download={c.pdf} headingLevel="h2" />
-          </div>
+          <p class="sample-note"><span class="sample-note__label label">{l.note}</span> {c.sampleNote}</p>
         </header>
+        <div class="chapter__aside">
+          <Toc lang={lang} headings={sections} />
+          {/* The PDF is the whole source document, not this chapter: said so, and kept beside the contents. */}
+          <p class="chapter__source">
+            <span class="label">{l.chapterSource}</span>
+            <a href={pdf.href} hreflang={pdf.lang}>{pdf.title}</a>
+            <span class="meta">PDF, {formatBytes(pdf.sizeBytes, lang)}, {pdf.pages} {l.pages}</span>
+          </p>
+        </div>
         <div class="prose">
           <Content />
         </div>
@@ -78,9 +92,9 @@ const alternates = [{ lang, href: chapterHref(lang, c.report, chapterSlug(chapte
             </dl>
           </section>
         )}
-        <p class="section">
-          <a class="button button--secondary" href={reportHref(lang, c.report)}>
-            {l.reportHome}: {r.title}
+        <p class="section chapter__back">
+          <a class="button button--secondary" href={reportHref(lang, c.report)} data-report-home="button">
+            <span data-report-home-label>{l.reportHome}: {r.title}</span>
             <Icon name="arrow" />
           </a>
         </p>
@@ -92,3 +106,23 @@ const alternates = [{ lang, href: chapterHref(lang, c.report, chapterSlug(chapte
     <TermLookup lang={lang} />
   </Fragment>
 </Base>
+
+<script>
+  // The way back follows the language the reader came from (?from=fr): the header's report link and
+  // the button at the end. Without the script both lead to the English home, which always exists.
+  const article = document.querySelector<HTMLElement>("[data-homes]");
+  const from = new URLSearchParams(location.search).get("from");
+  type Home = { href: string; title: string; back: string; brand: string };
+  const homes = JSON.parse(article?.dataset["homes"] ?? "{}") as Record<string, Home | undefined>;
+  const home = from ? homes[from] : undefined;
+  if (from && home) {
+    document.querySelectorAll<HTMLAnchorElement>("[data-report-home]").forEach((link) => {
+      link.href = home.href;
+      link.hreflang = from;
+      const words = link.querySelector<HTMLElement>("[data-report-home-label]");
+      if (!words) return;
+      words.lang = from;
+      words.textContent = link.dataset["reportHome"] === "button" ? `${home.back}: ${home.title}` : home.brand;
+    });
+  }
+</script>

@@ -33,7 +33,7 @@ type Og = { file: string; kicker: string; title: string; seed: string; direction
 const reports = Object.fromEntries(
   readdirSync("src/content/reports").map((f) => {
     const r = JSON.parse(readFileSync(join("src/content/reports", f), "utf-8")) as {
-      code: string; title: string; kicker: string; coverSeed: string; direction: keyof typeof THEMES;
+      code: string; cycle: string; title: string; kicker: string; coverSeed: string; direction: keyof typeof THEMES;
       translations?: { lang: string; title: string }[];
     };
     return [r.code, r];
@@ -47,13 +47,16 @@ const chapterTitle = (report: string): string => {
 };
 
 const ogPages: Og[] = [
-  { file: "home", kicker: "Prototype", title: "One template, a theme per report", seed: "home", direction: "a" },
+  { file: "home", kicker: "Unofficial prototype", title: "One template, three report themes", seed: "home", direction: "a" },
   { file: "ui-kit", kicker: "Template", title: "UI kit: components and states", seed: "ui-kit", direction: "a" },
 ];
+// A share image travels without the page around it, so it carries the prototype mark and, for the AR6
+// text under an AR7 name, the cycle as the page shows it ("AR7 sample", craft-review 10.12.2026).
 for (const r of Object.values(reports)) {
-  ogPages.push({ file: `en--${r.code}`, kicker: r.kicker, title: r.title, seed: r.coverSeed, direction: r.direction });
-  for (const tr of r.translations ?? []) ogPages.push({ file: `${tr.lang}--${r.code}`, kicker: r.kicker, title: tr.title, seed: r.coverSeed, direction: r.direction });
-  ogPages.push({ file: `en--${r.code}--chapter-1`, kicker: `${r.title} · Chapter 1`, title: chapterTitle(r.code), seed: r.coverSeed, direction: r.direction });
+  const mark = `Unofficial prototype · ${r.cycle}`;
+  ogPages.push({ file: `en--${r.code}`, kicker: `${mark} · ${r.kicker}`, title: r.title, seed: r.coverSeed, direction: r.direction });
+  for (const tr of r.translations ?? []) ogPages.push({ file: `${tr.lang}--${r.code}`, kicker: `${mark} · ${r.kicker}`, title: tr.title, seed: r.coverSeed, direction: r.direction });
+  ogPages.push({ file: `en--${r.code}--chapter-1`, kicker: `${mark} · ${r.title} · Chapter 1`, title: chapterTitle(r.code), seed: r.coverSeed, direction: r.direction });
 }
 
 const esc = (s: string): string => s.replace(/&/g, "&amp;").replace(/</g, "&lt;");

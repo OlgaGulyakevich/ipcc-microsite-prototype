@@ -116,6 +116,8 @@ export const statementSchema = z
         label: z.string(),
         series: z.array(z.number()).min(2).optional(),
         seriesLabel: z.string().optional(),
+        /** The quote under the number only repeats its label: the card shows the number alone. */
+        quoteRepeatsLabel: z.boolean().optional(),
       })
       .optional(),
     chapterAnchor: z.string().optional(),

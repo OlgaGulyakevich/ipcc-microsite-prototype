@@ -13,17 +13,36 @@
   --cover-line: color-mix(in oklab, var(--ink) 22%, transparent);
   --cover-accent: var(--accent);
 }
-.hero__cover svg { inline-size: 100%; block-size: 100%; }
-.hero__text { display: grid; gap: var(--space-3); align-content: end; }
-.hero__statement { margin: 0; max-inline-size: 40ch; }
-[data-direction="b"] .hero__statement,
-[data-direction="c"] .hero__statement { max-inline-size: 52ch; }
+/* The drawing fills whatever box the theme gives the cover (slice), and never sets the box's height itself. */
+.hero__cover svg { position: absolute; inset: 0; inline-size: 100%; block-size: 100%; }
+.hero__text { display: grid; gap: var(--space-3); align-content: end; justify-items: start; }
+/* The statement's measure is counted in its own size: 30em of a 28px lead is about 60 characters a line
+   (craft-review 10.12.2026: 40ch in a narrow column held 27). */
+.hero__statement { margin: 0; max-inline-size: 30em; }
 .hero__statement p { font-size: var(--lead-size); line-height: var(--lead-leading); }
-.hero__source { margin-block-start: var(--space-2); }
+/* Source and confidence on one line under the statement: the code says where, the dots how sure. */
+.hero__source { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-1) var(--space-3); margin-block-start: var(--space-2); font-size: var(--small-size); line-height: var(--small-leading); }
+/* The first screen leads into the report: the chapter and the main PDF, as buttons. */
+.hero__actions { display: flex; flex-wrap: wrap; gap: var(--space-1) var(--space-2); }
+.hero__actions .button svg { inline-size: 18px; block-size: 18px; }
 
 .cover-line { fill: none; stroke: var(--cover-line); stroke-width: 1.5; }
 .cover-accent { fill: none; stroke: var(--cover-accent); stroke-width: 3; }
 .cover-dot { fill: var(--cover-accent); }
+
+/* The source of a section's statements: a quiet line in sentence case, not a second heading in capitals. */
+.section__source { font-size: var(--small-size); line-height: var(--small-leading); max-inline-size: var(--measure); }
+/* What SPM and the dots mean, once, under the first cards that use them. */
+.confidence-key { margin-block-start: var(--space-3); max-inline-size: var(--measure); font-size: var(--small-size); line-height: var(--small-leading); }
+
+/* ---------- Report home: the lead (hero and statements), then the reading row ---------- */
+.report__lead { display: grid; grid-template-columns: minmax(0, 1fr); }
+/* The chapter takes two thirds, the files the last one: the row is full, not one card and a gap. */
+.read-row { display: grid; gap: 0 var(--space-6); grid-template-columns: minmax(0, 1fr); }
+.read-row .card-grid:not(:has(.card--chapter)) { grid-template-columns: minmax(0, 1fr); }
+@media (min-width: 64rem) {
+  .read-row:has(> :nth-child(2)) { grid-template-columns: minmax(0, 8fr) minmax(0, 4fr); align-items: start; }
+}
 
 /* ---------- Cards: one component, three variants ---------- */
 .card-grid {
@@ -100,18 +119,33 @@
 .card__stat-label { font-family: var(--font-text); font-size: var(--text-size); line-height: var(--text-leading); font-weight: 600; letter-spacing: 0; text-wrap: balance; } /* what the number means: read second, so it is ink, not grey */
 .card__quote { margin: 0; font-size: var(--small-size); line-height: var(--small-leading); color: var(--ink-2); }
 .card__thesis { margin: 0; font-family: var(--font-display); font-size: var(--text-size); line-height: var(--text-leading); }
-/* The card's action reads as one: the report colour and an arrow, apart from the "SPM A.1.2" label above it. */
-.card__action { display: inline-flex; align-items: center; gap: 4px; justify-self: start; color: var(--accent); font-size: var(--small-size); line-height: var(--small-leading); font-weight: 600; text-decoration: none; }
+/* The card's action ends the code's line (Impeccable, 10.12.2026: below it, it was the quietest thing on the
+   card, and a card without a link kept an empty row). The report colour and an arrow; the whole card is its target. */
+.card__action { display: inline-flex; align-items: center; gap: 4px; margin-inline-start: auto; color: var(--accent); font-size: var(--small-size); line-height: var(--small-leading); font-weight: 600; text-decoration: none; white-space: nowrap; }
 .card__action svg { inline-size: 16px; block-size: 16px; }
-.card__foot { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-1) var(--space-2); margin: auto 0 0; padding-block-start: var(--space-1); }
+/* Code and confidence on the left, wrapping inside their own cell; the action holds the first line on
+   the right, so in a row of cards every code and every action stand on one line. */
+.card__foot { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: start; gap: var(--space-1) var(--space-2); margin: auto 0 0; padding-block-start: var(--space-1); }
+.card__source { display: flex; flex-wrap: wrap; align-items: center; gap: var(--u) var(--space-2); padding-block-start: 2px; } /* 2px: the 20px code sits on the 24px action's line */
+/* Narrow cards (two in a grid under 56rem, a phone): the action takes its own line under the code, so
+   the confidence words never break in two beside it. Same for every card in the grid, so rows still align. */
+@container stat-grid (max-width: 56rem) {
+  .card__foot { grid-template-columns: minmax(0, 1fr); }
+  .card__action { margin-inline-start: 0; justify-self: start; }
+}
+/* Three in a row are as narrow as two under 56rem until the grid is 80rem wide. */
+@container stat-grid (max-width: 80rem) {
+  .stat-grid:has(> li:nth-child(3):last-child) .card__foot { grid-template-columns: minmax(0, 1fr); }
+  .stat-grid:has(> li:nth-child(3):last-child) .card__action { margin-inline-start: 0; justify-self: start; }
+}
 
-/* Cards in a row share their rows: number, what it means, quote, code, action. Each row is as tall as
-   its tallest cell in the row, so a unit that wraps or a missing confidence level never shifts the
-   neighbours. Five rows per card; the space between cards stays the grid's own gap. */
+/* Cards in a row share their rows: number, what it means, quote, and the line of code and action. Each
+   row is as tall as its tallest cell in the row, so a unit that wraps or a missing quote never shifts
+   the neighbours. Four rows per card; the space between cards stays the grid's own gap. */
 @supports (grid-template-rows: subgrid) {
   .stat-grid > li,
   .stat-grid > li > .card--statement {
-    grid-row: span 5;
+    grid-row: span 4;
     display: grid;
     grid-template-rows: subgrid;
     row-gap: var(--space-2);
@@ -121,7 +155,6 @@
   .card--statement > .card__quote { grid-row: 3; }
   .card--statement > .card__thesis { grid-row: 1 / 4; }
   .card--statement > .card__foot { grid-row: 4; margin: 0; align-self: start; }
-  .card--statement > .card__action { grid-row: 5; align-self: start; }
 }
 
 /* Confidence: words first, the dots only repeat them (colour is never the only cue). */
@@ -226,18 +259,36 @@
 }
 
 /* ---------- Chapter page ---------- */
-.chapter {
+.chapter { padding-block: var(--space-5) 0; }
+/* The title first in the markup and on a phone; on a wide screen the contents and the source take the
+   left column beside it, and stay in view while the text scrolls. */
+.chapter__article {
   display: grid;
   /* minmax(0, …): a wide table or chart scrolls inside its own box, it never widens the page */
   grid-template-columns: minmax(0, 1fr);
-  gap: var(--space-4) var(--space-6);
-  padding-block: var(--space-5) 0;
+  column-gap: var(--space-6);
 }
+.chapter__head { display: grid; gap: var(--space-3); max-inline-size: var(--measure); padding-block-end: var(--space-4); }
+.chapter__aside { display: grid; gap: var(--space-3); align-content: start; padding-block-end: var(--space-5); }
 @media (min-width: 64rem) {
-  .chapter { grid-template-columns: 14rem minmax(0, 1fr); }
+  .chapter__article { grid-template-columns: 14rem minmax(0, 1fr); }
+  .chapter__article > * { grid-column: 2; }
+  .chapter__article > .chapter__aside {
+    grid-column: 1;
+    grid-row: 1 / span 4;
+    position: sticky;
+    inset-block-start: var(--space-4);
+    align-self: start;
+    padding-block-end: 0;
+  }
+  .chapter__head { padding-block-end: var(--space-5); }
 }
-.chapter__head { display: grid; gap: var(--space-3); max-inline-size: var(--measure); padding-block-end: var(--space-5); }
-.chapter__pdf { max-inline-size: 28rem; }
+/* The source document: a label, its name as a link, and what the file is. */
+.chapter__source { display: grid; gap: var(--u); font-size: var(--small-size); line-height: var(--small-leading); max-inline-size: 28rem; }
+.chapter__source .meta { font-size: var(--label-size); line-height: var(--label-leading); }
+@media (max-width: 63.99rem) {
+  .chapter__source { padding-block-start: var(--space-2); border-block-start: 1px solid var(--line); }
+}
 
 .prose { max-inline-size: var(--measure); }
 .prose h2 { margin-block: var(--space-6) var(--space-3); scroll-margin-block-start: var(--space-4); }
@@ -261,7 +312,35 @@ em.calibrated { font-style: italic; }
 
 /* ---------- On this page: lines with the active section marked ---------- */
 .toc { font-size: var(--small-size); line-height: var(--small-leading); }
-.toc__title { margin-block-end: var(--space-2); }
+/* The summary reads as the label it was, with a chevron that says it folds. */
+.toc__title {
+  display: flex;
+  align-items: center;
+  gap: var(--space-1);
+  inline-size: fit-content;
+  min-block-size: 44px;
+  cursor: pointer;
+  list-style: none;
+  user-select: none;
+}
+.toc__title::-webkit-details-marker { display: none; }
+.toc__title::after {
+  content: "";
+  inline-size: 7px;
+  block-size: 7px;
+  border-inline-end: 1.5px solid currentColor;
+  border-block-end: 1.5px solid currentColor;
+  rotate: 45deg;
+  translate: 0 -2px;
+}
+.toc__fold[open] > .toc__title::after { rotate: -135deg; translate: 0 2px; }
+.toc__fold[open] > .toc__title { margin-block-end: var(--space-1); }
+.toc__title:focus-visible { outline: var(--focus-ring); outline-offset: 2px; }
+@media (max-width: 63.99rem) {
+  .toc__fold { border-block: 1px solid var(--line); }
+  .toc__title { inline-size: 100%; justify-content: space-between; }
+  .toc__fold[open] { padding-block-end: var(--space-2); }
+}
 .toc ol { list-style: none; margin: 0; padding: 0; display: grid; }
 .toc a {
   display: grid;
@@ -273,6 +352,12 @@ em.calibrated { font-style: italic; }
   color: var(--ink-2);
   text-decoration: none;
 }
+@media (max-width: 63.99rem), (pointer: coarse) {
+  .toc a { min-block-size: 44px; }
+}
+/* The semibold width is held from the start by an invisible copy, so marking a section never rewraps it. */
+.toc a > span { display: grid; }
+.toc a > span::after { content: attr(data-text); block-size: 0; overflow: hidden; visibility: hidden; font-weight: 600; }
 .toc a::before {
   content: "";
   justify-self: start;
@@ -288,29 +373,29 @@ em.calibrated { font-style: italic; }
   .toc a:hover { color: var(--ink); }
 }
 /* The current section, as on Devouring Details: the report colour and a step to the right, the
-   line reaching out to meet it. No change of weight, so the line never rewraps or grows wider. */
-.toc a[aria-current="true"] { color: var(--accent); }
+   line reaching out to meet it, and semibold as a cue that is not colour (Impeccable, 10.12.2026). */
+.toc a[aria-current="true"] { color: var(--accent); font-weight: 600; }
 .toc a[aria-current="true"]::before { transform: none; }
 .toc a[aria-current="true"] > span { translate: 8px 0; }
 @media (prefers-reduced-motion: reduce) {
   .toc[data-ready] a::before, .toc[data-ready] a > span { transition: none; }
   .toc a[aria-current="true"] > span { translate: none; }
 }
-@media (min-width: 64rem) {
-  .toc { position: sticky; inset-block-start: var(--space-4); align-self: start; }
-}
+/* Not sticky itself: the column around it (.chapter__aside) sticks. A sticky list inside a sticky column
+   slid down over the source line at the end of the page (Olga, 10.12.2026). */
 .toc__progress { margin-block-start: var(--space-3); }
 
 /* ---------- Page haze: the text melts into the bottom edge of the screen ---------- */
-/* A gradient to the sheet and a light blur behind a mask (edge-fade): content scrolls out of a
-   haze instead of meeting a hard edge. 2px, not more: a large blur is the costly part. On a wide
-   screen theme A's sheet is a card with margins, so the haze keeps to the sheet. */
+/* A gradient to the sheet (edge-fade): content scrolls out of a haze instead of meeting a hard edge.
+   No blur (10.12.2026): it softened the line being read, 104 px of an 844 px phone screen under the pill.
+   Now 32 px, and under the pill only as tall as the pill's own band. On a wide screen theme A's
+   sheet is a card with margins, so the haze keeps to the sheet. */
 .page-haze {
   position: fixed;
   inset-inline: 0;
   inset-block-end: 0;
   z-index: 15;
-  block-size: calc(var(--haze-size, 56px) + env(safe-area-inset-bottom));
+  block-size: calc(var(--haze-size, 32px) + env(safe-area-inset-bottom));
   /* 15 stops on smoothstep (edge-fade §4): two stops left a faint line where the haze begins */
   background: linear-gradient(
     to bottom,
@@ -330,20 +415,17 @@ em.calibrated { font-style: italic; }
     color-mix(in oklab, var(--sheet) 99%, transparent) 78.9%,
     color-mix(in oklab, var(--sheet) 100%, transparent) 85%
   );
-  -webkit-backdrop-filter: blur(2px);
-  backdrop-filter: blur(2px);
-  mask-image: linear-gradient(to bottom, transparent, #000 60%);
   pointer-events: none;
 }
 @media (max-width: 63.99rem) {
-  body:has([data-reader-bar]) .page-haze { --haze-size: 104px; } /* the pill sits inside it */
+  body:has([data-reader-bar][data-visible]) .page-haze { --haze-size: 64px; } /* the pill sits in its lower half */
 }
 @media (min-width: 64rem) {
-  .page-haze { --haze-size: 64px; }
+  .page-haze { --haze-size: 40px; }
   [data-direction="a"] .page-haze { inset-inline: calc(var(--gutter) + 1px); }
 }
 /* The last lines of every page can be scrolled clear of the haze. */
-.site-footer { padding-block-end: calc(var(--space-5) + 64px); }
+.site-footer { padding-block-end: calc(var(--space-5) + 40px); }
 
 /* ---------- Reader pill: the current section at the bottom, phones and tablets ---------- */
 .reader-bar,
@@ -355,7 +437,7 @@ em.calibrated { font-style: italic; }
     inset-inline: 0;
     inset-block-end: 0;
     z-index: 20;
-    padding: var(--space-5) var(--gutter) calc(var(--space-2) + env(safe-area-inset-bottom));
+    padding: 0 var(--gutter) calc(var(--space-2) + env(safe-area-inset-bottom));
     pointer-events: none;
     opacity: 0;
     translate: 0 8px;
@@ -457,7 +539,7 @@ em.calibrated { font-style: italic; }
   .reader-menu a[aria-current="true"]::before { content: ""; flex: none; inline-size: 8px; block-size: 8px; border-radius: 50%; background: currentColor; }
   .reader-menu a:focus-visible { outline: var(--focus-ring); outline-offset: -2px; }
   /* The last lines of the page stay readable above the pill. */
-  body:has([data-reader-bar]) .site-footer { padding-block-end: calc(104px + env(safe-area-inset-bottom)); }
+  body:has([data-reader-bar]) .site-footer { padding-block-end: calc(88px + env(safe-area-inset-bottom)); }
 }
 @media (max-width: 63.99rem) and (hover: hover) and (pointer: fine) {
   .reader-menu a:hover { background: var(--surface); color: var(--ink); }
@@ -487,13 +569,29 @@ em.calibrated { font-style: italic; }
 /* A press on the chart opens it full screen (Lightbox.astro): the cursor says "see it larger", not
    "go somewhere". Only with the script; without it the press does nothing. */
 [data-js] .figure__frame { cursor: zoom-in; }
-.figure__caption { margin-block-start: var(--space-2); font-size: var(--small-size); line-height: var(--small-leading); }
+.figure__caption { margin-block-start: var(--space-2); font-size: var(--small-size); line-height: var(--small-leading); max-inline-size: var(--measure); } /* the measure in the caption's own 16px */
+/* Touch has no zoom cursor: the frame says it opens larger, in words. */
+.figure__frame { position: relative; }
+@media (hover: none) {
+  [data-js] .figure__frame::after {
+    content: attr(data-enlarge);
+    position: absolute;
+    inset-block-start: var(--space-1);
+    inset-inline-end: var(--space-1);
+    padding: 2px var(--space-1);
+    border-radius: var(--radius-s);
+    background: var(--surface);
+    color: var(--ink-2);
+    font: 500 var(--label-size) / var(--label-leading) var(--font-label);
+    pointer-events: none;
+  }
+}
 .figure__credit { display: block; margin-block-start: var(--space-1); color: var(--ink-2); }
 .figure__actions { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-1); margin-block-start: var(--space-2); }
 .figure__actions .meta { font-size: var(--small-size); line-height: var(--small-leading); }
 
 .chart { inline-size: 100%; block-size: auto; }
-/* A chart with a narrow layout (figure 1.2): the frame is its container and shows one of the two.
+/* A chart with a narrow layout (figure 1.3): the frame is its container and shows one of the two.
    Inline SVG paints with the page, so the frame needs no reserved ratio. The lightbox keeps the wide one. */
 .chart--narrow { display: none; }
 .figure__frame:has(.chart--narrow) { container-type: inline-size; aspect-ratio: auto; }
@@ -502,7 +600,7 @@ em.calibrated { font-style: italic; }
   .chart--narrow { display: block; }
 }
 .chart .chart-grid { stroke: var(--line); stroke-width: 1; }
-.chart .chart-axis { fill: var(--ink-2); font: 14px var(--font-label); }
+.chart .chart-axis { fill: var(--ink-2); font: 13px var(--font-label); } /* 13, the label step: 14 beside 13 read as a step that missed */
 .chart .chart-value { fill: var(--ink); font: 600 15px var(--font-text); }
 .chart .chart-bar { fill: var(--chart-bar); }
 .chart .chart-range { stroke: var(--ink); stroke-width: 1.5; }
@@ -510,11 +608,11 @@ em.calibrated { font-style: italic; }
 .chart .chart-name { fill: var(--ink); font: 15px var(--font-text); }
 .chart .chart-axis--strong { fill: var(--ink); }
 .chart .chart-threshold { stroke: var(--ink-2); stroke-width: 1; stroke-dasharray: 4 4; }
-.chart .f-ssp-1 { fill: #08758d; }
-.chart .f-ssp-2 { fill: #173c66; }
-.chart .f-ssp-3 { fill: #a85805; }
-.chart .f-ssp-4 { fill: #c81d25; }
-.chart .f-ssp-5 { fill: #7a1518; }
+.chart .f-ssp-1 { fill: var(--chart-ssp-1); }
+.chart .f-ssp-2 { fill: var(--chart-ssp-2); }
+.chart .f-ssp-3 { fill: var(--chart-ssp-3); }
+.chart .f-ssp-4 { fill: var(--chart-ssp-4); }
+.chart .f-ssp-5 { fill: var(--chart-ssp-5); }
 
 /* Segmented control on native radios */
 .seg { border: 0; margin: var(--space-2) 0 0; padding: 0; min-inline-size: 0; }
@@ -551,7 +649,11 @@ em.calibrated { font-style: italic; }
 .data-table__code { margin-inline-start: var(--u); color: var(--ink-2); font: 500 0.8125rem / 1 var(--font-label); }
 /* The numbers of a summary figure, on demand (Puckett, Refining Presscut). */
 .figure__data { margin-block-start: var(--space-2); }
-.figure__data > summary { inline-size: fit-content; cursor: pointer; color: var(--ink-2); font: 500 var(--label-size) / var(--label-leading) var(--font-label); }
+/* The disclosure keeps its triangle (a list item); its padding makes the target 32 px, 44 on touch. */
+.figure__data > summary { inline-size: fit-content; padding-block: 6px; cursor: pointer; color: var(--ink-2); font: 500 var(--label-size) / var(--label-leading) var(--font-label); }
+@media (pointer: coarse), (max-width: 39.99rem) {
+  .figure__data > summary { padding-block: 12px; }
+}
 .figure__data[open] > summary { margin-block-end: var(--space-1); }
 .figure__data > summary:focus-visible { outline: var(--focus-ring); outline-offset: 2px; }
 
@@ -603,10 +705,11 @@ em.calibrated { font-style: italic; }
 .lookup { display: grid; }
 .lookup > * { grid-area: 1 / 1; margin: 0; }
 .prose .lookup > p { margin: 0; }
-.lookup__text { transition: opacity var(--dur-small) var(--ease-out), filter var(--dur-small) var(--ease-out); }
+.lookup__text { transition: opacity var(--dur-small) var(--ease-out); }
 .lookup__layer { position: relative; z-index: 1; pointer-events: none; margin: 0; } /* above the faded paragraph: opacity and filter lift it into a layer of its own, which would cover the Back button */
 .lookup__ghost, .lookup__copy { visibility: hidden; }
-.lookup[data-open="true"] .lookup__text { opacity: 0.25; filter: blur(3px); }
+/* The paragraph steps back without a blur (Impeccable, 10.12.2026: blurred, the line being read went soft). */
+.lookup[data-open="true"] .lookup__text { opacity: 0.2; }
 .lookup[data-open="true"] .lookup__copy { visibility: visible; }
 .lookup__definition { color: var(--ink); }
 .lookup__definition > span { opacity: 0; animation: lookup-type 200ms var(--ease-out) forwards; }
@@ -646,7 +749,6 @@ em.calibrated { font-style: italic; }
 .lookup[data-closing="true"] .lookup__layer { opacity: 0; transition: opacity 120ms var(--ease-out); }
 @keyframes lookup-type { from { opacity: 0; filter: blur(2px); } to { opacity: 1; filter: none; } }
 @media (prefers-reduced-motion: reduce) {
-  .lookup[data-open="true"] .lookup__text { filter: none; }
   .lookup__definition > span { animation: none; opacity: 1; }
   .fig-ref__card { scale: 1; transition-property: opacity; }
 }
@@ -762,12 +864,17 @@ em.calibrated { font-style: italic; }
 .video { gap: var(--space-1); }
 .video__frame { margin-block-end: var(--space-1); }
 
-/* Files and video share a row: a narrow column of files beside the player, not one card and a gap. */
-.media-row { display: grid; gap: 0 var(--space-6); }
-.media-row .card-grid { grid-template-columns: minmax(0, 1fr); }
+/* Wide screens: the player takes two thirds, its title, note and any error stand beside it. */
 @media (min-width: 64rem) {
-  .media-row { grid-template-columns: minmax(0, 4fr) minmax(0, 8fr); align-items: start; }
+  .video { grid-template-columns: minmax(0, 8fr) minmax(0, 4fr); column-gap: var(--space-6); align-items: start; }
+  .video__frame { margin-block-end: 0; }
 }
+.video__text { display: grid; gap: var(--space-1); align-content: start; }
+/* Failed to load: the message in the page's ink, with a way to try again and the video on YouTube. */
+.video__status:empty { display: none; }
+.video__status { display: grid; gap: var(--space-2); margin-block-start: var(--space-2); padding: var(--space-2) var(--space-3); border-radius: var(--radius-m); background: var(--surface); font-size: var(--small-size); line-height: var(--small-leading); }
+.video__actions { display: flex; flex-wrap: wrap; gap: var(--space-1); }
+.video[data-state="error"] .video__icon { opacity: 1; }
 
 /* ---------- Prototype bar: notice and the way around the prototype ----------
    Fixed colours, not theme tokens: it belongs to the prototype, not to any report theme.
@@ -789,6 +896,10 @@ em.calibrated { font-style: italic; }
   .proto-bar__inner { grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: var(--space-3); }
 }
 .proto-bar__note { margin: 0; color: var(--frame-ink-2); } /* IBM Plex Mono: no tracking */
+/* Phone: the notice in one line (the whole sentence is in every footer). */
+@media (max-width: 39.99rem) {
+  .proto-bar__long { display: none; }
+}
 /* Tabs: the reports sit on one track, the current tab is filled. Overview and UI kit stand apart,
    each behind a rule, so the bar reads as "where am I" and not as a line of text. */
 .proto-nav { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-1) var(--space-2); }
@@ -802,7 +913,10 @@ em.calibrated { font-style: italic; }
   .proto-nav__label { display: none; }
   .proto-nav__track { flex: 1; }
   .proto-nav__track li { flex: 1; display: flex; }
-  .proto-nav__track .proto-nav__tab { flex: 1; justify-content: center; padding-inline: 4px; }
+  /* A longer word (a translated label) wraps inside its tab instead of pushing the last one off screen. */
+  .proto-nav__track .proto-nav__tab { flex: 1; min-inline-size: 0; justify-content: center; padding-inline: 4px; white-space: normal; text-align: center; line-height: 1rem; }
+  /* Targets a thumb can hit: 44 px, the track's 2 px padding included. */
+  .proto-nav__track .proto-nav__tab { min-block-size: 40px; }
   .proto-nav__end { padding: 0; border: 0; }
   /* the tab's padding would push its text off the edge the notice above keeps */
   .proto-nav > .proto-nav__tab { margin-inline-start: -10px; }
@@ -821,6 +935,10 @@ em.calibrated { font-style: italic; }
   white-space: nowrap;
 }
 .proto-nav > .proto-nav__tab { min-block-size: 32px; }
+@media (max-width: 39.99rem) {
+  .proto-nav > .proto-nav__tab,
+  .proto-nav__end .proto-nav__tab { min-block-size: 44px; }
+}
 .proto-nav__tab[aria-current] { color: var(--frame-ground); }
 /* Without the script: the current tab's own ground. */
 .proto-nav__pill {
@@ -942,11 +1060,17 @@ html:not([data-js]) .switcher { display: none; }
 .switcher select:focus-visible { outline: 2px solid var(--frame-ink); outline-offset: 2px; }
 
 /* ---------- Overview (site home): what this is, three reports, what to try ---------- */
-.overview__head { display: grid; gap: var(--space-3); justify-items: start; padding-block: var(--space-7) var(--space-6); max-inline-size: 46rem; }
+/* The choice is the point of the page, so it is on the first screen, right under the title on a phone and a
+   wide screen alike (craft-review 10.12.2026: at 1440 only the tops of the cards showed). */
+.overview__top { display: grid; gap: var(--space-5); padding-block: var(--space-6) 0; }
+.overview__head { display: grid; gap: var(--space-3); justify-items: start; max-inline-size: 46rem; }
+/* Wide screens: title and lead share one row, so the three reports start high on the first screen. */
+@media (min-width: 64rem) {
+  .overview__head { max-inline-size: none; grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); align-items: end; column-gap: var(--space-6); }
+}
 .overview__head h1 { text-wrap: balance; }
 .overview__head p { margin: 0; }
 .overview__lead { font-size: var(--lead-size); line-height: var(--lead-leading); color: var(--ink-2); text-wrap: pretty; }
-.overview__head .button svg { inline-size: 18px; block-size: 18px; }
 
 .directions { display: grid; gap: var(--space-3); list-style: none; margin: 0; padding: 0; grid-template-columns: minmax(0, 1fr); }
 @media (min-width: 48rem) and (max-width: 63.99rem) {
@@ -979,11 +1103,19 @@ html:not([data-js]) .switcher { display: none; }
   background: var(--sheet);
 }
 .direction__shot img { display: block; inline-size: 100%; block-size: 100%; object-fit: cover; object-position: top; }
-.direction__body { display: grid; gap: var(--space-1); grid-template-rows: auto auto auto 1fr; padding: var(--space-3) var(--space-2) var(--space-2); }
+.direction__body { display: grid; gap: var(--space-1); grid-template-rows: auto auto auto auto 1fr; padding: var(--space-3) var(--space-2) var(--space-2); }
 .direction__body p { margin: 0; }
 .direction__title { font-size: var(--text-size); line-height: var(--text-leading); font-weight: 600; letter-spacing: 0; text-wrap: balance; }
-.direction__idea { color: var(--ink-2); font-size: var(--small-size); line-height: var(--small-leading); }
-.direction__links { align-self: end; display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-1) var(--space-2); list-style: none; margin: var(--space-1) 0 0; padding: 0; font-size: var(--small-size); line-height: var(--small-leading); }
+/* What the direction is for is the reason to choose it: ink, not the quietest line on the card. */
+.direction__idea { color: var(--ink); font-size: var(--small-size); line-height: var(--small-leading); }
+/* The direction's own faces, set in them: what the small screenshot cannot show. */
+.direction__type { padding-block-start: var(--space-1); color: var(--ink-2); font-size: var(--small-size); line-height: var(--small-leading); }
+.direction--a .direction__type { font-family: var(--pair-serif-text); }
+.direction--b .direction__type { font-family: var(--pair-plex-text); }
+.direction--c .direction__type { font-family: var(--pair-city-display); font-weight: 700; }
+.direction__links { align-self: end; display: flex; flex-wrap: wrap; align-items: center; gap: 0 var(--space-2); list-style: none; margin: var(--space-1) 0 0; padding: 0; font-size: var(--small-size); line-height: var(--small-leading); }
+/* Each link is a 44 px row for a thumb; the card's own link covers the rest of the card. */
+.direction__links a { display: inline-flex; align-items: center; min-block-size: 44px; }
 
 .try__list { display: grid; gap: var(--space-2); margin: 0; padding: 0; list-style: none; counter-reset: try; max-inline-size: 46rem; }
 .try__list li { display: grid; grid-template-columns: var(--space-4) minmax(0, 1fr); gap: 2px var(--space-1); counter-increment: try; }
@@ -992,8 +1124,8 @@ html:not([data-js]) .switcher { display: none; }
 
 /* ---------- Overview entrance: once per visit, in reading order ----------
    One lead and its support (motion.md §4: an even stagger is forbidden, the lead travels further
-   and longer). The title leads: 16px and 600ms. The kicker above it is a label: it only fades, with
-   the title. The lead text and the button support it: 8px, 120ms apart. The three reports follow,
+   and longer). The title leads: 16px and 600ms. The lead text supports it: 8px, 120ms after. The
+   kicker and the button went on 10.12.2026 (craft-review). The three reports follow,
    12px, 120ms apart (a landing page steps 100-150ms on a 0.5-0.6s entrance). Each comes out of a
    light blur (Paco's site arrives line by line the same way). About 1.1s in all; the prototype strip
    and the header do not move, the notice is there from the first frame. No JS: no entrance.
@@ -1002,14 +1134,12 @@ html:not([data-js]) .switcher { display: none; }
 @keyframes overview-fade { from { opacity: 0; } }
 @media (prefers-reduced-motion: no-preference) {
   [data-entrance] :is(.overview__head > *, .directions > li) { animation: overview-arrive 520ms var(--ease-out) backwards; }
-  [data-entrance] .overview__head > :nth-child(1) { animation-name: overview-fade; animation-duration: 400ms; }
-  [data-entrance] .overview__head > :nth-child(2) { --arrive-from: 16px; animation-duration: 600ms; }
-  [data-entrance] .overview__head > :nth-child(3) { animation-delay: 120ms; }
-  [data-entrance] .overview__head > :nth-child(4) { animation-delay: 240ms; }
+  [data-entrance] .overview__head > :nth-child(1) { --arrive-from: 16px; animation-duration: 600ms; }
+  [data-entrance] .overview__head > :nth-child(2) { animation-delay: 120ms; }
   [data-entrance] .directions > li { --arrive-from: 12px; animation-duration: 560ms; }
-  [data-entrance] .directions > li:nth-child(1) { animation-delay: 360ms; }
-  [data-entrance] .directions > li:nth-child(2) { animation-delay: 480ms; }
-  [data-entrance] .directions > li:nth-child(3) { animation-delay: 600ms; }
+  [data-entrance] .directions > li:nth-child(1) { animation-delay: 240ms; }
+  [data-entrance] .directions > li:nth-child(2) { animation-delay: 360ms; }
+  [data-entrance] .directions > li:nth-child(3) { animation-delay: 480ms; }
 }
 /* Reduced motion: softened, not removed. Only the fade, quicker, and all together: the scene
    collapses, with no delays (motion.md §9). Before, the 80ms steps stayed under this setting. */

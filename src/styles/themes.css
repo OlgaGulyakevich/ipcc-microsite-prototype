@@ -19,7 +19,7 @@
   --backdrop: #eaecf1;
   --sheet: #fbfcfd;
   --surface: #f3f4f9;
-  --surface-hover: #e5e8ee;
+  --surface-hover: #eaecf1; /* the backdrop's step: four neutrals in all, with --line */
   --ink: #23232e;
   --ink-2: #4c4c58;
   --line: #dbdee4;
@@ -48,7 +48,7 @@
   --backdrop: #ffffff;
   --sheet: #ffffff;
   --surface: #f3f4f9;
-  --surface-hover: #e5e8ee;
+  --surface-hover: #eaecf1;
   --ink: #23232e;
   --ink-2: #4c4c58;
   --line: #dbdee4;
@@ -80,7 +80,7 @@
   --backdrop: #f6f7fb;
   --sheet: #f6f7fb;
   --surface: #eaecf1;
-  --surface-hover: #e0e3e9;
+  --surface-hover: #e1e4ea;
   --ink: #23232e;
   --ink-2: #4c4c58;
   --line: #dbdee4;
@@ -122,27 +122,40 @@
   }
 }
 
+/* A: the statement leads the first screen, text on the left and the cover on the right, on a phone a low
+   band after the text (craft-review 10.12.2026: the cover took 7/12 on the left and the statement ran 27
+   characters a line; on a phone the statement started at y=640).
+   The cover is decorative (aria-hidden, nothing to focus), so ordering it is visual only. */
 [data-direction="a"] .hero {
   grid-template-columns: minmax(0, 1fr);
+  padding-block-start: var(--space-5);
+}
+[data-direction="a"] .hero__cover {
+  order: 1;
+  aspect-ratio: 3 / 1;
+  border-radius: var(--radius-m);
 }
 @media (min-width: 64rem) {
   [data-direction="a"] .hero {
+    /* 7 to 5 (Olga, 10.12.2026: at 8 to 3 the cover read as a strip, and the Russian title ran one line
+       across the page). The text column now wraps "Физическая научная основа" in two lines and keeps
+       the statement at about 50 characters a line. */
     grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
-    /* Centre, not end: a French or Russian title runs a line longer, and an end-aligned cover
-       dropped with it, leaving the top left empty. Centred, the spare height splits evenly. */
-    align-items: center;
+    column-gap: var(--space-5);
+    /* Stretch: the cover is as tall as the text beside it, whatever the language makes of the title
+       (a French or Russian title runs a line longer). */
+    align-items: stretch;
+    padding-block-start: var(--space-6);
   }
-  [data-direction="a"] .hero__cover { order: 0; }
-}
-[data-direction="a"] .hero__cover {
-  aspect-ratio: 4 / 3;
-  border-radius: var(--radius-m);
+  [data-direction="a"] .hero__cover { aspect-ratio: auto; min-block-size: 20rem; }
 }
 [data-direction="a"] .hero__statement p {
   font-family: var(--font-display);
   font-size: var(--lead-size);
   line-height: var(--lead-leading);
 }
+/* A: cards are the plate of the chapter card, one material with it, apart from the sheet. */
+[data-direction="a"] .card:not(.card--chapter) { background: var(--surface); border-color: transparent; }
 
 /* A: on a wide card the number and what it means read as one line, the meaning beside the figure
    with its last line on the figure's baseline. The grid's width decides (container query): two
@@ -155,22 +168,59 @@
     [data-direction="a"] .card--statement:has(> .card__stat) { grid-template-columns: auto minmax(0, 1fr); column-gap: var(--space-3); }
     [data-direction="a"] .card--statement > .card__stat { grid-row: 1 / 3; grid-column: 1; align-self: last baseline; }
     [data-direction="a"] .card--statement > .card__stat-label { grid-row: 1 / 3; grid-column: 2; align-self: last baseline; }
-    [data-direction="a"] .card--statement > :is(.card__quote, .card__foot, .card__action) { grid-column: 1 / -1; }
+    [data-direction="a"] .card--statement > :is(.card__quote, .card__foot) { grid-column: 1 / -1; }
   }
 }
 
 /* ---------- B: numbers lead ---------- */
+/* The first screen holds the statement and the four headline numbers beside it (craft-review
+   10.12.2026: "data first", and not one number on the first screen). The numbers keep the 2 × 2 grid
+   the comment always promised; a row of four at 190 px broke the ranges mid-bracket. */
 [data-direction="b"] .hero {
   grid-template-columns: minmax(0, 1fr);
-  padding-block: var(--space-5) var(--space-4);
+  padding-block: var(--space-4) 0;
 }
 [data-direction="b"] .hero__cover {
   aspect-ratio: 16 / 3;
   border-radius: var(--radius-s);
 }
+/* Wide screens: the cover is a band over both columns (Olga, 10.12.2026: an 8 : 1 strip in the left
+   column read as a leftover), the statement and the numbers side by side under it. The hero spans both
+   columns as a subgrid: its cover takes the first row, its text the left cell of the second; the
+   statements take the right cell, over the hero's empty half. */
+@media (min-width: 64rem) {
+  [data-direction="b"] .report__lead {
+    grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+    grid-template-rows: auto auto;
+    column-gap: var(--space-6);
+    align-items: start;
+  }
+  [data-direction="b"] .hero {
+    grid-column: 1 / -1;
+    grid-row: 1 / 3;
+    grid-template-columns: subgrid;
+    grid-template-rows: subgrid;
+    row-gap: var(--space-4);
+  }
+  [data-direction="b"] .hero__cover { grid-column: 1 / -1; grid-row: 1; aspect-ratio: 6 / 1; }
+  [data-direction="b"] .hero__text { grid-column: 1; grid-row: 2; align-self: start; align-content: start; }
+  /* The numbers column runs longer than the statement: the statement and its buttons stay in view
+     beside the numbers while they scroll, instead of leaving an empty column (Olga, 10.12.2026).
+     Only where the screen is tall enough to hold the whole block. */
+  @media (min-height: 46rem) {
+    [data-direction="b"] .hero__text { position: sticky; inset-block-start: var(--space-4); }
+  }
+  [data-direction="b"] .report__statements { grid-column: 2; grid-row: 2; padding-block-start: 0; }
+  [data-direction="b"] .report__statements .section__head { margin-block-end: var(--space-2); }
+  [data-direction="b"] .report__statements h2 { font-size: var(--text-size); line-height: var(--text-leading); }
+}
 [data-direction="b"] .hero__statement {
   border-inline-start: 3px solid var(--accent);
   padding-inline-start: var(--space-3);
+}
+@media (max-width: 39.99rem) {
+  /* On a phone the statement keeps about 40 characters a line: one step smaller, a narrower indent. */
+  [data-direction="b"] .hero__statement { padding-inline-start: var(--space-2); }
 }
 [data-direction="b"] .stat-grid {
   gap: 1px;
@@ -184,13 +234,12 @@
   border-radius: 0;
   background: var(--sheet);
 }
-/* B reads like a table of numbers: four statements stand in one row when there is room. */
-@media (min-width: 64rem) {
-  [data-direction="b"] .stat-grid:has(> li:nth-child(4):last-child) { grid-template-columns: repeat(4, minmax(0, 1fr)); }
-}
 [data-direction="b"] .card__stat-value { color: var(--accent); }
-/* B: the statement steps back so the numbers below lead */
+/* B: the statement steps back so the numbers beside it lead */
 [data-direction="b"] .hero__statement p { font-size: var(--text-size); line-height: var(--text-leading); }
+@media (max-width: 39.99rem) {
+  [data-direction="b"] .hero__statement p { font-size: var(--small-size); line-height: var(--small-leading); }
+}
 [data-direction="b"] .toc { --toc-dense: 1; }
 
 /* ---------- C: the cover leads ---------- */
@@ -199,9 +248,12 @@
   padding: var(--space-3) 0 0; /* the rounded cover stands clear of the header rule, not glued to it */
   gap: 0;
 }
+/* The cover leads but no longer fills the first screen (craft-review 10.12.2026: on a phone the title sat
+   at the edge under the haze, at 1440 × 900 the statement was below the fold): 44 % of the screen at
+   most, and the text card rides up over its lower part. */
 [data-direction="c"] .hero__cover {
   aspect-ratio: auto;
-  min-block-size: min(72svh, 40rem);
+  min-block-size: min(44svh, 26rem);
   border-radius: 28px; /* the header sits above it now, so all four corners are rounded */
   margin-inline: calc(var(--gutter) * -1);
   --cover-bg: var(--accent);
@@ -209,7 +261,7 @@
   --cover-accent: #ffffff;
 }
 [data-direction="c"] .hero__text {
-  margin-block-start: calc(var(--space-7) * -2);
+  margin-block-start: calc(var(--space-6) * -1);
   position: relative;
   padding: var(--space-4) var(--space-3);
   background: var(--sheet);
@@ -221,6 +273,7 @@
   [data-direction="c"] .hero__text {
     max-inline-size: 46rem;
     margin-inline-start: var(--space-6);
+    margin-block-start: calc(var(--space-7) * -1.5);
   }
 }
 [data-direction="c"] h1,

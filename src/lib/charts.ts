@@ -25,7 +25,7 @@ const FILE_STYLE = `
   .chart-value { fill: #1b2230; font: 600 15px "IBM Plex Sans", Arial, sans-serif; }
   .chart-bar { fill: #2367a1; }
   .chart-range { stroke: #1b2230; stroke-width: 1.5; }
-  .f-ssp-1 { fill: #08758d; } .f-ssp-2 { fill: #173c66; } .f-ssp-3 { fill: #a85805; } .f-ssp-4 { fill: #c81d25; } .f-ssp-5 { fill: #7a1518; }
+  .f-ssp-1 { fill: #0e7f99; } .f-ssp-2 { fill: #173c66; } .f-ssp-3 { fill: #c46f12; } .f-ssp-4 { fill: #a81f26; } .f-ssp-5 { fill: #6e1417; } /* the values of --chart-ssp-* in tokens.css: a file cannot read them */
   .chart-name { fill: #1b2230; font: 15px "IBM Plex Sans", Arial, sans-serif; }
   .chart-axis--strong { fill: #1b2230; }
   .chart-threshold { stroke: #4a5361; stroke-width: 1; stroke-dasharray: 4 4; }
@@ -42,7 +42,7 @@ const open = (mode: Mode, title: string, extraHeight = 0): string => {
   return head;
 };
 
-// Figures 1.1, 1.3 and the Cities cost chart, in the language of figure 1.2 (07.12.2026): one row per
+// Figures 1.1, 1.2 and the Cities cost chart, in the language of figure 1.3 (07.12.2026; renumbered in text order 10.12.2026): one row per
 // value, as a table. The name on the left, the best estimate right-aligned with its very likely range
 // under it, a bar with the range drawn over its end. No grid: the scale is written once in the head,
 // 0 and the top. The unit once, in the head, not after every number ("3.7 mm" three times before).

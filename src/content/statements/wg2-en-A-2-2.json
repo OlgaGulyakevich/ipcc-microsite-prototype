@@ -6,7 +6,8 @@
   "stat": {
     "value": "3.3–3.6",
     "unit": "billion people",
-    "label": "live in contexts highly vulnerable to climate change"
+    "label": "live in contexts highly vulnerable to climate change",
+    "quoteRepeatsLabel": true
   },
   "chapterAnchor": "vulnerability",
   "source": {
