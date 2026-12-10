@@ -369,8 +369,10 @@ em.calibrated { font-style: italic; }
 }
 .toc[data-ready] a::before { transition: transform var(--dur-release-small) var(--ease-out); }
 .toc[data-ready] a > span { transition: translate var(--dur-release-small) var(--ease-out); }
+/* Hover answers in the report colour, a step softer than the current section, which is the full
+   accent and semibold (Olga, 10.12.2026: grey to ink read as no answer). The tick follows the colour. */
 @media (hover: hover) and (pointer: fine) {
-  .toc a:hover { color: var(--ink); }
+  .toc a:not([aria-current]):hover { color: color-mix(in oklab, var(--accent) 72%, var(--ink-2)); }
 }
 /* The current section, as on Devouring Details: the report colour and a step to the right, the
    line reaching out to meet it, and semibold as a cue that is not colour (Impeccable, 10.12.2026). */
@@ -381,8 +383,12 @@ em.calibrated { font-style: italic; }
   .toc[data-ready] a::before, .toc[data-ready] a > span { transition: none; }
   .toc a[aria-current="true"] > span { translate: none; }
 }
-/* Not sticky itself: the column around it (.chapter__aside) sticks. A sticky list inside a sticky column
-   slid down over the source line at the end of the page (Olga, 10.12.2026). */
+/* Wide screens: the contents stay on the left while the page scrolls. In a chapter the whole column
+   around them (.chapter__aside) sticks instead: a sticky list inside a sticky column slid down over the
+   source line at the end of the page (Olga, 10.12.2026). */
+@media (min-width: 64rem) {
+  .toc:not(.chapter__aside .toc) { position: sticky; inset-block-start: var(--space-4); align-self: start; }
+}
 .toc__progress { margin-block-start: var(--space-3); }
 
 /* ---------- Page haze: the text melts into the bottom edge of the screen ---------- */
