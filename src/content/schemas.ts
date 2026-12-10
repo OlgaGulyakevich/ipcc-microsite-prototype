@@ -89,6 +89,14 @@ export const reportSchema = z.object({
     lang: langSchema,
   }),
   downloads: z.array(downloadSchema).min(1),
+  /** The report's full list of chapters, beyond those built as pages: shown as rows that are not links,
+   *  so the chapter list is seen at its real length. `number` is left out for parts like the Atlas. */
+  outline: z
+    .object({
+      note: z.string().min(20, { error: "Say where the titles come from and that these chapters are not built." }),
+      chapters: z.array(z.object({ number: z.number().int().positive().optional(), title: z.string().min(3) })).min(1),
+    })
+    .optional(),
   translations: z
     .array(
       z.object({

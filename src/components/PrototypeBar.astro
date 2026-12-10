@@ -21,10 +21,13 @@ const path = withoutBase(Astro.url.pathname);
 const current = (href: string, isHere: boolean): "page" | "true" | undefined =>
   isHere ? (path === href ? "page" : "true") : undefined;
 
+// Tabs carry the theme's name, the same words as the cards on the overview (craft-persona 10.12.2026:
+// "A · WG I" mixed the theme's letter with an abbreviation a newcomer does not know). Which report wears
+// the theme is in each page's own header.
 const REPORTS = [
-  { href: "/en/wg1/", name: "A · WG I", here: /^\/[a-z]{2}\/wg1\//.test(path) },
-  { href: "/en/wg2/", name: "B · WG II", here: /^\/[a-z]{2}\/wg2\//.test(path) },
-  { href: "/en/cities/", name: "C · Cities", here: /^\/[a-z]{2}\/cities\//.test(path) },
+  { href: "/en/wg1/", letter: "A", name: "Editorial", here: /^\/[a-z]{2}\/wg1\//.test(path) },
+  { href: "/en/wg2/", letter: "B", name: "Data first", here: /^\/[a-z]{2}\/wg2\//.test(path) },
+  { href: "/en/cities/", letter: "C", name: "Cover first", here: /^\/[a-z]{2}\/cities\//.test(path) },
 ];
 ---
 
@@ -35,24 +38,24 @@ const REPORTS = [
       <nav class="proto-nav" aria-label="Prototype pages">
         <a class="proto-nav__tab" data-press="surface" href={withBase("/")} aria-current={current("/", path === "/")}>{current("/", path === "/") && <span class="proto-nav__pill" aria-hidden="true"></span>}Overview</a>
         <div class="proto-nav__group">
-          <span class="proto-nav__label" id="proto-reports" aria-hidden="true">Reports</span>
+          <span class="proto-nav__label" id="proto-reports" aria-hidden="true">Themes</span>
           <ul class="proto-nav__track" aria-labelledby="proto-reports">
             {REPORTS.map((report) => (
-              <li><a class="proto-nav__tab" data-press="surface" href={withBase(report.href)} aria-current={current(report.href, report.here)}>{current(report.href, report.here) && <span class="proto-nav__pill" aria-hidden="true"></span>}{report.name}</a></li>
+              <li><a class="proto-nav__tab" data-press="surface" href={withBase(report.href)} aria-current={current(report.href, report.here)}>{current(report.href, report.here) && <span class="proto-nav__pill" aria-hidden="true"></span>}<span class="proto-nav__letter">{report.letter}<span class="proto-nav__dot"> · </span></span>{report.name}</a></li>
             ))}
           </ul>
         </div>
-        <div class="proto-nav__end"><a class="proto-nav__tab" data-press="surface" href={withBase(direction === "a" ? "/ui-kit/" : `/ui-kit/?direction=${direction}`)} aria-current={current("/ui-kit/", path.startsWith("/ui-kit"))}>{current("/ui-kit/", path.startsWith("/ui-kit")) && <span class="proto-nav__pill" aria-hidden="true"></span>}UI kit</a></div>
+        <div class="proto-nav__end"><a class="proto-nav__tab" data-press="surface" href={withBase(direction === "a" ? "/ui-kit/" : `/ui-kit/?direction=${direction}`)} aria-current={current("/ui-kit/", path.startsWith("/ui-kit"))}>{current("/ui-kit/", path.startsWith("/ui-kit")) && <span class="proto-nav__pill" aria-hidden="true"></span>}Components</a></div>
       </nav>
       <div class="proto-nav proto-nav--copy" id="proto-nav-copy" aria-hidden="true" inert>
         <span class="proto-nav__tab">Overview</span>
         <div class="proto-nav__group">
-          <span class="proto-nav__label">Reports</span>
+          <span class="proto-nav__label">Themes</span>
           <ul class="proto-nav__track">
-            {REPORTS.map((report) => <li><span class="proto-nav__tab">{report.name}</span></li>)}
+            {REPORTS.map((report) => <li><span class="proto-nav__tab"><span class="proto-nav__letter">{report.letter}<span class="proto-nav__dot"> · </span></span>{report.name}</span></li>)}
           </ul>
         </div>
-        <div class="proto-nav__end"><span class="proto-nav__tab">UI kit</span></div>
+        <div class="proto-nav__end"><span class="proto-nav__tab">Components</span></div>
       </div>
     </div>
   </div>

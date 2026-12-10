@@ -37,6 +37,9 @@ const chapterLink = (anchor?: string): string | undefined =>
 const fromHere = (href: string): string => (lang === "en" ? href : `${href}?from=${lang}`);
 const firstChapterHref = firstChapter ? fromHere(chapterHref("en", r.code, chapterSlug(firstChapter))) : undefined;
 const mainPdf = downloads.find((d) => d.kind === "pdf");
+// With the full chapter list (outline), the first screen leads to the list, as the AR6 pages lead to the
+// report's parts: the reader looks for a topic, not for chapter 1.
+const chapterCount = chapters.length + (r.outline?.chapters.length ?? 0);
 const pageTitle = `${title}: ${r.kicker} (prototype)`;
 ---
 
@@ -70,7 +73,12 @@ const pageTitle = `${title}: ${r.kicker} (prototype)`;
           )}
           {(firstChapterHref || mainPdf) && (
             <p class="hero__actions">
-              {firstChapterHref && firstChapter && (
+              {chapterCount > 1 ? (
+                <a class="button button--primary hero__to-list" href="#h-chapters" data-press="large">
+                  {l.chapters} ({chapterCount})
+                  <Icon name="arrow" />
+                </a>
+              ) : firstChapterHref && firstChapter && (
                 <a class="button button--primary" href={firstChapterHref} hreflang={lang === "en" ? undefined : "en"} data-press="large">
                   {l.readChapter} {firstChapter.data.number}{lang !== "en" && <> ({l.inEnglish})</>}
                   <Icon name="arrow" />
@@ -134,6 +142,21 @@ const pageTitle = `${title}: ${r.kicker} (prototype)`;
               </li>
             ))}
           </ul>
+          {/* The rest of the report as rows: number and title, one line each, to scan for a topic. Not
+              links, because they are not built; the note under them says so and where the titles come from. */}
+          {r.outline && (
+            <>
+              <ol class="chapter-list" lang="en">
+                {r.outline.chapters.map((c) => (
+                  <li>
+                    <span class="chapter-list__number">{c.number ? String(c.number).padStart(2, "0") : ""}</span>
+                    <span class="chapter-list__title">{c.title}</span>
+                  </li>
+                ))}
+              </ol>
+              <p class="chapter-list__note meta" lang="en">{r.outline.note}</p>
+            </>
+          )}
         </section>
       )}
       {downloads.length > 0 && (

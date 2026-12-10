@@ -197,7 +197,10 @@ const FONTS_FOR: Record<Direction, string[]> = {
     <a class="skip-link" href="#main">{l.skip}</a>
     <PrototypeBar direction={direction} />
     <div class="sheet">
-      <Header lang={lang} homeHref={homeHref} homeLabel={homeLabel} alternates={alternates} />
+      {/* The overview is the prototype's own page, not a report site: the strip above already says
+          "prototype" and the title says what it is, so the report header would be a third caption and a
+          second link to the same page (craft-persona 10.12.2026). */}
+      {!isOverview && <Header lang={lang} homeHref={homeHref} homeLabel={homeLabel} alternates={alternates} />}
       <slot />
       {/* The footer reads in three steps (Olga, 10.12.2026: one column of prose with a heavy button above it):
           the notice, three short facts side by side, then the ways out as quiet links. */}
@@ -212,7 +215,7 @@ const FONTS_FOR: Record<Direction, string[]> = {
           {!isOverview && (
             <li><a href={withBase("/")}><span class="site-footer__arrow"><Icon name="arrow" /></span>Back to the overview</a></li>
           )}
-          <li><a href={kitHref}>UI kit in this theme</a></li>
+          <li><a href={kitHref}>Components in this theme</a></li>
         </ul>
       </footer>
     </div>

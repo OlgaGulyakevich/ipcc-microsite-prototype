@@ -67,7 +67,6 @@ const wg1Chapter = withBase("/en/wg1/chapter-1/");
                     {reportLangs(report).length > 1 && reportLangs(report).filter((code) => code !== "en").map((code) => (
                       <li><a href={reportHref(code, report.data.code)} hreflang={code} lang={code}>{LANG_NAMES[code]}</a></li>
                     ))}
-                    <li><span class="meta">{report.data.cycle}</span></li>
                   </ul>
                 </div>
               </article>
@@ -84,7 +83,7 @@ const wg1Chapter = withBase("/en/wg1/chapter-1/");
         <li><a href={`${wg1Chapter}#what-comes-next`}>Compare the five emissions scenarios</a><span class="meta">One bar each against the 1.5 and 2 °C goals; the numbers open on demand, in a native details element.</span></li>
         <li><a href={`${wg1Chapter}#observed-warming`}>Open a figure full screen</a><span class="meta">A native dialog: Escape closes it, focus returns, the PNG downloads in high resolution.</span></li>
         <li><a href={withBase("/fr/wg1/")}>Read report A in French or Russian</a><span class="meta">Only official IPCC translations, with the source named. Reports without one show no language switch.</span></li>
-        <li><a href={withBase("/ui-kit/")}>See every component and state in the UI kit</a><span class="meta">With a switch that restyles the kit in each report theme.</span></li>
+        <li><a href={withBase("/ui-kit/")}>See every component and its states</a><span class="meta">With a switch that restyles the page in each report theme.</span></li>
       </ol>
     </section>
   </main>

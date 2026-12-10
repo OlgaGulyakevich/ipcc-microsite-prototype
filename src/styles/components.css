@@ -44,6 +44,28 @@
   .read-row:has(> :nth-child(2)) { grid-template-columns: minmax(0, 8fr) minmax(0, 4fr); align-items: start; }
 }
 
+/* The chapters not built, as rows (wg1, from the AR6 list): a tabular number and the title, in two
+   columns read top to bottom on a wide screen. Grey, because they are not links; a hairline between rows. */
+.chapter-list { margin: var(--space-3) 0 0; padding: 0; list-style: none; columns: 1; column-gap: var(--space-5); }
+@media (min-width: 48rem) {
+  .chapter-list { columns: 2; }
+}
+.chapter-list li {
+  display: grid;
+  grid-template-columns: 2.5rem minmax(0, 1fr);
+  gap: var(--space-1);
+  break-inside: avoid;
+  padding-block: var(--space-1);
+  border-block-start: 1px solid var(--line);
+  color: var(--ink-2);
+  font-size: var(--small-size);
+  line-height: var(--small-leading);
+}
+.chapter-list__number { font-family: var(--font-label); font-size: var(--label-size); font-variant-numeric: tabular-nums; padding-block-start: 2px; }
+.chapter-list__note { margin-block-start: var(--space-2); font-size: var(--label-size); line-height: var(--label-leading); max-inline-size: var(--measure); }
+/* The jump to the list points down. */
+.hero__to-list svg { rotate: 90deg; }
+
 /* ---------- Cards: one component, three variants ---------- */
 .card-grid {
   display: grid;
@@ -925,10 +947,12 @@ em.calibrated { font-style: italic; }
   .proto-nav__track .proto-nav__tab { flex: 1; min-inline-size: 0; justify-content: center; padding-inline: 4px; white-space: normal; text-align: center; line-height: 1rem; }
   /* Targets a thumb can hit: 44 px, the track's 2 px padding included. */
   .proto-nav__track .proto-nav__tab { min-block-size: 40px; }
+  /* The theme's letter as a small label over its name: "B · Data first" broke between "Data" and
+     "first" at 390 px; stacked, every name keeps one line. The dot is only for the line on wide screens. */
+  .proto-nav__track .proto-nav__tab { flex-direction: column; gap: 0; padding-block: 2px; }
+  .proto-nav__letter { font-size: 0.6875rem; line-height: 0.875rem; letter-spacing: 0.08em; opacity: 0.72; }
+  .proto-nav__dot { display: none; }
   .proto-nav__end { padding: 0; border: 0; }
-  /* the tab's padding would push its text off the edge the notice above keeps */
-  .proto-nav > .proto-nav__tab { margin-inline-start: -10px; }
-  .proto-nav__end .proto-nav__tab { margin-inline-end: -10px; }
 }
 .proto-nav__label { font-size: 0.6875rem; letter-spacing: 0.08em; text-transform: uppercase; color: var(--frame-ink-3); }
 .proto-nav__track { display: flex; gap: 2px; margin: 0; padding: 2px; list-style: none; border: 1px solid rgb(255 255 255 / 0.12); border-radius: 8px; background: rgb(255 255 255 / 0.05); }

@@ -59,7 +59,7 @@ test("UI kit theme preview works from the keyboard and keeps the choice in the a
   await page.reload();
   await expect(page.getByRole("radio", { name: "B · Data first" })).toBeChecked();
   // a report keeps its own theme: the preview never follows the reader there
-  await page.getByRole("navigation", { name: "Prototype pages" }).getByRole("link", { name: "A · WG I" }).click();
+  await page.getByRole("navigation", { name: "Prototype pages" }).getByRole("link", { name: "A · Editorial" }).click();
   await expect(page.locator("html")).toHaveAttribute("data-direction", "a");
 });
 
@@ -187,7 +187,7 @@ test("tab strip: a mouse click moves the window to the new tab, on a report page
   await page.addInitScript(watchWindow);
   await page.goto("/en/wg1/");
   // a report page loads before its first frame: the window used to land there at once (07.12.2026)
-  await page.getByRole("navigation", { name: "Prototype pages" }).getByRole("link", { name: "B · WG II" }).click();
+  await page.getByRole("navigation", { name: "Prototype pages" }).getByRole("link", { name: "B · Data first" }).click();
   await expect(page).toHaveURL(/wg2/);
   await page.waitForTimeout(500);
   expect(await travelled(page)).toBe(true);
@@ -196,7 +196,7 @@ test("tab strip: a mouse click moves the window to the new tab, on a report page
 test("tab strip: a key press puts the window in place at once", async ({ page }) => {
   await page.addInitScript(watchWindow);
   await page.goto("/en/wg1/");
-  await page.getByRole("navigation", { name: "Prototype pages" }).getByRole("link", { name: "UI kit" }).focus();
+  await page.getByRole("navigation", { name: "Prototype pages" }).getByRole("link", { name: "Components" }).focus();
   await page.keyboard.press("Enter");
   await expect(page).toHaveURL(/ui-kit/);
   await page.waitForTimeout(500);

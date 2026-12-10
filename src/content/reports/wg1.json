@@ -23,6 +23,58 @@
       "pages": 32
     }
   ],
+  "outline": {
+    "note": "Chapters 2 to 12 and the Atlas carry the titles of the AR6 Working Group I report, so the list is seen at its real length. Only the sample chapter is built.",
+    "chapters": [
+      {
+        "number": 2,
+        "title": "Changing State of the Climate System"
+      },
+      {
+        "number": 3,
+        "title": "Human Influence on the Climate System"
+      },
+      {
+        "number": 4,
+        "title": "Future Global Climate: Scenario-based Projections and Near-term Information"
+      },
+      {
+        "number": 5,
+        "title": "Global Carbon and Other Biogeochemical Cycles and Feedbacks"
+      },
+      {
+        "number": 6,
+        "title": "Short-lived Climate Forcers"
+      },
+      {
+        "number": 7,
+        "title": "The Earth’s Energy Budget, Climate Feedbacks and Climate Sensitivity"
+      },
+      {
+        "number": 8,
+        "title": "Water Cycle Changes"
+      },
+      {
+        "number": 9,
+        "title": "Ocean, Cryosphere and Sea Level Change"
+      },
+      {
+        "number": 10,
+        "title": "Linking Global to Regional Climate Change"
+      },
+      {
+        "number": 11,
+        "title": "Weather and Climate Extreme Events in a Changing Climate"
+      },
+      {
+        "number": 12,
+        "title": "Climate Change Information for Regional Impact and for Risk Assessment"
+      },
+      {
+        "title": "Atlas"
+      }
+    ]
+  },
   "translations": [
     {
       "lang": "fr",
