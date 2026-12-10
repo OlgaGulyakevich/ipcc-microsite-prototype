@@ -1036,8 +1036,15 @@ em.calibrated { font-style: italic; }
   .proto-nav__end .proto-nav__tab { min-block-size: 44px; }
   /* On a phone the two page links stand alone in a row: in plain text they did not read as something to
      press (Olga, 10.12.2026). They take the frame of the theme track, so the strip has one kind of control. */
+  /* The same padding and border width on every one, the current one and the hidden copy the window is cut
+     from included: otherwise the copy's text stood off the tab's own (10.12.2026). Only the frame's colour
+     is withheld from the current page, which has the window. */
+  .proto-nav > .proto-nav__tab,
+  .proto-nav__end .proto-nav__tab { border: 1px solid transparent; padding-inline: var(--space-2); }
   .proto-nav > .proto-nav__tab:not([aria-current]),
-  .proto-nav__end .proto-nav__tab:not([aria-current]) { border: 1px solid rgb(255 255 255 / 0.12); background: rgb(255 255 255 / 0.05); padding-inline: var(--space-2); }
+  .proto-nav__end .proto-nav__tab:not([aria-current]) { border-color: rgb(255 255 255 / 0.12); background: rgb(255 255 255 / 0.05); }
+  .proto-nav--copy > .proto-nav__tab,
+  .proto-nav--copy .proto-nav__end .proto-nav__tab { border-color: transparent; background: none; }
 }
 .proto-nav__tab[aria-current] { color: var(--frame-ground); }
 /* On the components page: the theme the page is shown in. The window stays on Components (the page); the

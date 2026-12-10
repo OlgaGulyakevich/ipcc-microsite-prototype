@@ -79,27 +79,42 @@ const sampleFigures = { kind: "figures", title: "All figures, high resolution", 
 
     <section class="section" aria-labelledby="k-buttons">
       <div class="section__head"><h2 id="k-buttons">Buttons</h2><p class="label">Primary, secondary, outline</p></div>
-      {(["primary", "secondary", "ghost"] as const).map((variant) => (
-        <div class="kit-row">
-          {STATES.map((state) => (
-            <div class="kit-cell">
-              <button
-                class={`button button--${variant}`}
-                type="button"
-                data-press="large"
-                data-state={state}
-                aria-disabled={state === "disabled" ? "true" : undefined}
-                tabindex={state === "default" ? undefined : -1}
-              >
-                <Icon name="download" />
-                Download
-                <span class="visually-hidden">, {variant} button, {state} state example</span>
-              </button>
-              <span class="label">{state}</span>
-            </div>
-          ))}
-        </div>
-      ))}
+      {/* A table: the states named once across the top, the variants down the side, so every button is read
+          by its row and column (Olga, 10.12.2026: labels under wrapping buttons read as belonging to the
+          next one). It scrolls sideways on a phone. */}
+      <div class="table-wrap kit-states-wrap" tabindex="0" role="region" aria-label="Buttons in each state">
+        <table class="kit-states">
+          <thead>
+            <tr>
+              <td></td>
+              {STATES.map((state) => <th scope="col" class="label">{state}</th>)}
+            </tr>
+          </thead>
+          <tbody>
+            {([["primary", "Primary"], ["secondary", "Secondary"], ["ghost", "Outline"]] as const).map(([variant, name]) => (
+              <tr>
+                <th scope="row" class="label">{name}</th>
+                {STATES.map((state) => (
+                  <td>
+                    <button
+                      class={`button button--${variant}`}
+                      type="button"
+                      data-press="large"
+                      data-state={state}
+                      aria-disabled={state === "disabled" ? "true" : undefined}
+                      tabindex={state === "default" ? undefined : -1}
+                    >
+                      <Icon name="download" />
+                      Download
+                      <span class="visually-hidden">, {variant} button, {state} state example</span>
+                    </button>
+                  </td>
+                ))}
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
     </section>
 
     <section class="section" aria-labelledby="k-cards">
@@ -228,8 +243,11 @@ const sampleFigures = { kind: "figures", title: "All figures, high resolution", 
 </Base>
 
 <style is:global>
+  .kit-states { border-collapse: separate; border-spacing: var(--space-3) var(--space-2); margin-inline: calc(var(--space-3) * -1); }
+  .kit-states th { text-align: start; font-weight: 400; white-space: nowrap; }
+  .kit-states thead th { padding-block-end: var(--space-1); border-block-end: 1px solid var(--line); }
+  .kit-states tbody th { padding-inline-end: var(--space-2); }
   .kit-row { display: flex; flex-wrap: wrap; gap: var(--space-2) var(--space-3); align-items: center; margin-block-end: var(--space-3); }
-  .kit-cell { display: grid; gap: var(--space-1); justify-items: start; }
   .kit-sub { margin-block: var(--space-4) var(--space-2); }
   .kit-narrow { max-inline-size: 24rem; }
   .kit-specimens { display: grid; gap: var(--space-5) var(--space-6); grid-template-columns: minmax(0, 1fr); }
