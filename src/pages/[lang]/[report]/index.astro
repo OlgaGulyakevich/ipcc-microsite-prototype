@@ -9,7 +9,7 @@ import Icon from "../../../components/Icon.astro";
 import { withoutTrailingConfidence } from "../../../lib/confidence.ts";
 import { formatBytes, formatPages, t, type Lang } from "../../../lib/i18n.ts";
 import { typo } from "../../../lib/typo.ts";
-import { chapterHref, chapterSlug, chaptersFor, ogPath, reportHref, reportLangs, statementsFor } from "../../../lib/content.ts";
+import { chapterHref, chapterSlug, chaptersFor, ogPath, outlineParts, partHref, reportHref, reportLangs, statementsFor } from "../../../lib/content.ts";
 
 export const getStaticPaths = async () => {
   const reports = await getCollection("reports");
@@ -28,6 +28,7 @@ const statements = await statementsFor(r.code, lang);
 const hero = statements.find((s) => s.data.code === r.heroStatement) ?? statements[0];
 const cards = statements.filter((s) => s !== hero);
 const chapters = await chaptersFor(r.code, "en");
+const outline = outlineParts(r);
 const alternates = reportLangs(report).map((code) => ({ lang: code, href: reportHref(code, r.code) }));
 const firstChapter = chapters[0];
 // Chapters are in English. From a French or Russian home the link says where the reader came from, so
@@ -156,11 +157,15 @@ const pageTitle = `${title}: ${r.kicker} (prototype)`;
               links, because they are not built; the note under them says so and where the titles come from. */}
           {r.outline && (
             <>
-              {r.outline.chapters.length > 0 && <ol class="chapter-list" lang="en">
-                {r.outline.chapters.map((c) => (
+              {/* Every row opens its part (a stub that says it is not built and where it is), as every part
+                  opens in the real report. The row is the target; it says so as the FAQ questions and the
+                  contents do, by its ground and the title's colour: an [OPEN] mark in a list row either took
+                  the title's width or covered its last word (Olga, 10.12.2026). */}
+              {outline.chapters.length > 0 && <ol class="chapter-list" lang="en">
+                {outline.chapters.map((c) => (
                   <li>
-                    <span class="chapter-list__number">{c.number ? String(c.number).padStart(2, "0") : c.label}</span>
-                    <span class="chapter-list__title">{c.title}</span>
+                    <span class="chapter-list__number">{c.mark}</span>
+                    <a class="chapter-list__link" href={partHref(r.code, c.slug)} hreflang={lang === "en" ? undefined : "en"}>{c.title}</a>
                   </li>
                 ))}
               </ol>}
@@ -168,10 +173,10 @@ const pageTitle = `${title}: ${r.kicker} (prototype)`;
                 <>
                   <h3 class="chapter-list__heading" lang="en">{r.outline.papers.heading}</h3>
                   <ol class="chapter-list" lang="en">
-                    {r.outline.papers.items.map((c) => (
+                    {outline.papers.map((c) => (
                       <li>
-                        <span class="chapter-list__number">{String(c.number).padStart(2, "0")}</span>
-                        <span class="chapter-list__title">{c.title}</span>
+                        <span class="chapter-list__number">{c.mark}</span>
+                        <a class="chapter-list__link" href={partHref(r.code, c.slug)} hreflang={lang === "en" ? undefined : "en"}>{c.title}</a>
                       </li>
                     ))}
                   </ol>
@@ -191,17 +196,21 @@ const pageTitle = `${title}: ${r.kicker} (prototype)`;
             ))}
           </ul>
           {annexFiles.length > 0 && (
-            <details class="file-group">
-              <summary class="file-group__summary">{l.annexes} <span class="meta">({annexFiles.length})</span><Icon name="chevron" /></summary>
-              <ul class="file-list">
-                {annexFiles.map((d) => (
-                  <li>
-                    <a href={d.href} hreflang={d.lang} lang={d.lang === lang ? undefined : d.lang}>{d.title}</a>
-                    <span class="meta">PDF, {formatBytes(d.sizeBytes, lang)}{d.kind === "pdf" && `, ${formatPages(d.pages, lang)}`}</span>
-                  </li>
-                ))}
-              </ul>
-            </details>
+            /* The annexes open over the page, not into it (Olga, 10.12.2026: the fold pushed the page down):
+               a native popover anchored to its button, as the language menu, Escape and a press outside close it. */
+            <div class="file-group">
+              <button class="file-group__summary" type="button" popovertarget="annexes-menu" data-press="compact">{l.annexes} <span class="meta">({annexFiles.length})</span><Icon name="chevron" /></button>
+              <div class="file-menu" id="annexes-menu" popover role="group" aria-label={l.annexes}>
+                <ul class="file-list">
+                  {annexFiles.map((d) => (
+                    <li>
+                      <a href={d.href} hreflang={d.lang} lang={d.lang === lang ? undefined : d.lang}>{d.title}</a>
+                      <span class="meta">PDF, {formatBytes(d.sizeBytes, lang)}{d.kind === "pdf" && `, ${formatPages(d.pages, lang)}`}</span>
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            </div>
           )}
         </section>
       )}
@@ -215,22 +224,23 @@ const pageTitle = `${title}: ${r.kicker} (prototype)`;
           <h2 id="h-faq">{l.faq}{lang !== "en" && <span class="section__aside meta"> · {l.inEnglish}</span>}</h2>
           <p class="section__source meta" lang="en">{faq.document}</p>
         </div>
-        {/* The questions in the reading column, the whole FAQ document beside them: the row is full, and
-            the way to every answer stands where the eye ends the list (Olga, 10.12.2026: empty on the right). */}
-        <div class="faq-row">
-          <div class="faq" lang="en">
-            {faq.items.map((item) => (
-              <details class="faq__item">
-                <summary class="faq__question"><span>{item.question}</span><Icon name="chevron" /></summary>
-                <blockquote class="faq__answer" cite={faq.href}>
-                  <p>{typo(item.answer, "en")}</p>
-                  <footer class="meta"><a href={faq.href} hreflang="en">{l.fullAnswer}: {item.code} (PDF)</a></footer>
-                </blockquote>
-              </details>
-            ))}
-          </div>
-          <Card variant="download" lang={lang} download={{ kind: "pdf", title: faq.fileTitle ?? l.allFaqs, href: faq.href, lang: faq.fileTitle ? "en" : lang, sizeBytes: faq.sizeBytes, pages: faq.pages }} />
+        {/* The questions, and under them one way to every answer: the FAQ file as a line closing the list, as
+            question lists end with "see all" (Olga, 10.12.2026: a file card beside them read as odd). */}
+        <div class="faq" lang="en">
+          {faq.items.map((item) => (
+            <details class="faq__item">
+              <summary class="faq__question"><span>{item.question}</span><Icon name="chevron" /></summary>
+              <blockquote class="faq__answer" cite={faq.href}>
+                <p>{typo(item.answer, "en")}</p>
+                <footer class="meta"><a href={faq.href} hreflang="en">{l.fullAnswer}: {item.code} (PDF)</a></footer>
+              </blockquote>
+            </details>
+          ))}
         </div>
+        <p class="faq__all">
+          <a href={faq.href} hreflang="en" lang={faq.fileTitle && lang !== "en" ? "en" : undefined}>{faq.fileTitle ?? l.allFaqs}</a>
+          <span class="meta">PDF, {formatBytes(faq.sizeBytes, lang)}, {formatPages(faq.pages, lang)}</span>
+        </p>
       </section>
     )}
 

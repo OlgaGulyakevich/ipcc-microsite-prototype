@@ -44,6 +44,8 @@
     "chapters": [],
     "papers": {
       "heading": "AR6 Synthesis Report, Longer Report",
+      "slug": "section",
+      "itemLabel": "Section",
       "items": [
         {
           "number": 1,

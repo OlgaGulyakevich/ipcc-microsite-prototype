@@ -21,7 +21,7 @@ Two AR6 report pages against the prototype’s report home and chapter, the same
 | Video | The YouTube player loads on page open (Synthesis Report) | Loads on click, from `youtube-nocookie.com` |
 | Skip link and `<main>` | Neither | Both, and every page works from the keyboard |
 | Links with no accessible name | 5: the logo and the social icons | 0, checked by axe on every page |
-| Languages | The page in English only, no `hreflang` | `/en/ /fr/ /ru/` with `hreflang`, official IPCC translations only |
+| Languages | The page in English only, no `hreflang` | `/en/ /fr/ /ru/` with `hreflang`; report text only from official IPCC translations |
 
 Checked on 7 December 2026 with Playwright on a phone, the first load plus 5 seconds, two runs per page. The AR6 numbers change from load to load, so they are ranges; the prototype gave the same numbers both times. Unpacked is what the browser parses, over the network is what it downloads. The desktop request got a bot check instead of the page, so these are the phone numbers.
 
@@ -37,7 +37,7 @@ What works on AR6 stays: the short menu, the static build, and the Summary for P
 | B, data first | Working Group II | White and dense, numbers and charts lead | [report](https://olgagulyakevich.github.io/ipcc-microsite-prototype/en/wg2/) · [chapter](https://olgagulyakevich.github.io/ipcc-microsite-prototype/en/wg2/chapter-1/) |
 | C, cover first | Special Report on Cities | The generated cover and the report colour set the tone, phone first | [report](https://olgagulyakevich.github.io/ipcc-microsite-prototype/en/cities/) · [chapter](https://olgagulyakevich.github.io/ipcc-microsite-prototype/en/cities/chapter-1/) |
 
-The [UI kit](https://olgagulyakevich.github.io/ipcc-microsite-prototype/ui-kit/) shows every component and its states in each theme. The dark bar on top links the overview, the reports and the kit.
+The [Components](https://olgagulyakevich.github.io/ipcc-microsite-prototype/ui-kit/) page shows every component and its states in each theme. The dark bar on top links the overview, the three themes and the components.
 
 ## Reading aids
 
@@ -54,7 +54,7 @@ The [UI kit](https://olgagulyakevich.github.io/ipcc-microsite-prototype/ui-kit/)
 ## What the template guarantees
 
 - Every page works without JavaScript and from the keyboard: skip link, `<main>`, named links and buttons, visible focus.
-- The build stops on a figure without alt text, a PDF without size and page count, or French and Russian text that is not an official IPCC translation.
+- The build stops on a figure without alt text, a PDF without size and page count, or a French or Russian statement that is not from an official IPCC translation. Interface words, such as the line that says what a number means, are the prototype’s own.
 - Fonts under the SIL Open Font License, subset to Latin and Cyrillic; icons as inline SVG, no icon font.
 - Colours from ipcc.ch. The Working Group I blue is darkened from 3.3:1 to 6:1 to pass AA as text, and the three accents share one OKLCH lightness, so one contrast check covers every theme.
 - Reduced motion softens movement to fades.

@@ -108,7 +108,13 @@ export const reportSchema = z.object({
         .default([]),
       /** A second group after the chapters, with its own heading and numbering (WG II: Cross-Chapter Papers). */
       papers: z
-        .object({ heading: z.string().min(3), items: z.array(z.object({ number: z.number().int().positive(), title: z.string().min(3) })).min(1) })
+        .object({
+          heading: z.string().min(3),
+          /** Each paper's page address and name: "ccp" and "Cross-Chapter Paper" give /parts/ccp-1/, "Cross-Chapter Paper 1". */
+          slug: z.string().regex(/^[a-z]+$/),
+          itemLabel: z.string().min(3),
+          items: z.array(z.object({ number: z.number().int().positive(), title: z.string().min(3) })).min(1),
+        })
         .optional(),
     })
     .optional(),

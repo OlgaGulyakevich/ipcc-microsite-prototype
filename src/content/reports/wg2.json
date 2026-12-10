@@ -105,6 +105,8 @@
     ],
     "papers": {
       "heading": "Cross-Chapter Papers",
+      "slug": "ccp",
+      "itemLabel": "Cross-Chapter Paper",
       "items": [
         {
           "number": 1,

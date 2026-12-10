@@ -47,13 +47,16 @@
   .read-row:has(> :nth-child(2)) { grid-template-columns: minmax(0, 8fr) minmax(0, 4fr); align-items: start; }
 }
 
-/* The chapters not built, as rows (wg1, from the AR6 list): a tabular number and the title, in two
-   columns read top to bottom on a wide screen. Grey, because they are not links; a hairline between rows. */
+/* The parts not built, as rows (from the report's table of contents): a tabular number and the title, in
+   two columns read top to bottom on a wide screen; a hairline between rows. Each row is a link to its part's
+   page (a stub): the title's ::after covers the row; on hover the row takes the surface and the title the
+   report colour. */
 .chapter-list { margin: var(--space-3) 0 0; padding: 0; list-style: none; columns: 1; column-gap: var(--space-5); }
 @media (min-width: 48rem) {
   .chapter-list { columns: 2; }
 }
 .chapter-list li {
+  position: relative;
   display: grid;
   grid-template-columns: 2.75rem minmax(0, 1fr); /* holds "Atlas" as well as "02" */
   gap: var(--space-1);
@@ -64,6 +67,16 @@
   font-size: var(--small-size);
   line-height: var(--small-leading);
 }
+.chapter-list__link { color: var(--ink); text-decoration: none; }
+.chapter-list__link::after { content: ""; position: absolute; inset: 0; }
+.chapter-list__link:focus-visible { outline: none; }
+.chapter-list li:has(.chapter-list__link:focus-visible) { outline: var(--focus-ring); outline-offset: 2px; }
+@media (hover: hover) and (pointer: fine) {
+  .chapter-list li { transition: background-color var(--dur-hover) var(--ease-out); }
+  .chapter-list li:hover { background: var(--surface); }
+  .chapter-list li:hover .chapter-list__link { color: var(--accent); }
+}
+.part__files { grid-template-columns: minmax(0, 1fr); max-inline-size: 26rem; } /* the files as on the report home: one column, each line has room for its mark */
 .chapter-list__number { font-family: var(--font-label); font-size: var(--label-size); font-variant-numeric: tabular-nums; padding-block-start: 2px; }
 .chapter-list__heading { margin-block-start: var(--space-4); font-size: var(--small-size); line-height: var(--small-leading); font-weight: 600; letter-spacing: 0; }
 .chapter-list__heading + .chapter-list { margin-block-start: var(--space-1); }
@@ -71,23 +84,52 @@
 /* Annexes: folded under the report's files, one row each, the name a link and what the file is. */
 .file-group { margin-block-start: var(--space-3); border-block: 1px solid var(--line); }
 .file-group__summary {
+  anchor-name: --annexes;
   display: flex;
   align-items: center;
   gap: var(--space-1);
+  inline-size: 100%;
   min-block-size: 44px;
-  cursor: pointer;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
   font-weight: 600;
   font-size: var(--small-size);
   line-height: var(--small-leading);
+  text-align: start;
+  cursor: pointer;
 }
 .file-group__summary:focus-visible { outline: var(--focus-ring); outline-offset: 2px; }
-.file-group__summary::-webkit-details-marker { display: none; }
-.file-group__summary { list-style: none; }
-/* A fold says it opens: a chevron at the row's end, turned when open (craft-review 10.12.2026: with the
-   marker hidden, the annexes and the FAQ read as a static list). It turns at once: the row is opened by
-   keyboard too, and an animated turn there is a delay. */
+/* The list over the page: the button's width, under it (over it when there is no room below), scrolling
+   inside past half a screen. Look and motion are the language menu's (base.css). */
+.file-menu {
+  position-anchor: --annexes;
+  position-area: bottom;
+  position-try-fallbacks: flip-block;
+  inset: auto;
+  margin: var(--space-1) 0 0;
+  inline-size: anchor-size(width);
+  max-block-size: min(60svh, 32rem);
+  overflow: auto;
+  padding: 0 var(--space-2);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-m);
+  background: var(--sheet);
+  color: var(--ink);
+  box-shadow: var(--shadow-float);
+}
+@supports not (anchor-name: --x) {
+  .file-menu { position: fixed; inset: 15svh var(--gutter) auto; inline-size: auto; }
+}
+/* A fold or a menu says it opens: a chevron at the row's end, turned while open. It turns at once: the row
+   is opened by keyboard too, and an animated turn there reads as a delay. */
 :is(.file-group__summary, .faq__question) > svg { flex: none; inline-size: 20px; block-size: 20px; margin-inline-start: auto; color: var(--ink-2); }
-:is(.file-group, .faq__item)[open] > summary > svg { rotate: 180deg; }
+.faq__item[open] > summary > svg,
+.file-group__summary:has(+ .file-menu:popover-open) > svg { rotate: 180deg; }
+.file-menu .file-list { padding: 0; }
+.file-menu .file-list li:first-child { border-block-start: 0; }
 .file-list { margin: 0; padding: 0 0 var(--space-2); list-style: none; }
 .file-list li { display: grid; padding-block: var(--space-1); border-block-start: 1px solid var(--line); font-size: var(--small-size); line-height: var(--small-leading); }
 .file-list .meta { font-size: var(--label-size); line-height: var(--label-leading); }
@@ -97,15 +139,15 @@
   .file-list a { display: flex; align-items: center; min-block-size: 44px; }
 }
 
-/* FAQ beside the FAQ document, as the chapters stand beside the files: 8 and 4 of 12. */
-.faq-row { display: grid; gap: var(--space-4) var(--space-6); grid-template-columns: minmax(0, 1fr); align-items: start; }
-@media (min-width: 64rem) {
-  .faq-row { grid-template-columns: minmax(0, 8fr) minmax(0, 4fr); }
-}
+/* The FAQ file closes the list: its name a link, its format and size beside it. */
+.faq__all { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 var(--space-2); margin: var(--space-2) 0 0; }
+.faq__all a { display: inline-flex; align-items: center; min-block-size: 44px; font-weight: 600; }
+.faq__all .meta { font-size: var(--small-size); line-height: var(--small-leading); }
 .section__aside { font-family: var(--font-text); font-size: var(--small-size); font-weight: 400; letter-spacing: 0; }
 
 /* FAQ: a question per row, the answer opens in place. The question is the target (44 px at least). */
 .faq { display: grid; border-block-end: 1px solid var(--line); }
+.faq, .faq__all { max-inline-size: 52rem; } /* questions in the reading column: about 70 characters a line, as the text */
 .faq__answer p { max-inline-size: var(--measure); }
 .faq__item { border-block-start: 1px solid var(--line); }
 .faq__question {
@@ -181,7 +223,10 @@
 /* The card's top line: what the card is on the left (chapter number, file format and size, SPM code and
    confidence), its action mark at the right end. One place for the mark on every card (Olga, 10.12.2026:
    top right on one card and at the bottom on another, on the same page). */
-.card__line { display: flex; align-items: baseline; justify-content: space-between; gap: var(--space-1) var(--space-2); margin: 0; }
+.card__line { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 0 var(--space-2); margin: 0; }
+.card__line > .card__state { margin-inline-start: auto; } /* short of room, the mark takes the next line, never the label */
+.card__line > .label:first-child { white-space: nowrap; }
+.card__line > .card__source { flex: 1 1 0; min-inline-size: 0; } /* code and confidence wrap inside their own box, so [OPEN] keeps the top line */
 /* The mark: the card's target action, shown on hover and on keyboard focus, never the only cue. */
 .card__state {
   flex: none;

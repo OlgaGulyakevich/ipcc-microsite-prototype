@@ -167,21 +167,23 @@ const sampleFigures = { kind: "figures", title: "All figures, high resolution", 
         the language menu. Here every theme shows them, Cities included, which has no official list yet. */}
     <section class="section" aria-labelledby="k-parts">
       <div class="section__head"><h2 id="k-parts">Report parts</h2><p class="label">Chapter list, annexes, FAQ, languages</p></div>
-      <h3 class="kit-sub">Chapters not built, as rows</h3>
+      <h3 class="kit-sub">Chapters not built, as rows: each opens its page (hover, keyboard focus)</h3>
       <ol class="chapter-list">
-        <li><span class="chapter-list__number">02</span><span class="chapter-list__title">Changing State of the Climate System</span></li>
-        <li><span class="chapter-list__number">03</span><span class="chapter-list__title">Human Influence on the Climate System</span></li>
-        <li><span class="chapter-list__number">Atlas</span><span class="chapter-list__title">A region-by-region assessment of climate change</span></li>
+        <li><span class="chapter-list__number">02</span><a class="chapter-list__link" href={withBase("/en/wg1/parts/chapter-2/")}>Changing State of the Climate System</a></li>
+        <li><span class="chapter-list__number">03</span><a class="chapter-list__link" href={withBase("/en/wg1/parts/chapter-3/")}>Human Influence on the Climate System</a></li>
+        <li><span class="chapter-list__number">Atlas</span><a class="chapter-list__link" href={withBase("/en/wg1/parts/atlas/")}>A region-by-region assessment of climate change</a></li>
       </ol>
-      <h3 class="kit-sub">Files folded under the report’s parts</h3>
+      <h3 class="kit-sub">Annexes: a list over the page, under its button</h3>
       <div class="kit-narrow">
-        <details class="file-group" open>
-          <summary class="file-group__summary">Annexes and index <span class="meta">(12)</span><Icon name="chevron" /></summary>
-          <ul class="file-list">
+        <div class="file-group">
+          <button class="file-group__summary" type="button" popovertarget="kit-annexes-menu" data-press="compact">Annexes and index <span class="meta">(12)</span><Icon name="chevron" /></button>
+          <div class="file-menu" id="kit-annexes-menu" popover role="group" aria-label="Annexes and index">
+            <ul class="file-list">
             <li><a href="https://www.ipcc.ch/report/ar6/wg1/downloads/report/IPCC_AR6_WGI_AnnexI.pdf" hreflang="en">Annex I: Observational Products</a><span class="meta">PDF, 649 KB, 28 pages</span></li>
             <li><a href="https://www.ipcc.ch/report/ar6/wg1/downloads/report/IPCC_AR6_WGI_AnnexVII.pdf" hreflang="en">Annex VII: Glossary</a><span class="meta">PDF, 588 KB, 42 pages</span></li>
           </ul>
-        </details>
+          </div>
+        </div>
       </div>
       <h3 class="kit-sub">A question that opens in place</h3>
       <div class="faq">

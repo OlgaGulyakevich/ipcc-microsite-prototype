@@ -1,0 +1,64 @@
+---
+// A part the prototype lists but does not build: a chapter, the Atlas, a cross-chapter paper. Every row of
+// the outline leads here, as every part opens in the real report (Olga, 10.12.2026). The page says so
+// plainly and points to the files the part is in. English only, as the built chapters.
+import { getCollection } from "astro:content";
+import Base from "../../../../layouts/Base.astro";
+import Card from "../../../../components/Card.astro";
+import { t } from "../../../../lib/i18n.ts";
+import { typo } from "../../../../lib/typo.ts";
+import { chapterHref, chapterSlug, chaptersFor, ogPath, outlineParts, reportHref, type OutlinePart } from "../../../../lib/content.ts";
+
+export const getStaticPaths = async () => {
+  const reports = await getCollection("reports");
+  return reports.flatMap((report) => {
+    const { chapters, papers } = outlineParts(report.data);
+    return [...chapters, ...papers].map((part) => ({
+      params: { lang: "en", report: report.data.code, part: part.slug },
+      props: { report, part },
+    }));
+  });
+};
+
+type Props = Awaited<ReturnType<typeof getStaticPaths>>[number]["props"] & { part: OutlinePart };
+const { report, part } = Astro.props as Props;
+const r = report.data;
+const lang = "en" as const;
+const l = t(lang);
+const files = r.downloads.filter((d) => d.kind !== "pdf" || d.group !== "annexes");
+const built = (await chaptersFor(r.code, lang))[0];
+---
+
+<Base
+  lang={lang}
+  title={`${part.kicker}: ${part.title}. ${r.title} (prototype)`}
+  description={`${part.kicker} of ${r.title}: not built in this prototype.`}
+  direction={r.direction}
+  ogImage={ogPath(reportHref(lang, r.code))}
+  homeHref={reportHref(lang, r.code)}
+  homeLabel={`${r.cycle} · ${r.title}`}
+>
+  <div class="chapter wrap">
+    <main id="main" class="part">
+      <header class="chapter__head">
+        <p class="kicker">{part.kicker}</p>
+        <h1>{typo(part.title, "en")}</h1>
+        <p class="sample-note">
+          <span class="sample-note__label label">{l.note}</span>
+          {" "}Not built in this prototype: only {built ? <a href={chapterHref(lang, r.code, chapterSlug(built))}>{`chapter ${built.data.number}`}</a> : "one chapter"} is. This part is in the report’s files below.
+        </p>
+      </header>
+      <section class="section" aria-labelledby="h-part-files">
+        <div class="section__head"><h2 id="h-part-files">{l.downloads}</h2></div>
+        <ul class="card-grid part__files">
+          {files.map((d) => (
+            <li><Card variant="download" lang={lang} download={d} /></li>
+          ))}
+        </ul>
+      </section>
+      <p class="part__back">
+        <a class="button button--secondary" href={`${reportHref(lang, r.code)}#h-chapters`} data-press="large">{l.reportHome}</a>
+      </p>
+    </main>
+  </div>
+</Base>

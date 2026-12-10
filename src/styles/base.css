@@ -280,23 +280,24 @@ main { view-transition-name: page-main; }
 /* It grows from the button (motion.md §8: menu 0.97, 8 px, from the trigger), 180 ms in, out a step
    faster; overlay and display keep it in the top layer while it leaves. Opened rarely, so a real entrance. */
 @media (prefers-reduced-motion: no-preference) {
-  .lang-menu {
-    transform-origin: top right;
+  .lang-menu { transform-origin: top right; } /* each grows from its button */
+  .file-menu { transform-origin: top; }
+  :is(.lang-menu, .file-menu) {
     transition: opacity var(--dur-small-out) var(--ease-out), scale var(--dur-small-out) var(--ease-out), translate var(--dur-small-out) var(--ease-out), overlay var(--dur-small-out) allow-discrete, display var(--dur-small-out) allow-discrete;
     opacity: 0;
     scale: 0.97;
     translate: 0 -8px;
   }
-  .lang-menu:popover-open { opacity: 1; scale: 1; translate: 0 0; transition-duration: var(--dur-small); }
+  :is(.lang-menu, .file-menu):popover-open { opacity: 1; scale: 1; translate: 0 0; transition-duration: var(--dur-small); }
   @starting-style {
-    .lang-menu:popover-open { opacity: 0; scale: 0.97; translate: 0 -8px; }
+    :is(.lang-menu, .file-menu):popover-open { opacity: 0; scale: 0.97; translate: 0 -8px; }
   }
 }
 @media (prefers-reduced-motion: reduce) {
-  .lang-menu { transition: opacity var(--dur-small-out) var(--ease-out), overlay var(--dur-small-out) allow-discrete, display var(--dur-small-out) allow-discrete; opacity: 0; }
-  .lang-menu:popover-open { opacity: 1; }
+  :is(.lang-menu, .file-menu) { transition: opacity var(--dur-small-out) var(--ease-out), overlay var(--dur-small-out) allow-discrete, display var(--dur-small-out) allow-discrete; opacity: 0; }
+  :is(.lang-menu, .file-menu):popover-open { opacity: 1; }
   @starting-style {
-    .lang-menu:popover-open { opacity: 0; }
+    :is(.lang-menu, .file-menu):popover-open { opacity: 0; }
   }
 }
 
