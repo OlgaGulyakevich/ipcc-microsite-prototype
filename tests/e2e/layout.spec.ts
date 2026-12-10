@@ -26,3 +26,24 @@ for (const path of ["/en/wg1/", "/en/wg2/", "/en/cities/"]) {
   });
 }
 
+
+// The contents stand beside the page on a wide screen and stay there while it scrolls, never over the
+// text. Broke twice on 10.12.2026: a sticky list inside the chapter's sticky column slid over the source
+// line, and the UI kit lost its two columns when the chapter grid moved into the article.
+for (const path of ["/ui-kit/", "/en/wg1/chapter-1/"]) {
+  test(`${path}: the contents stay beside the text while the page scrolls`, async ({ page }, info) => {
+    test.skip(info.project.name !== "desktop", "two columns exist on a wide screen only");
+    await page.setViewportSize({ width: 1280, height: 800 });
+    await page.goto(path);
+    for (const share of [0, 0.5, 1]) {
+      await page.evaluate((f) => window.scrollTo(0, (document.documentElement.scrollHeight - innerHeight) * f), share);
+      await page.waitForTimeout(100);
+      const gap = await page.evaluate(() => {
+        const toc = document.querySelector(".toc")?.getBoundingClientRect();
+        const text = document.querySelector("main h1")?.getBoundingClientRect();
+        return toc && text ? Math.round(text.left - toc.right) : null;
+      });
+      expect(gap, `contents end left of the text at ${share * 100}% of the page`).toBeGreaterThan(0);
+    }
+  });
+}

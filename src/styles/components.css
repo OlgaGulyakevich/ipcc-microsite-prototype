@@ -260,6 +260,12 @@
 
 /* ---------- Chapter page ---------- */
 .chapter { padding-block: var(--space-5) 0; }
+/* A long page with contents beside it (the UI kit): contents and main as two columns on a wide screen.
+   A chapter lays out inside its article instead (below). */
+.chapter--beside { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-4) var(--space-6); }
+@media (min-width: 64rem) {
+  .chapter--beside { grid-template-columns: 14rem minmax(0, 1fr); }
+}
 /* The title first in the markup and on a phone; on a wide screen the contents and the source take the
    left column beside it, and stay in view while the text scrolls. */
 .chapter__article {
