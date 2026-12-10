@@ -902,10 +902,6 @@ em.calibrated { font-style: italic; }
   .proto-bar__inner { grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: var(--space-3); }
 }
 .proto-bar__note { margin: 0; color: var(--frame-ink-2); } /* IBM Plex Mono: no tracking */
-/* Phone: the notice in one line (the whole sentence is in every footer). */
-@media (max-width: 39.99rem) {
-  .proto-bar__long { display: none; }
-}
 /* Tabs: the reports sit on one track, the current tab is filled. Overview and UI kit stand apart,
    each behind a rule, so the bar reads as "where am I" and not as a line of text. */
 .proto-nav { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-1) var(--space-2); }

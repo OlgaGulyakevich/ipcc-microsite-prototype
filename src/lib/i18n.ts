@@ -10,7 +10,7 @@ export const LANG_NAMES: Record<Lang, string> = { en: "English", fr: "Français"
 
 const en = {
   skip: "Skip to content",
-  disclaimer: "Unofficial prototype for a consultancy application. Not an IPCC product.",
+  disclaimer: "Unofficial prototype. Not an IPCC product.",
   headline: "Headline statements",
   downloads: "Downloads",
   video: "Video",

@@ -1,3 +1,3 @@
-# Unofficial prototype for a consultancy application. Not an IPCC product.
+# Unofficial prototype. Not an IPCC product.
 User-agent: *
 Disallow: /

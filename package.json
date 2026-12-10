@@ -3,7 +3,7 @@
   "private": true,
   "type": "module",
   "version": "0.1.0",
-  "description": "Unofficial prototype of an IPCC report microsite template, built for a consultancy application. Not an IPCC product.",
+  "description": "Unofficial prototype of an IPCC report microsite template. Not an IPCC product.",
   "engines": {
     "node": ">=22.23.4"
   },

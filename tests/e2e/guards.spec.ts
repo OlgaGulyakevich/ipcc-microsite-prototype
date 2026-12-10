@@ -1,7 +1,7 @@
 import { expect, test } from "@playwright/test";
 import { PAGES } from "./pages.ts";
 
-const DISCLAIMER = "Unofficial prototype for a consultancy application. Not an IPCC product.";
+const DISCLAIMER = "Unofficial prototype. Not an IPCC product.";
 
 for (const page of PAGES) {
   test(`${page.path}: visible disclaimer, noindex, lang, title and description`, async ({ page: tab }) => {

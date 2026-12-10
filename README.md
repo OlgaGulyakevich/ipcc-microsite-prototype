@@ -1,8 +1,8 @@
 # IPCC report microsite prototype
 
-**Unofficial prototype for a consultancy application. Not an IPCC product.** No IPCC or WMO logos are used; every page carries this line and a `noindex` tag.
+**Unofficial prototype. Not an IPCC product.** No IPCC or WMO logos are used; every page carries this line and a `noindex` tag.
 
-A working sample for the IPCC report microsites consultancy (AR7 and the Special Report on Cities): one Astro template, a theme per report, three visual directions. It shows the technical proposal on real pages instead of in words.
+An independent study of IPCC report microsites, AR7 and the Special Report on Cities. One Astro template with a theme per report, shown on real pages in three visual directions.
 
 [![The overview page: one template, three report themes](docs/overview.webp)](https://olgagulyakevich.github.io/ipcc-microsite-prototype/)
 
