@@ -209,7 +209,7 @@ const pageTitle = `${title}: ${r.kicker} (prototype)`;
           </ul>
           {annexFiles.length > 0 && (
             <details class="file-group">
-              <summary class="file-group__summary">{l.annexes} <span class="meta">({annexFiles.length})</span></summary>
+              <summary class="file-group__summary">{l.annexes} <span class="meta">({annexFiles.length})</span><Icon name="chevron" /></summary>
               <ul class="file-list">
                 {annexFiles.map((d) => (
                   <li>
@@ -238,7 +238,7 @@ const pageTitle = `${title}: ${r.kicker} (prototype)`;
           <div class="faq" lang="en">
             {faq.items.map((item) => (
               <details class="faq__item">
-                <summary class="faq__question"><span class="label">{item.code}</span> <span>{item.question}</span></summary>
+                <summary class="faq__question"><span class="label">{item.code}</span> <span>{item.question}</span><Icon name="chevron" /></summary>
                 <blockquote class="faq__answer" cite={faq.href}>
                   <p>{typo(item.answer, "en")}</p>
                   <footer class="meta"><a href={faq.href} hreflang="en">{l.fullAnswer}: {item.code} (PDF)</a></footer>

@@ -81,9 +81,21 @@
   line-height: var(--small-leading);
 }
 .file-group__summary:focus-visible { outline: var(--focus-ring); outline-offset: 2px; }
+.file-group__summary::-webkit-details-marker { display: none; }
+.file-group__summary { list-style: none; }
+/* A fold says it opens: a chevron at the row's end, turned when open (craft-review 10.12.2026: with the
+   marker hidden, the annexes and the FAQ read as a static list). It turns at once: the row is opened by
+   keyboard too, and an animated turn there is a delay. */
+:is(.file-group__summary, .faq__question) > svg { flex: none; inline-size: 20px; block-size: 20px; margin-inline-start: auto; color: var(--ink-2); }
+:is(.file-group, .faq__item)[open] > summary > svg { rotate: 180deg; }
 .file-list { margin: 0; padding: 0 0 var(--space-2); list-style: none; }
 .file-list li { display: grid; padding-block: var(--space-1); border-block-start: 1px solid var(--line); font-size: var(--small-size); line-height: var(--small-leading); }
 .file-list .meta { font-size: var(--label-size); line-height: var(--label-leading); }
+/* Under a finger the file's name is a 44 px target, not its 24 px line (craft-review 10.12.2026, Casey). */
+@media (pointer: coarse) {
+  .file-list li { padding-block: 0 var(--space-1); }
+  .file-list a { display: flex; align-items: center; min-block-size: 44px; }
+}
 
 /* FAQ beside the FAQ document, as the chapters stand beside the files: 8 and 4 of 12. */
 .faq-row { display: grid; gap: var(--space-4) var(--space-6); grid-template-columns: minmax(0, 1fr); align-items: start; }
@@ -98,7 +110,7 @@
 .faq__item { border-block-start: 1px solid var(--line); }
 .faq__question {
   display: grid;
-  grid-template-columns: 4.5rem minmax(0, 1fr);
+  grid-template-columns: 4.5rem minmax(0, 1fr) 20px;
   gap: var(--space-2);
   align-items: baseline;
   min-block-size: 44px;
@@ -110,13 +122,17 @@
 .faq__question::-webkit-details-marker { display: none; }
 .faq__question:focus-visible { outline: var(--focus-ring); outline-offset: 2px; }
 @media (hover: hover) and (pointer: fine) {
-  .faq__question:hover > span:last-child { color: var(--accent); }
+  .faq__question:hover > span:not(.label) { color: var(--accent); }
 }
-.faq__item[open] > .faq__question > span:last-child { color: var(--accent); }
+.faq__item[open] > .faq__question > span:not(.label) { color: var(--accent); }
+.faq__question > svg { align-self: center; }
 .faq__answer { margin: 0 0 var(--space-3); padding-inline-start: calc(4.5rem + var(--space-2)); }
 .faq__answer footer { margin-block-start: var(--space-1); font-size: var(--small-size); line-height: var(--small-leading); }
 @media (max-width: 39.99rem) {
-  .faq__question { grid-template-columns: minmax(0, 1fr); gap: var(--u); }
+  .faq__question { grid-template-columns: minmax(0, 1fr) 20px; gap: var(--u) var(--space-2); }
+  .faq__question > .label { grid-column: 1; }
+  .faq__question > span:not(.label) { grid-column: 1; }
+  .faq__question > svg { grid-column: 2; grid-row: 1 / 3; align-self: center; }
   .faq__answer { padding-inline-start: 0; }
 }
 
@@ -237,7 +253,7 @@
 }
 
 /* ---------- Stat table: headline numbers as rows (theme B, data first) ---------- */
-/* The column headings say once what each column is; a row is number, meaning, confidence in words and
+/* The column headings say once what each column is; a row is number, meaning, confidence and
    an arrow. The meaning is the row's only link and its ::after covers the row (the clickable-card
    recipe on a table row), so the row is one target and the reader hears one name. */
 .stat-table {
@@ -255,8 +271,8 @@
 }
 .stat-table__row { position: relative; border-block-end: 1px solid var(--line); }
 .stat-table__row > * { padding: var(--space-2) var(--space-3) var(--space-2) 0; vertical-align: baseline; text-align: start; }
-.stat-table__value { white-space: nowrap; }
 .stat-table__number {
+  white-space: nowrap;
   font-family: var(--font-display);
   font-size: var(--h2-size);
   line-height: var(--h2-leading);
@@ -264,28 +280,33 @@
   letter-spacing: -0.01em;
   color: var(--accent);
 }
-.stat-table__unit { margin-inline-start: 4px; font-size: var(--small-size); line-height: var(--small-leading); color: var(--ink-2); }
+.stat-table__row > .stat-table__number { padding-inline-end: var(--space-1); text-align: end; }
+.stat-table__unit { font-size: var(--small-size); line-height: var(--small-leading); color: var(--ink-2); }
 .stat-table__meaning { font-size: var(--small-size); line-height: var(--small-leading); font-weight: 600; text-wrap: balance; }
 .stat-table__link { color: inherit; text-decoration: none; }
 .stat-table__link::after { content: ""; position: absolute; inset: 0; }
 .stat-table__link:focus-visible { outline: none; }
 .stat-table__row:has(.stat-table__link:focus-visible) { outline: var(--focus-ring); outline-offset: -2px; }
-.stat-table__confidence { font-size: var(--small-size); line-height: var(--small-leading); color: var(--ink-2); white-space: nowrap; }
+.stat-table__confidence { white-space: nowrap; }
 .stat-table__confidence-inline { display: none; }
-.stat-table__go { padding-inline-end: var(--space-1); inline-size: 20px; min-inline-size: 20px; color: var(--accent); }
+.stat-table__row > .stat-table__go { padding-inline-end: var(--space-1); inline-size: 20px; min-inline-size: 20px; color: var(--accent); vertical-align: middle; } /* the whole row is pressed: its arrow on the row's axis */
 .stat-table__go svg { display: inline-block; inline-size: 20px; min-inline-size: 20px; block-size: 20px; vertical-align: -4px; }
 @media (hover: hover) and (pointer: fine) {
   .stat-table__row--link { transition: background-color var(--dur-hover) var(--ease-out); }
   .stat-table__row--link:hover { background: var(--surface-hover); }
 }
 .stat-table__note { margin: var(--space-2) 0 0; }
-/* A phone: the unit goes under its number, so three columns still fit in 390 px. */
+/* A phone: the confidence goes under the meaning and its column goes, so the row fits in 390 px. */
 @media (max-width: 39.99rem) {
-  .stat-table__unit { display: block; margin-inline-start: 0; white-space: normal; }
-  .stat-table__value { white-space: normal; min-inline-size: 5.5rem; }
+  .stat-table__unit { min-inline-size: 4.5rem; }
   .stat-table__row > *, .stat-table thead :is(th, td) { padding-inline-end: var(--space-2); }
   .stat-table__confidence-col { display: none; }
-  .stat-table__confidence-inline { display: block; margin-block-start: 4px; font-weight: 400; color: var(--ink-2); }
+  .stat-table__confidence-inline { display: block; margin-block-start: 4px; font-weight: 400; }
+  .stat-table__confidence-inline .confidence { flex-wrap: wrap; row-gap: 0; }
+  .stat-table__confidence-inline em { white-space: nowrap; } /* "high confidence" moves under the dots whole */
+  /* No room for the arrow column at 390: the whole row is still the link, and the table had squeezed
+     the arrow to a dash. */
+  .stat-table__go, .stat-table thead td { display: none; }
 }
 
 /* Confidence: words first, the dots only repeat them (colour is never the only cue). */
@@ -1012,8 +1033,9 @@ em.calibrated { font-style: italic; }
   .proto-nav__track li { flex: 1; display: flex; }
   /* A longer word (a translated label) wraps inside its tab instead of pushing the last one off screen. */
   .proto-nav__track .proto-nav__tab { flex: 1; min-inline-size: 0; justify-content: center; padding-inline: 4px; white-space: normal; text-align: center; line-height: 1rem; }
-  /* Targets a thumb can hit: 44 px, the track's 2 px padding included. */
-  .proto-nav__track .proto-nav__tab { min-block-size: 40px; }
+  /* Targets a thumb can hit: 44 px on the tab itself (craft-review 10.12.2026: the track's 2 px padding
+     belongs to no tab, so 40 + 2 + 2 was a 40 px target). */
+  .proto-nav__track .proto-nav__tab { min-block-size: 44px; }
   /* The theme's letter as a small label over its name: "B · Data first" broke between "Data" and
      "first" at 390 px; stacked, every name keeps one line. The dot is only for the line on wide screens. */
   .proto-nav__track .proto-nav__tab { flex-direction: column; gap: 0; padding-block: 2px; }
@@ -1181,6 +1203,16 @@ html:not([data-js]) .switcher { display: none; }
   .directions { grid-template-columns: repeat(3, minmax(0, 1fr)); }
 }
 .directions > li { display: grid; }
+/* Side by side, the cards share their rows (subgrid): a title on two lines (B at 1440) no longer pushes
+   its description below the neighbours' (craft-review 10.12.2026). Six rows: preview, label, title,
+   idea, fonts, links. */
+@supports (grid-template-rows: subgrid) {
+  @media (min-width: 48rem) {
+    .directions > li,
+    .directions .direction { grid-row: span 6; grid-template-rows: subgrid; row-gap: 0; }
+    .directions .direction__body { grid-row: span 5; grid-template-rows: subgrid; row-gap: var(--space-1); }
+  }
+}
 .direction {
   position: relative;
   display: grid;
@@ -1213,7 +1245,7 @@ html:not([data-js]) .switcher { display: none; }
 .direction__type { padding-block-start: var(--space-1); color: var(--ink-2); font-size: var(--small-size); line-height: var(--small-leading); }
 .direction--a .direction__type { font-family: var(--pair-serif-text); }
 .direction--b .direction__type { font-family: var(--pair-plex-text); }
-.direction--c .direction__type { font-family: var(--pair-city-display); font-weight: 700; }
+.direction--c .direction__type { font-family: var(--pair-city-text); } /* each pair speaks in its text face, the same weight and grey (craft-review 10.12.2026) */
 .direction__links { align-self: end; display: flex; flex-wrap: wrap; align-items: center; gap: 0 var(--space-2); list-style: none; margin: var(--space-1) 0 0; padding: 0; font-size: var(--small-size); line-height: var(--small-leading); }
 /* Each link is a 44 px row for a thumb; the card's own link covers the rest of the card. */
 .direction__links a { display: inline-flex; align-items: center; min-block-size: 44px; }

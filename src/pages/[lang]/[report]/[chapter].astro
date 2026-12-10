@@ -61,7 +61,7 @@ const pdf = c.pdf;
             pill at the bottom also leads through the sections) and stand in the left column on a wide screen. */}
         <header class="chapter__head">
           <p class="kicker">{l.chapter} {c.number}</p>
-          <h1>{c.title}</h1>
+          <h1>{typo(c.title, "en")}</h1>
           <p class="sample-note"><span class="sample-note__label label">{l.note}</span> {c.sampleNote}</p>
         </header>
         <div class="chapter__aside">
