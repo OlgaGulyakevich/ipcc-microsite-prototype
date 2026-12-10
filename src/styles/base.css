@@ -12,8 +12,8 @@ html {
   text-size-adjust: 100%;
   font-synthesis: none; /* no fake italics or bold: a missing file shows at once */
   scroll-padding-block-start: var(--space-4);
-  /* A focused link or a jumped-to heading never lands under the haze at the bottom (or the pill). */
-  scroll-padding-block-end: 72px;
+  /* A focused link or a jumped-to heading never lands at the very bottom edge (or under the pill, below). */
+  scroll-padding-block-end: var(--space-4);
 }
 @media (max-width: 63.99rem) {
   html:has([data-reader-bar]) { scroll-padding-block-end: 120px; }

@@ -1,0 +1,71 @@
+---
+/**
+ * Headline numbers as a table (theme B, data first). Cards repeated the same five layers four times
+ * (number, unit, meaning, code with dots and confidence, a link) and the reader had to decode each one
+ * (Olga, 10.12.2026: "noisy, and nothing is clear"). Here the column headings say once what each column
+ * is, the confidence is in words, and the meaning is the row's link: the whole row opens its section of
+ * the chapter, and the SPM code travels in the link's name, so nothing on the row repeats.
+ * No data-press on the row: its ::before would become an extra table cell and shift every column.
+ * A phone has no room for the third column: the confidence moves under the meaning, and the column goes.
+ */
+import Icon from "./Icon.astro";
+import { CONFIDENCE_LEVELS } from "../lib/confidence.ts";
+import { t, type Lang } from "../lib/i18n.ts";
+import type { Confidence } from "../content/schemas.ts";
+
+export type StatRow = {
+  code: string;
+  value: string;
+  unit: string;
+  label: string;
+  confidence?: Confidence | undefined;
+  href?: string | undefined;
+};
+
+interface Props {
+  lang: Lang;
+  rows: StatRow[];
+  /** Id of the heading that names the table. */
+  labelledby: string;
+  /** Language of the chapter the rows lead to, when it is not the page's. */
+  hrefLang?: Lang | undefined;
+}
+
+const { lang, rows, labelledby, hrefLang } = Astro.props;
+const l = t(lang);
+const foreign = hrefLang && hrefLang !== lang ? hrefLang : undefined;
+---
+
+<table class="stat-table" aria-labelledby={labelledby}>
+  <thead>
+    <tr>
+      <th scope="col" class="label">{l.statNumber}</th>
+      <th scope="col" class="label">{l.statMeaning}</th>
+      <th scope="col" class="label stat-table__confidence-col">{l.statConfidence}</th>
+      <td aria-hidden="true"></td>
+    </tr>
+  </thead>
+  <tbody>
+    {rows.map((row) => (
+      <tr class:list={["stat-table__row", { "stat-table__row--link": row.href }]}>
+        <td class="stat-table__value">
+          <span class="stat-table__number">{row.value}</span>
+          <span class="stat-table__unit">{row.unit}</span>
+        </td>
+        <th scope="row" class="stat-table__meaning">
+          {row.href ? (
+            <a class="stat-table__link" href={row.href} hreflang={hrefLang} lang={foreign}>
+              {row.label}<span class="visually-hidden">: {l.openSection}, SPM {row.code}</span>
+            </a>
+          ) : (
+            <>{row.label}<span class="visually-hidden">: SPM {row.code}</span></>
+          )}
+          {row.confidence && <span class="stat-table__confidence-inline">{CONFIDENCE_LEVELS[row.confidence].label}</span>}
+        </th>
+        <td class="stat-table__confidence stat-table__confidence-col">{row.confidence && CONFIDENCE_LEVELS[row.confidence].label}</td>
+        <td class="stat-table__go" aria-hidden="true">{row.href && <Icon name="arrow" />}</td>
+      </tr>
+    ))}
+  </tbody>
+</table>
+<p class="stat-table__note meta">{l.statRowsNote}</p>

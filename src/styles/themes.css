@@ -236,12 +236,8 @@
 }
 [data-direction="b"] .card__stat-value { color: var(--accent); }
 /* B: a compact card (Olga, 10.12.2026: the sentence under each number made the 2 × 2 taller than the
-   screen). The number, what it means, and one line: code, confidence and an arrow into the chapter. The
-   words of the action stay for a screen reader; the whole card is the link. */
-[data-direction="b"] .card__action-text { position: absolute; inline-size: 1px; block-size: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
-[data-direction="b"] .card__foot { grid-template-columns: minmax(0, 1fr) auto; }
-[data-direction="b"] .card__action { margin-inline-start: auto; justify-self: end; }
-[data-direction="b"] .card__action svg { inline-size: 20px; block-size: 20px; }
+   screen). The number, what it means, and the line of code, confidence and the way into the chapter. The
+   action keeps its words (Olga, 10.12.2026: a bare arrow did not say where it leads). */
 [data-direction="b"] .stat-grid .card { padding-block: var(--space-2); }
 /* B: the statement steps back so the numbers beside it lead */
 [data-direction="b"] .hero__statement p { font-size: var(--text-size); line-height: var(--text-leading); }

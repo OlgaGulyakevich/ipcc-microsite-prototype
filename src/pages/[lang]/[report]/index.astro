@@ -2,6 +2,7 @@
 import { getCollection } from "astro:content";
 import Base from "../../../layouts/Base.astro";
 import Card from "../../../components/Card.astro";
+import StatTable from "../../../components/StatTable.astro";
 import Cover from "../../../components/Cover.astro";
 import Video from "../../../components/Video.astro";
 import Confidence from "../../../components/Confidence.astro";
@@ -30,11 +31,13 @@ const cards = statements.filter((s) => s !== hero);
 const chapters = await chaptersFor(r.code, "en");
 const alternates = reportLangs(report).map((code) => ({ lang: code, href: reportHref(code, r.code) }));
 const firstChapter = chapters[0];
-const chapterLink = (anchor?: string): string | undefined =>
-  lang === "en" && firstChapter && anchor ? `${chapterHref("en", r.code, chapterSlug(firstChapter))}#${anchor}` : undefined;
 // Chapters are in English. From a French or Russian home the link says where the reader came from, so
 // the chapter's way back leads to that home, not to the English one ([chapter].astro, ?from=).
 const fromHere = (href: string): string => (lang === "en" ? href : `${href}?from=${lang}`);
+// Every statement card leads to its section of the chapter, in every language: the chapter's sections carry
+// the same SPM codes, so a French or Russian card ends like the English one, and says the chapter is in English.
+const chapterLink = (anchor?: string): string | undefined =>
+  firstChapter && anchor ? `${fromHere(chapterHref("en", r.code, chapterSlug(firstChapter)))}#${anchor}` : undefined;
 const firstChapterHref = firstChapter ? fromHere(chapterHref("en", r.code, chapterSlug(firstChapter))) : undefined;
 const mainPdf = downloads.find((d) => d.kind === "pdf");
 // With the full chapter list (outline), the first screen leads to the list, as the AR6 pages lead to the
@@ -108,23 +111,39 @@ const pageTitle = `${title}: ${r.kicker} (prototype)`;
           <h2 id="h-statements">{l.headline}</h2>
           {hero && <p class="section__source meta">{hero.data.source.document}</p>}
         </div>
-        <ul class="stat-grid">
-          {cards.map((s) => (
-            <li>
-              <Card
-                variant="statement"
-                lang={lang}
-                code={s.data.code}
-                text={typo(withoutTrailingConfidence(s.data.text, s.data.confidence), lang)}
-                confidence={s.data.confidence}
-                stat={s.data.stat}
-                quote={r.direction === "b" ? "hide" : "show"}
-                href={chapterLink(s.data.chapterAnchor)}
-              />
-            </li>
-          ))}
-        </ul>
-        {anyConfidence && <p class="confidence-key meta">{l.confidenceKey}</p>}
+        {/* B leads with numbers: a table, its columns named once (StatTable). A and C keep cards. */}
+        {r.direction === "b" ? (
+          <StatTable
+            lang={lang}
+            labelledby="h-statements"
+            hrefLang="en"
+            rows={cards.flatMap(({ data }) =>
+              data.stat
+                ? [{ code: data.code, ...data.stat, confidence: data.confidence, href: chapterLink(data.chapterAnchor) }]
+                : [],
+            )}
+          />
+        ) : (
+          <>
+            <ul class="stat-grid">
+              {cards.map((s) => (
+                <li>
+                  <Card
+                    variant="statement"
+                    lang={lang}
+                    code={s.data.code}
+                    text={typo(withoutTrailingConfidence(s.data.text, s.data.confidence), lang)}
+                    confidence={s.data.confidence}
+                    stat={s.data.stat}
+                    href={chapterLink(s.data.chapterAnchor)}
+                    hrefLang="en"
+                  />
+                </li>
+              ))}
+            </ul>
+            {anyConfidence && <p class="confidence-key meta">{l.confidenceKey}</p>}
+          </>
+        )}
       </section>
     </div>
 

@@ -236,6 +236,58 @@
   .card--statement > .card__foot { grid-row: 4; margin: 0; align-self: start; }
 }
 
+/* ---------- Stat table: headline numbers as rows (theme B, data first) ---------- */
+/* The column headings say once what each column is; a row is number, meaning, confidence in words and
+   an arrow. The meaning is the row's only link and its ::after covers the row (the clickable-card
+   recipe on a table row), so the row is one target and the reader hears one name. */
+.stat-table {
+  inline-size: 100%;
+  border-collapse: collapse;
+  font-variant-numeric: tabular-nums;
+}
+.stat-table thead :is(th, td) {
+  padding: 0 var(--space-3) var(--space-1) 0;
+  border-block-end: 1px solid var(--ink-2);
+  color: var(--ink-2);
+  font-weight: 400;
+  text-align: start;
+  white-space: nowrap;
+}
+.stat-table__row { position: relative; border-block-end: 1px solid var(--line); }
+.stat-table__row > * { padding: var(--space-2) var(--space-3) var(--space-2) 0; vertical-align: baseline; text-align: start; }
+.stat-table__value { white-space: nowrap; }
+.stat-table__number {
+  font-family: var(--font-display);
+  font-size: var(--h2-size);
+  line-height: var(--h2-leading);
+  font-weight: var(--display-weight);
+  letter-spacing: -0.01em;
+  color: var(--accent);
+}
+.stat-table__unit { margin-inline-start: 4px; font-size: var(--small-size); line-height: var(--small-leading); color: var(--ink-2); }
+.stat-table__meaning { font-size: var(--small-size); line-height: var(--small-leading); font-weight: 600; text-wrap: balance; }
+.stat-table__link { color: inherit; text-decoration: none; }
+.stat-table__link::after { content: ""; position: absolute; inset: 0; }
+.stat-table__link:focus-visible { outline: none; }
+.stat-table__row:has(.stat-table__link:focus-visible) { outline: var(--focus-ring); outline-offset: -2px; }
+.stat-table__confidence { font-size: var(--small-size); line-height: var(--small-leading); color: var(--ink-2); white-space: nowrap; }
+.stat-table__confidence-inline { display: none; }
+.stat-table__go { padding-inline-end: var(--space-1); inline-size: 20px; min-inline-size: 20px; color: var(--accent); }
+.stat-table__go svg { display: inline-block; inline-size: 20px; min-inline-size: 20px; block-size: 20px; vertical-align: -4px; }
+@media (hover: hover) and (pointer: fine) {
+  .stat-table__row--link { transition: background-color var(--dur-hover) var(--ease-out); }
+  .stat-table__row--link:hover { background: var(--surface-hover); }
+}
+.stat-table__note { margin: var(--space-2) 0 0; }
+/* A phone: the unit goes under its number, so three columns still fit in 390 px. */
+@media (max-width: 39.99rem) {
+  .stat-table__unit { display: block; margin-inline-start: 0; white-space: normal; }
+  .stat-table__value { white-space: normal; min-inline-size: 5.5rem; }
+  .stat-table__row > *, .stat-table thead :is(th, td) { padding-inline-end: var(--space-2); }
+  .stat-table__confidence-col { display: none; }
+  .stat-table__confidence-inline { display: block; margin-block-start: 4px; font-weight: 400; color: var(--ink-2); }
+}
+
 /* Confidence: words first, the dots only repeat them (colour is never the only cue). */
 .confidence {
   display: inline-flex;
@@ -476,48 +528,6 @@ em.calibrated { font-style: italic; }
 }
 .toc__progress { margin-block-start: var(--space-3); }
 
-/* ---------- Page haze: the text melts into the bottom edge of the screen ---------- */
-/* A gradient to the sheet (edge-fade): content scrolls out of a haze instead of meeting a hard edge.
-   No blur (10.12.2026): it softened the line being read, 104 px of an 844 px phone screen under the pill.
-   Now 32 px, and under the pill only as tall as the pill's own band. On a wide screen theme A's
-   sheet is a card with margins, so the haze keeps to the sheet. */
-.page-haze {
-  position: fixed;
-  inset-inline: 0;
-  inset-block-end: 0;
-  z-index: 15;
-  block-size: calc(var(--haze-size, 32px) + env(safe-area-inset-bottom));
-  /* 15 stops on smoothstep (edge-fade §4): two stops left a faint line where the haze begins */
-  background: linear-gradient(
-    to bottom,
-    color-mix(in oklab, var(--sheet) 0%, transparent) 0%,
-    color-mix(in oklab, var(--sheet) 1%, transparent) 6.1%,
-    color-mix(in oklab, var(--sheet) 6%, transparent) 12.1%,
-    color-mix(in oklab, var(--sheet) 12%, transparent) 18.2%,
-    color-mix(in oklab, var(--sheet) 20%, transparent) 24.3%,
-    color-mix(in oklab, var(--sheet) 29%, transparent) 30.4%,
-    color-mix(in oklab, var(--sheet) 39%, transparent) 36.4%,
-    color-mix(in oklab, var(--sheet) 50%, transparent) 42.5%,
-    color-mix(in oklab, var(--sheet) 61%, transparent) 48.6%,
-    color-mix(in oklab, var(--sheet) 71%, transparent) 54.6%,
-    color-mix(in oklab, var(--sheet) 80%, transparent) 60.7%,
-    color-mix(in oklab, var(--sheet) 88%, transparent) 66.8%,
-    color-mix(in oklab, var(--sheet) 94%, transparent) 72.9%,
-    color-mix(in oklab, var(--sheet) 99%, transparent) 78.9%,
-    color-mix(in oklab, var(--sheet) 100%, transparent) 85%
-  );
-  pointer-events: none;
-}
-@media (max-width: 63.99rem) {
-  body:has([data-reader-bar][data-visible]) .page-haze { --haze-size: 64px; } /* the pill sits in its lower half */
-}
-@media (min-width: 64rem) {
-  .page-haze { --haze-size: 40px; }
-  [data-direction="a"] .page-haze { inset-inline: calc(var(--gutter) + 1px); }
-}
-/* The last lines of every page can be scrolled clear of the haze. */
-.site-footer { padding-block-end: calc(var(--space-5) + 40px); }
-
 /* ---------- Reader pill: the current section at the bottom, phones and tablets ---------- */
 .reader-bar,
 .reader-menu { display: none; }
@@ -543,7 +553,7 @@ em.calibrated { font-style: italic; }
     transition-delay: 0s;
   }
   .reader-pill {
-    position: relative; /* above the haze: a positioned ::before paints over unpositioned blocks */
+    position: relative; /* a positioned ::before paints over unpositioned blocks */
     pointer-events: auto;
     display: flex;
     align-items: stretch;
