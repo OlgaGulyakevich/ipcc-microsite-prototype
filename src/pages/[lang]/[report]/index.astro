@@ -7,7 +7,7 @@ import Video from "../../../components/Video.astro";
 import Confidence from "../../../components/Confidence.astro";
 import Icon from "../../../components/Icon.astro";
 import { withoutTrailingConfidence } from "../../../lib/confidence.ts";
-import { formatBytes, formatPages, t, type Lang } from "../../../lib/i18n.ts";
+import { formatBytes, formatFiles, formatPages, t, type Lang } from "../../../lib/i18n.ts";
 import { typo } from "../../../lib/typo.ts";
 import { chapterHref, chapterSlug, chaptersFor, ogPath, outlineParts, partHref, reportHref, reportLangs, statementsFor } from "../../../lib/content.ts";
 
@@ -197,9 +197,18 @@ const pageTitle = `${title}: ${r.kicker} (prototype)`;
           </ul>
           {annexFiles.length > 0 && (
             /* The annexes open over the page, not into it (Olga, 10.12.2026: the fold pushed the page down):
-               a native popover anchored to its button, as the language menu, Escape and a press outside close it. */
+               a native popover anchored to its button, as the language menu, Escape and a press outside close
+               it. The button is a file card like those above it, its chevron in the mark's place (Olga: as a
+               rule between blocks it did not read as something to press). */
             <div class="file-group">
-              <button class="file-group__summary" type="button" popovertarget="annexes-menu" data-press="compact">{l.annexes} <span class="meta">({annexFiles.length})</span><Icon name="chevron" /></button>
+              <button class="card card--download file-group__summary" type="button" popovertarget="annexes-menu" data-press="surface">
+                <span class="card__icon"><Icon name="pdf" /></span>
+                <span class="file-group__body">
+                  <span class="card__line"><span class="label">PDF · {formatFiles(annexFiles.length, lang)}</span></span>
+                  <span class="card__title">{l.annexes}</span>
+                </span>
+                <Icon name="chevron" />
+              </button>
               <div class="file-menu" id="annexes-menu" popover role="group" aria-label={l.annexes}>
                 <ul class="file-list">
                   {annexFiles.map((d) => (

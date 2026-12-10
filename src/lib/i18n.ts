@@ -165,3 +165,14 @@ export const formatPages = (count: number, lang: Lang): string => {
   const form = new Intl.PluralRules(NUMBER_LOCALE[lang]).select(count);
   return `${count}\u00A0${PAGE_WORDS[lang][form] ?? PAGE_WORDS[lang].other}`;
 };
+
+/** A file count in words: "12 files", "12 fichiers", "12 файлов". */
+const FILE_WORDS: Record<Lang, Partial<Record<Intl.LDMLPluralRule, string>> & { other: string }> = {
+  en: { one: "file", other: "files" },
+  fr: { one: "fichier", other: "fichiers" },
+  ru: { one: "файл", few: "файла", many: "файлов", other: "файла" },
+};
+export const formatFiles = (count: number, lang: Lang): string => {
+  const form = new Intl.PluralRules(NUMBER_LOCALE[lang]).select(count);
+  return `${count}\u00A0${FILE_WORDS[lang][form] ?? FILE_WORDS[lang].other}`;
+};

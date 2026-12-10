@@ -196,7 +196,14 @@ const sampleFigures = { kind: "figures", title: "All figures, high resolution", 
         <figure class="kit-specimen">
           <figcaption><span class="label">Annexes</span><span class="meta">A list over the page, under its button</span></figcaption>
     <div class="file-group">
-          <button class="file-group__summary" type="button" popovertarget="kit-annexes-menu" data-press="compact">Annexes and index <span class="meta">(12)</span><Icon name="chevron" /></button>
+          <button class="card card--download file-group__summary" type="button" popovertarget="kit-annexes-menu" data-press="surface">
+            <span class="card__icon"><Icon name="pdf" /></span>
+            <span class="file-group__body">
+              <span class="card__line"><span class="label">PDF · 12 files</span></span>
+              <span class="card__title">Annexes and index</span>
+            </span>
+            <Icon name="chevron" />
+          </button>
           <div class="file-menu" id="kit-annexes-menu" popover role="group" aria-label="Annexes and index">
             <ul class="file-list">
             <li><a href="https://www.ipcc.ch/report/ar6/wg1/downloads/report/IPCC_AR6_WGI_AnnexI.pdf" hreflang="en">Annex I: Observational Products</a><span class="meta">PDF, 649 KB, 28 pages</span></li>
