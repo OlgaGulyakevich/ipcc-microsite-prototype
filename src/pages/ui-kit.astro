@@ -105,7 +105,7 @@ const sampleFigures = { kind: "figures", title: "All figures, high resolution", 
     <section class="section" aria-labelledby="k-cards">
       <div class="section__head"><h2 id="k-cards">Cards</h2><p class="label">One component, three variants</p></div>
       <h3 class="kit-sub">Download: PDF, figure set, presentation</h3>
-      <ul class="card-grid">
+      <ul class="card-grid card-grid--files">
         <li><Card variant="download" lang="en" download={sampleDownload} /></li>
         <li><Card variant="download" lang="en" download={sampleFigures} /></li>
         <li><Card variant="download" lang="en" download={sampleSlides} /></li>
@@ -167,15 +167,20 @@ const sampleFigures = { kind: "figures", title: "All figures, high resolution", 
         the language menu. Here every theme shows them, Cities included, which has no official list yet. */}
     <section class="section" aria-labelledby="k-parts">
       <div class="section__head"><h2 id="k-parts">Report parts</h2><p class="label">Chapter list, annexes, FAQ, languages</p></div>
-      <h3 class="kit-sub">Chapters not built, as rows: each opens its page (hover, keyboard focus)</h3>
-      <ol class="chapter-list">
-        <li><span class="chapter-list__number">02</span><a class="chapter-list__link" href={withBase("/en/wg1/parts/chapter-2/")}>Changing State of the Climate System</a></li>
-        <li><span class="chapter-list__number">03</span><a class="chapter-list__link" href={withBase("/en/wg1/parts/chapter-3/")}>Human Influence on the Climate System</a></li>
-        <li><span class="chapter-list__number">Atlas</span><a class="chapter-list__link" href={withBase("/en/wg1/parts/atlas/")}>A region-by-region assessment of climate change</a></li>
-      </ol>
-      <h3 class="kit-sub">Annexes: a list over the page, under its button</h3>
-      <div class="kit-narrow">
-        <div class="file-group">
+      {/* Four specimens in equal cells: what it is, how it works in one line, the part itself (Olga,
+          10.12.2026: long subheadings over parts of different widths read as a jumble). */}
+      <div class="kit-specimens">
+        <figure class="kit-specimen">
+          <figcaption><span class="label">Chapter rows</span><span class="meta">Each row opens its part’s page</span></figcaption>
+          <ol class="chapter-list">
+            <li><span class="chapter-list__number">02</span><a class="chapter-list__link" href={withBase("/en/wg1/parts/chapter-2/")}>Changing State of the Climate System</a></li>
+            <li><span class="chapter-list__number">03</span><a class="chapter-list__link" href={withBase("/en/wg1/parts/chapter-3/")}>Human Influence on the Climate System</a></li>
+            <li><span class="chapter-list__number">Atlas</span><a class="chapter-list__link" href={withBase("/en/wg1/parts/atlas/")}>A region-by-region assessment of climate change</a></li>
+          </ol>
+        </figure>
+        <figure class="kit-specimen">
+          <figcaption><span class="label">Annexes</span><span class="meta">A list over the page, under its button</span></figcaption>
+    <div class="file-group">
           <button class="file-group__summary" type="button" popovertarget="kit-annexes-menu" data-press="compact">Annexes and index <span class="meta">(12)</span><Icon name="chevron" /></button>
           <div class="file-menu" id="kit-annexes-menu" popover role="group" aria-label="Annexes and index">
             <ul class="file-list">
@@ -184,19 +189,24 @@ const sampleFigures = { kind: "figures", title: "All figures, high resolution", 
           </ul>
           </div>
         </div>
-      </div>
-      <h3 class="kit-sub">A question that opens in place</h3>
-      <div class="faq">
-        <details class="faq__item" open>
-          <summary class="faq__question"><span>Where Is Climate Change Most Apparent?</span><Icon name="chevron" /></summary>
-          <blockquote class="faq__answer" cite="https://www.ipcc.ch/report/ar6/wg1/downloads/faqs/IPCC_AR6_WGI_FAQ_Chapter_01.pdf">
-            <p>The signs of climate change are unequivocal at the global scale and are increasingly apparent on smaller spatial scales.</p>
-          </blockquote>
-        </details>
-      </div>
-      <h3 class="kit-sub">Language menu</h3>
-      <div class="kit-row kit-lang">
-        <LangMenu lang="en" id="kit-lang-menu" alternates={[{ lang: "en", href: withBase("/en/wg1/") }, { lang: "fr", href: withBase("/fr/wg1/") }, { lang: "ru", href: withBase("/ru/wg1/") }]} />
+        </figure>
+        <figure class="kit-specimen">
+          <figcaption><span class="label">FAQ question</span><span class="meta">Opens in place, the answer under it</span></figcaption>
+          <div class="faq">
+            <details class="faq__item" open>
+              <summary class="faq__question"><span>Where Is Climate Change Most Apparent?</span><Icon name="chevron" /></summary>
+              <blockquote class="faq__answer" cite="https://www.ipcc.ch/report/ar6/wg1/downloads/faqs/IPCC_AR6_WGI_FAQ_Chapter_01.pdf">
+                <p>The signs of climate change are unequivocal at the global scale and are increasingly apparent on smaller spatial scales.</p>
+              </blockquote>
+            </details>
+          </div>
+        </figure>
+        <figure class="kit-specimen">
+          <figcaption><span class="label">Language menu</span><span class="meta">The current language, the others in a list</span></figcaption>
+          <div class="kit-lang">
+          <LangMenu lang="en" id="kit-lang-menu" alternates={[{ lang: "en", href: withBase("/en/wg1/") }, { lang: "fr", href: withBase("/fr/wg1/") }, { lang: "ru", href: withBase("/ru/wg1/") }]} />
+          </div>
+        </figure>
       </div>
     </section>
 
@@ -222,6 +232,12 @@ const sampleFigures = { kind: "figures", title: "All figures, high resolution", 
   .kit-cell { display: grid; gap: var(--space-1); justify-items: start; }
   .kit-sub { margin-block: var(--space-4) var(--space-2); }
   .kit-narrow { max-inline-size: 24rem; }
+  .kit-specimens { display: grid; gap: var(--space-5) var(--space-6); grid-template-columns: minmax(0, 1fr); }
+  @media (min-width: 64rem) { .kit-specimens { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+  .kit-specimen { display: grid; align-content: start; gap: var(--space-2); margin: 0; }
+  .kit-specimen figcaption { display: grid; gap: 2px; }
+  .kit-specimen .chapter-list { columns: 1; margin: 0; }
+  .kit-specimen .file-group { margin: 0; } /* its rule on the line of the chapter rows beside it */
   .kit-lang { justify-content: start; }
   .kit-swatches { list-style: none; padding: 0; margin: 0 0 var(--space-4); display: grid; gap: var(--space-2); grid-template-columns: repeat(auto-fill, minmax(10rem, 1fr)); }
   .kit-swatches li { display: grid; gap: 4px; font-size: var(--small-size); line-height: var(--small-leading); }

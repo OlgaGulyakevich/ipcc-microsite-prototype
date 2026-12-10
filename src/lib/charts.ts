@@ -149,8 +149,12 @@ const scenarioBars = (width: number): string => {
   let body = `<text class="chart-axis" x="${left}" y="${top - 16}">Emissions</text>`;
   body += `<text class="chart-axis" x="${valueX}" y="${top - 16}" text-anchor="end">°C</text>`;
   [1.5, 2].forEach((v) => {
-    // 1.5 to the left of its line, 2 to the right: half a degree is 18 px in the narrow layout
-    body += `<text class="chart-axis chart-axis--strong" x="${round(bx(v) + (v === 2 ? 4 : -4))}" y="${top - 16}" text-anchor="${v === 2 ? "start" : "end"}">${v}</text>`;
+    // Each label over its own line where there is room (the wide layout: half a degree is about 31 px);
+    // in the narrow one half a degree is 18 px, so 1.5 stands to the left of its line and 2 to the right
+    // (Olga, 10.12.2026: in the wide layout the two read as off their lines).
+    const anchor = narrow ? (v === 2 ? "start" : "end") : "middle";
+    const x = narrow ? bx(v) + (v === 2 ? 4 : -4) : bx(v);
+    body += `<text class="chart-axis chart-axis--strong" x="${round(x)}" y="${top - 16}" text-anchor="${anchor}">${v}</text>`;
     body += `<line class="chart-threshold" x1="${round(bx(v))}" x2="${round(bx(v))}" y1="${top - 6}" y2="${bottom}"/>`;
   });
   rows.forEach((row, i) => {

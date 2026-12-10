@@ -37,3 +37,20 @@ test("annexes open over the page and close with Escape", async ({ page }, info) 
   await page.keyboard.press("Escape");
   await expect(page.getByRole("link", { name: "Annex VII: Glossary" })).toBeHidden();
 });
+
+// A part page is in English only; a reader who came from the Russian home goes back to it, in Russian.
+test("a part page opened from the Russian home leads back to it", async ({ page }) => {
+  await page.goto("/ru/wg1/");
+  await page.getByRole("link", { name: "Human Influence on the Climate System" }).click();
+  await expect(page).toHaveURL(/\/en\/wg1\/parts\/chapter-3\/\?from=ru$/);
+  const back = page.locator('a[data-report-home="button"]');
+  await expect(back).toHaveAttribute("href", /\/ru\/wg1\/#h-chapters$/);
+  await expect(back).toContainText("Физическая научная основа");
+});
+
+// The built chapter is English only too: opened from the French home, its way back is French.
+test("the chapter opened from the French home leads back to it", async ({ page }) => {
+  await page.goto("/en/wg1/chapter-1/?from=fr");
+  await expect(page.locator('a[data-report-home="button"]')).toHaveAttribute("href", /\/fr\/wg1\/$/);
+  await expect(page.locator('a[data-report-home="brand"]')).toHaveAttribute("href", /\/fr\/wg1\/$/);
+});

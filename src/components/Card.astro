@@ -117,9 +117,10 @@ const ICON = { pdf: "pdf", figures: "figures", slides: "slides" } as const;
 
 {props.variant === "chapter" && (
   <article class="card card--chapter" data-press="surface">
+    <p class="card__line"><span class="label">{l.chapter} {props.number}{props.contentLang && props.contentLang !== props.lang && <> · {l.inEnglish}</>}</span><span class="card__state label" aria-hidden="true">{l.markOpen}</span></p>
     <div class="card__plate"><Diagram kind={props.diagram} /></div>
     <div class="card__body">
-      <p class="card__line"><span class="label">{l.chapter} {props.number}{props.contentLang && props.contentLang !== props.lang && <> · {l.inEnglish}</>}</span><span class="card__state label" aria-hidden="true">{l.markOpen}</span></p>
+
       <Heading class="card__title"><a class="card__link" href={props.href} hreflang={props.contentLang} lang={props.contentLang && props.contentLang !== props.lang ? props.contentLang : undefined}>{props.title}</a></Heading>
       <p class="card__meta meta" lang={props.contentLang && props.contentLang !== props.lang ? props.contentLang : undefined}>{props.description}</p>
     </div>

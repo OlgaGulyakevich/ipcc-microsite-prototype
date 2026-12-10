@@ -5,6 +5,7 @@ import Toc from "../../../components/Toc.astro";
 import Lightbox from "../../../components/Lightbox.astro";
 import TermLookup from "../../../components/TermLookup.astro";
 import Icon from "../../../components/Icon.astro";
+import LanguageReturn from "../../../components/LanguageReturn.astro";
 import { formatBytes, formatPages, t, type Lang } from "../../../lib/i18n.ts";
 import { typo } from "../../../lib/typo.ts";
 import { chapterHref, chapterSlug, ogPath, reportHref } from "../../../lib/content.ts";
@@ -56,7 +57,7 @@ const pdf = c.pdf;
 >
   <div class="chapter wrap">
     <main id="main">
-      <article class="chapter__article" data-homes={JSON.stringify(homes)}>
+      <article class="chapter__article">
         {/* The title comes first on every width; the contents follow it (folded on a phone, where the
             pill at the bottom also leads through the sections) and stand in the left column on a wide screen. */}
         <header class="chapter__head">
@@ -102,27 +103,9 @@ const pdf = c.pdf;
     </main>
   </div>
   <Fragment slot="after">
+    <LanguageReturn homes={homes} />
     <Lightbox lang={lang} />
     <TermLookup lang={lang} />
   </Fragment>
 </Base>
 
-<script>
-  // The way back follows the language the reader came from (?from=fr): the header's report link and
-  // the button at the end. Without the script both lead to the English home, which always exists.
-  const article = document.querySelector<HTMLElement>("[data-homes]");
-  const from = new URLSearchParams(location.search).get("from");
-  type Home = { href: string; title: string; back: string; brand: string };
-  const homes = JSON.parse(article?.dataset["homes"] ?? "{}") as Record<string, Home | undefined>;
-  const home = from ? homes[from] : undefined;
-  if (from && home) {
-    document.querySelectorAll<HTMLAnchorElement>("[data-report-home]").forEach((link) => {
-      link.href = home.href;
-      link.hreflang = from;
-      const words = link.querySelector<HTMLElement>("[data-report-home-label]");
-      if (!words) return;
-      words.lang = from;
-      words.textContent = link.dataset["reportHome"] === "button" ? `${home.back}: ${home.title}` : home.brand;
-    });
-  }
-</script>

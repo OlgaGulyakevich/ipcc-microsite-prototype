@@ -1,0 +1,34 @@
+---
+// The way back follows the language the reader came from (?from=fr), on pages that exist in English only
+// (chapters, part pages): the header's report link and the button marked data-report-home lead to that
+// language's home, in its words; links marked data-keep-from carry ?from on. The homes come in as props.
+// Without the script every way back leads to the English home, which always exists.
+type Home = { href: string; title: string; back: string; brand: string };
+type Props = { homes: Record<string, Home> };
+const { homes } = Astro.props;
+---
+
+<div hidden data-homes={JSON.stringify(homes)}></div>
+
+<script>
+  type Home = { href: string; title: string; back: string; brand: string };
+  const holder = document.querySelector<HTMLElement>("[data-homes]");
+  const from = new URLSearchParams(location.search).get("from");
+  const homes = JSON.parse(holder?.dataset["homes"] ?? "{}") as Record<string, Home | undefined>;
+  const home = from ? homes[from] : undefined;
+  if (from && home) {
+    document.querySelectorAll<HTMLAnchorElement>("[data-report-home]").forEach((link) => {
+      link.href = home.href + new URL(link.href).hash;
+      link.hreflang = from;
+      const words = link.querySelector<HTMLElement>("[data-report-home-label]");
+      if (!words) return;
+      words.lang = from;
+      words.textContent = link.dataset["reportHome"] === "button" ? `${home.back}: ${home.title}` : home.brand;
+    });
+    document.querySelectorAll<HTMLAnchorElement>("a[data-keep-from]").forEach((link) => {
+      const url = new URL(link.href);
+      url.searchParams.set("from", from);
+      link.href = url.href;
+    });
+  }
+</script>

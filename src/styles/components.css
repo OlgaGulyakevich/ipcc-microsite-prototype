@@ -76,7 +76,10 @@
   .chapter-list li:hover { background: var(--surface); }
   .chapter-list li:hover .chapter-list__link { color: var(--accent); }
 }
-.part__files { grid-template-columns: minmax(0, 1fr); max-inline-size: 26rem; } /* the files as on the report home: one column, each line has room for its mark */
+/* File cards stand in one column the width of the report home's downloads column, wherever they are
+   (home, part pages, components): narrower, the [DOWNLOAD] mark has no room on the top line and wraps to
+   an empty row under it (Olga, 10.12.2026, the components page). */
+.card-grid--files { grid-template-columns: minmax(0, 1fr); max-inline-size: 26rem; }
 .chapter-list__number { font-family: var(--font-label); font-size: var(--label-size); font-variant-numeric: tabular-nums; padding-block-start: 2px; }
 .chapter-list__heading { margin-block-start: var(--space-4); font-size: var(--small-size); line-height: var(--small-leading); font-weight: 600; letter-spacing: 0; }
 .chapter-list__heading + .chapter-list { margin-block-start: var(--space-1); }
@@ -370,13 +373,19 @@
   90% { clip-path: inset(0 0.7% 0 0); }
 }
 .card--chapter .card__body { padding: 0 var(--space-1) var(--space-1); display: grid; gap: var(--space-1); }
+/* The top line opens the chapter card too, above the drawing (Olga, 10.12.2026: under it, [OPEN] sat in the
+   middle of the card): 24 px from the top and the side, as on every card. */
+.card--chapter > .card__line { padding: var(--space-1) var(--space-1) 0; }
 /* A report with one chapter: the card takes the row, drawing beside the text, not a narrow card and a gap. */
 @media (min-width: 40rem) {
   .card-grid:has(> li:only-child > .card--chapter) { grid-template-columns: minmax(0, 1fr); }
-  .card-grid > li:only-child > .card--chapter { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); align-items: center; }
+  .card-grid > li:only-child > .card--chapter { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); grid-template-rows: auto 1fr; align-items: center; row-gap: var(--space-1); }
+  .card-grid > li:only-child > .card--chapter > .card__plate { grid-column: 1; grid-row: 1 / 3; }
+  .card-grid > li:only-child > .card--chapter > .card__line { grid-column: 2; grid-row: 1; align-self: start; }
+  .card-grid > li:only-child > .card--chapter > .card__body { grid-column: 2; grid-row: 2; }
   /* The top line stands where it stands on every card: 24 px (the card's 16 + 8) from the top and the right
      edge, as on file and statement cards (Olga, 10.12.2026: the paddings differed, so did the marks). */
-  .card-grid > li:only-child > .card--chapter .card__body { align-self: start; padding: var(--space-1); }
+  .card-grid > li:only-child > .card--chapter .card__body { align-self: start; padding: 0 var(--space-1) var(--space-1); }
   .card-grid > li:only-child > .card--chapter .card__plate { aspect-ratio: 3 / 2; }
   .card-grid > li:only-child > .card--chapter .card__plate svg { inline-size: 64%; }
 }
@@ -802,7 +811,11 @@ em.calibrated { font-style: italic; }
 .lookup__layer { position: relative; z-index: 1; pointer-events: none; margin: 0; } /* above the faded paragraph: opacity and filter lift it into a layer of its own, which would cover the Back button */
 .lookup__ghost, .lookup__copy { visibility: hidden; }
 /* The paragraph steps back without a blur (Impeccable, 10.12.2026: blurred, the line being read went soft). */
-.lookup[data-open="true"] .lookup__text { opacity: 0.2; }
+/* Open, the paragraph goes and only its words before the term stay, dimmed, from the layer's own copy: at 0.2
+   the paragraph's letters showed through the definition typed over them (Olga, 10.12.2026). One line reads:
+   the start of the sentence, the term, its definition. */
+.lookup[data-open="true"] .lookup__text { opacity: 0; }
+.lookup[data-open="true"] .lookup__ghost { visibility: visible; opacity: 0.45; }
 .lookup[data-open="true"] .lookup__copy { visibility: visible; }
 .lookup__definition { color: var(--ink); }
 .lookup__definition > span { opacity: 0; animation: lookup-type 200ms var(--ease-out) forwards; }
@@ -878,6 +891,19 @@ em.calibrated { font-style: italic; }
 .lightbox__foot { display: flex; flex-wrap: wrap; align-items: end; justify-content: space-between; gap: var(--space-2) var(--space-4); }
 .lightbox__caption { flex: 1 1 24rem; margin: 0; font-size: var(--small-size); line-height: var(--small-leading); max-inline-size: var(--measure); }
 .lightbox__actions { display: flex; flex-wrap: wrap; gap: var(--space-1); margin: 0; }
+/* Wide screens: the caption and the downloads stand in a column beside the chart, the chart takes the
+   rest of the width at its own proportions, and the window is as tall as what it holds (Olga,
+   10.12.2026: fitted to the screen's height, the chart left empty bands on both sides). */
+@media (min-width: 64rem) {
+  .lightbox { block-size: fit-content; max-block-size: calc(100svh - 2 * var(--gutter)); }
+  .lightbox__inner { grid-template-columns: minmax(0, 1fr) 18rem; grid-template-rows: auto auto; column-gap: var(--space-5); block-size: auto; }
+  .lightbox__bar { grid-column: 1 / -1; }
+  .lightbox__chart { min-block-size: 0; }
+  .lightbox__chart svg { position: static; block-size: auto; }
+  .lightbox__foot { flex-direction: column; flex-wrap: nowrap; align-items: stretch; justify-content: end; align-self: end; }
+  .lightbox__caption { flex: none; }
+  .lightbox__actions { display: grid; }
+}
 /* Phone: a wide chart in a tall window would float in empty space. The window takes the height
    of what it holds; the two downloads sit side by side under the caption. */
 @media (max-width: 39.99rem) {

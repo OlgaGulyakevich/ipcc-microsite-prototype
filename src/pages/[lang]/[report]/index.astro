@@ -165,7 +165,7 @@ const pageTitle = `${title}: ${r.kicker} (prototype)`;
                 {outline.chapters.map((c) => (
                   <li>
                     <span class="chapter-list__number">{c.mark}</span>
-                    <a class="chapter-list__link" href={partHref(r.code, c.slug)} hreflang={lang === "en" ? undefined : "en"}>{c.title}</a>
+                    <a class="chapter-list__link" href={fromHere(partHref(r.code, c.slug))} hreflang={lang === "en" ? undefined : "en"}>{c.title}</a>
                   </li>
                 ))}
               </ol>}
@@ -176,7 +176,7 @@ const pageTitle = `${title}: ${r.kicker} (prototype)`;
                     {outline.papers.map((c) => (
                       <li>
                         <span class="chapter-list__number">{c.mark}</span>
-                        <a class="chapter-list__link" href={partHref(r.code, c.slug)} hreflang={lang === "en" ? undefined : "en"}>{c.title}</a>
+                        <a class="chapter-list__link" href={fromHere(partHref(r.code, c.slug))} hreflang={lang === "en" ? undefined : "en"}>{c.title}</a>
                       </li>
                     ))}
                   </ol>

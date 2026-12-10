@@ -47,13 +47,14 @@ const chapterTitle = (report: string): string => {
 };
 
 const ogPages: Og[] = [
-  { file: "home", kicker: "Unofficial prototype", title: "One template, three report themes", seed: "home", direction: "a" },
-  { file: "ui-kit", kicker: "Template", title: "UI kit: components and states", seed: "ui-kit", direction: "a" },
+  { file: "home", kicker: "IPCC report microsites", title: "One template, three report themes", seed: "home", direction: "a" },
+  { file: "ui-kit", kicker: "Template", title: "Components and their states", seed: "ui-kit", direction: "a" },
 ];
-// A share image travels without the page around it, so it carries the prototype mark and, for the AR6
-// text under an AR7 name, the cycle as the page shows it ("AR7 sample", craft-review 10.12.2026).
+// A share image travels without the page around it, so it carries the prototype mark (its top line, once:
+// the kicker repeated it, 10.12.2026) and, for the AR6 text under an AR7 name, the cycle as the page shows it
+// ("AR7 sample", craft-review 10.12.2026).
 for (const r of Object.values(reports)) {
-  const mark = `Unofficial prototype · ${r.cycle}`;
+  const mark = r.cycle;
   ogPages.push({ file: `en--${r.code}`, kicker: `${mark} · ${r.kicker}`, title: r.title, seed: r.coverSeed, direction: r.direction });
   for (const tr of r.translations ?? []) ogPages.push({ file: `${tr.lang}--${r.code}`, kicker: `${mark} · ${r.kicker}`, title: tr.title, seed: r.coverSeed, direction: r.direction });
   ogPages.push({ file: `en--${r.code}--chapter-1`, kicker: `${mark} · ${r.title} · Chapter 1`, title: chapterTitle(r.code), seed: r.coverSeed, direction: r.direction });
