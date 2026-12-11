@@ -7,8 +7,8 @@
  *
  * Every mark does what it names: an arrow forward steps forward, an arrow out steps out, a chevron dips, the globe
  * turns, the logo's three lines run as a wave. Written straight to the element's `translate` / `rotate`, not
- * through a custom property. From the keyboard nothing moves (`pointerenter` does not fire on Tab), and under
- * reduced motion the push is skipped: the colour of the hover still answers.
+ * through a custom property. From the keyboard nothing moves (`pointerenter` does not fire on Tab), a touch does not
+ * boop (no hover there; the press answers), and under reduced motion the push is skipped: the hover's colour answers.
  */
 
 type SpringConfig = { tension: number; friction: number };
@@ -88,7 +88,10 @@ const motionOK = window.matchMedia("(prefers-reduced-motion: no-preference)");
 
 const attach = (trigger: Element, parts: Part[]): void => {
   let isBooped = false;
-  trigger.addEventListener("pointerenter", () => {
+  trigger.addEventListener("pointerenter", (event) => {
+    // A boop answers hovering. A finger has no hover: on a touch screen pointerenter comes with the tap, and the push
+    // under the finger doubled the button's own press (Olga, 11.12.2026). Mouse and pen only.
+    if ((event as PointerEvent).pointerType === "touch") return;
     if (!motionOK.matches || isBooped) return;
     isBooped = true;
     parts.forEach(({ spring, delay }) => window.setTimeout(() => setTarget(spring, 1), delay));

@@ -339,6 +339,8 @@
   --card: oklch(0.26 0.02 232);
   --ink: oklch(1 0 0);
   --ink-2: oklch(0.76 0.014 232);
+  --ink-hover: var(--ink); /* the light blue's step is for white paper: on the night it stands at about 2 : 1, the arrow
+                              went dark (Olga, 11.12.2026); here the card's lighter ground is the hover */
   --line: oklch(1 0 0 / 0.16);
   --rule: oklch(1 0 0 / 0.16);
   --accent: oklch(1 0 0);
@@ -455,7 +457,9 @@
    too much in so small a button). */
 @media (hover: hover) and (pointer: fine) {
   [data-direction="a"] :is(.chapter-list__go, .card__go) { opacity: 0; translate: -4px 0; transition: opacity 150ms var(--ease-out), translate 150ms var(--ease-out); }
-  [data-direction="a"] :is(.chapter-list li, .card):hover :is(.chapter-list__go, .card__go) { opacity: 1; translate: 0 0; }
+  /* The arrow takes the title's blue with it, as the FAQ's plus takes its question's: one hover colour for the words
+     and their mark (Olga, 11.12.2026: the title went blue, the arrow stayed black). */
+  [data-direction="a"] :is(.chapter-list li, .card):hover :is(.chapter-list__go, .card__go) { opacity: 1; translate: 0 0; color: var(--ink-hover); }
   [data-direction="a"] :is(.chapter-list li, .card):has(:focus-visible) :is(.chapter-list__go, .card__go) { opacity: 1; translate: 0 0; transition: none; }
 }
 @media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: reduce) {
@@ -504,6 +508,9 @@
    keep theirs, centred on the row as a list's chevron. */
 @media (max-width: 47.99rem) {
   [data-direction="a"] .chapter-list__lead .chapter-list__go { display: none; }
+  /* The pill on the left, over its title, as on the rows below it (Olga, 11.12.2026: alone on the right it read
+     apart from its title and from the rows). */
+  [data-direction="a"] .chapter-list__lead .chapter-list__number { justify-self: start; }
 }
 /* Phone: a row per part, the drawing as a small square on the left, the pill and the title beside it: thirteen
    cards a screen high each would make the chapters a long walk (Olga, 11.12.2026). The figures leave the small
@@ -517,14 +524,14 @@
     grid-template-rows: 1fr auto auto 1fr;
     column-gap: var(--space-2);
     row-gap: var(--u);
-    padding: var(--space-1);
+    padding: var(--space-1) calc(var(--space-2) - 5px); /* with the 5 px ring: 16 from the column's edges, the one inner line of every card on a phone */
   }
   /* The drawing's square takes the row's whole height, its drawing centred: pinned to the top it left a hole under
      it in every row of two or three lines. */
   [data-direction="a"] .chapter-list li:not(.chapter-list__lead) .chapter-list__sketch { grid-column: 1; grid-row: 1 / -1; align-self: stretch; padding: var(--u); border-radius: calc(var(--radius-l) - var(--space-1)); background: var(--surface); }
   [data-direction="a"] .chapter-list li:not(.chapter-list__lead) .chapter-list__sketch text { display: none; }
   [data-direction="a"] .chapter-list li:not(.chapter-list__lead) .chapter-list__number { grid-column: 2; grid-row: 2; justify-self: start; }
-  [data-direction="a"] .chapter-list li:not(.chapter-list__lead) .chapter-list__go { inset-block: 0; inset-inline-end: var(--space-2); margin-block: auto; }
+  [data-direction="a"] .chapter-list li:not(.chapter-list__lead) .chapter-list__go { inset-block: 0; inset-inline-end: calc(var(--space-2) - 5px); margin-block: auto; } /* 16 from the column's edge, as the documents' and statements' arrows (craft-layout, 11.12.2026) */
   [data-direction="a"] .chapter-list li:not(.chapter-list__lead) .chapter-list__link { grid-column: 2; grid-row: 3; font-size: 1rem; line-height: calc(var(--u) * 6); }
   /* The report's documents: the tile without its description, 16 px inside, 8 px apart. */
   [data-direction="a"] .card-grid--documents { gap: var(--space-1); }
@@ -533,7 +540,10 @@
   /* The arrow button centred on the card's right, as on the chapter rows (Olga, 11.12.2026: on the top line it sat
      apart from the row it opens); the text keeps clear of it. */
   [data-direction="a"] .card--download { padding-inline-end: calc(var(--space-2) + 32px + var(--space-1)); }
-  [data-direction="a"] .card--download .card__go { position: absolute; inset-block: 0; inset-inline-end: var(--space-2); margin-block: auto; }
+  [data-direction="a"] .card--download .card__go { position: absolute; inset-block: 0; inset-inline-end: calc(var(--space-2) - 1px); margin-block: auto; } /* less the card's 1 px border: 16 from the column's edge */
+  /* The statements' cards keep 16 inside on a phone, as the documents and chapters below them: 32 took the narrow
+     card's width and set its text 16 px in from every other card's (craft-layout, 11.12.2026). */
+  [data-direction="a"] .stat-grid .card { padding: var(--space-2); }
 }
 /* Under the pointer the title and its arrow turn the blue, as every row and link on the page does; the arrow
    springs on (boop.ts). The card itself stays white. */
@@ -547,7 +557,16 @@
 /* Cards of statements and files say their action by the same arrow, not a word in brackets: one sign for every
    link in this theme (Olga, 11.12.2026). Themes B and C keep their marks for now. */
 [data-direction="a"] .card__state { display: none; }
-[data-direction="a"] .card__go { margin-inline-start: auto; }
+/* The statement cards share their rows with their neighbours (a subgrid of four rows, components.css); in this theme a
+   fifth row is their foot, for the arrow: placed by auto-flow, it had landed over the quote (Olga, 11.12.2026). */
+@supports (grid-template-rows: subgrid) {
+  [data-direction="a"] .stat-grid > li,
+  [data-direction="a"] .stat-grid > li > .card--statement { grid-row: span 5; }
+  [data-direction="a"] .card--statement > .card__go { grid-row: 5; justify-self: end; } /* the card's own 16 px row gap above it and its 32 px padding round it: pulled up to the quote it stuck to the last line over an empty foot (Olga, 11.12.2026) */
+}
+/* One place for the arrow on every large card: where reading it ends, its foot on the right (Olga, 11.12.2026: top
+   on some cards and bottom on others read as two systems). Compact rows on a phone keep it centred on the row. */
+[data-direction="a"] .card__go { flex: none; align-self: flex-end; margin-inline-start: auto; margin-block-start: auto; }
 @media (hover: hover) and (pointer: fine) {
   [data-direction="a"] .card:hover .card__link { color: var(--ink-hover); }
 }
@@ -633,8 +652,13 @@
 /* FAQ: open rows (co2.is accordion row), the question in the sans at 24 px, regular, a thin plus at the far
    end that loses its upright when the answer is open (its motion below). */
 [data-direction="a"] .faq__question {
-  grid-template-columns: minmax(0, 1fr) 24px;
-  align-items: start; /* the plus stands on the question's first line, not between its lines (below) */
+  grid-template-columns: minmax(0, 1fr) 32px;
+  /* The plus is a round button as the cards' arrows are: one sign for every action on the page, a circle, with an
+     arrow inside to go on and a plus or a minus to open here (Olga, 11.12.2026). It stands on their vertical axis
+     (Puckett: lines first, counted across the sections): 16 px in from the column's edge on a phone, 25 on a wide
+     screen, where the cards' button stands inside their 5 px ring (measured). */
+  padding-inline-end: var(--space-2);
+  align-items: start; /* the button on the question's first line, not between its lines (below) */
   padding-block: calc(var(--space-3) - 1px) var(--space-3); /* less the row's 1 px rule: rows stay on the 4 px grid */
   font-weight: 400;
   font-size: 1.5rem;
@@ -643,23 +667,30 @@
 [data-direction="a"] .faq__question > svg { display: none; }
 [data-direction="a"] .faq__question::after {
   content: "";
-  inline-size: 24px;
-  block-size: 24px;
-  margin-block-start: calc((1lh - 24px) / 2); /* centred on the first line, whatever the line's height */
+  inline-size: 32px;
+  block-size: 32px;
+  margin-block-start: calc((1lh - 32px) / 2); /* centred on the first line, whatever the line's height */
+  border-radius: 50%;
   background:
-    linear-gradient(currentColor 0 0) center / 100% 1.5px no-repeat,
-    linear-gradient(currentColor 0 0) center / 1.5px 100% no-repeat;
+    linear-gradient(currentColor 0 0) center / 14px 1.5px no-repeat,
+    linear-gradient(currentColor 0 0) center / 1.5px 14px no-repeat,
+    color-mix(in oklab, var(--ink) 6%, transparent);
 }
-[data-direction="a"] .faq__item[open] > .faq__question::after { background-size: 100% 1.5px, 1.5px 0; }
+[data-direction="a"] .faq__item[open] > .faq__question::after { background-size: 14px 1.5px, 1.5px 0, auto; }
 /* The plus turns into the minus (Olga, 11.12.2026: the instant swap read rough): its upright draws in while the
-   mark makes half a turn, so the bar that stays ends where it began. On the answer's clock: 300 ms in, 220 out; from the keyboard at once (motion.md §9); under reduced motion the upright still draws in, with no turn.
-   A 24 px mark: the size of its two lines repaints, too small to cost a frame. */
+   mark makes half a turn, so the bar that stays ends where it began. On the answer's clock: 300 ms in, 220 out; from
+   the keyboard at once (motion.md §9); under reduced motion the upright still draws in, with no turn. A 32 px mark:
+   the size of its two lines repaints, too small to cost a frame. */
 [data-direction="a"] .faq__question::after { transition: background-size 220ms var(--ease-drawer), rotate 220ms var(--ease-drawer), color var(--dur-hover) var(--ease-out); }
 [data-direction="a"] .faq__item[open] > .faq__question::after { transition-duration: 300ms, 300ms, var(--dur-hover); } /* one clock with the answer it opens (components.css) */
 @media (prefers-reduced-motion: no-preference) {
   [data-direction="a"] .faq__item[open] > .faq__question::after { rotate: 180deg; }
 }
 [data-direction="a"] .faq__question:focus-visible::after { transition: none; }
+@media (min-width: 48rem) {
+  [data-direction="a"] .faq__question { padding-inline-end: calc(var(--space-3) + 1px); }
+  [data-direction="a"] .card--download .card__go { margin-inline-end: -4px; }
+}
 @media (max-width: 39.99rem) {
   [data-direction="a"] .faq__question { font-size: var(--text-size); line-height: var(--text-leading); padding-block: calc(var(--space-2) - 1px) var(--space-2); }
 }
@@ -683,10 +714,24 @@
   border: 0;
   border-radius: var(--radius-full);
   background: var(--tint);
-  color: var(--ink);
+  color: var(--ink-2); /* the way around the page, not its content: at the ink of the statement the three capsules
+                          weighed as much as the text under them (Olga, 11.12.2026); the pointer and an open menu
+                          bring the ink back */
   font-weight: 400;
 }
 [data-direction="a"] .site-header__actions { gap: var(--space-1); }
+/* The capsules end on the column's edge, with the picture and the chapter cards under them. base.css lets the actions
+   run into the gutter for a field whose frame ended with the header's rule; a capsule has no such frame, and the
+   language stood 32 px past every other right edge of the page (Olga, 11.12.2026). */
+@media (min-width: 64rem) {
+  [data-direction="a"] .site-header .site-header__actions { margin-inline-end: 0; }
+  /* Optical padding (Jakub, better-ui: less room on the icon's side). A glyph is narrower than its box: the chevron
+     draws 6 px of its 16, the globe 13 of its 18, so at 16 px a side the capsules with marks read off-centre, 16
+     before "Resources" against 20.7 after its chevron, 18.6 before the globe (measured, Olga, 11.12.2026). 12 on
+     the chevron's side and 14 on the globe's bring each to 16-17 of ink-free room, as on "Feedback". */
+  [data-direction="a"] :is(.header-menu__button, .lang-menu__button) { padding-inline-end: calc(var(--space-2) - 4px); }
+  [data-direction="a"] .lang-menu__button { padding-inline-start: calc(var(--space-2) - 2px); }
+}
 /* Two kinds of capsule, two groups: the ways out (resources, feedback), then the language. A wider gap before the
    language (8 + 16 px) parts them without a rule or a frame (Olga, 11.12.2026). */
 @media (min-width: 64rem) {
@@ -703,7 +748,7 @@
 @media (hover: hover) and (pointer: fine) {
   [data-direction="a"] :is(.header-menu__button, .lang-menu__button, .feedback__button):hover { background: var(--tint-hover); color: var(--ink); }
 }
-[data-direction="a"] :is(.header-menu__button:has(+ .header-menu__list:popover-open), .lang-menu__button:has(+ .lang-menu:popover-open)) { background: var(--tint-hover); }
+[data-direction="a"] :is(.header-menu__button:has(+ .header-menu__list:popover-open), .lang-menu__button:has(+ .lang-menu:popover-open)) { background: var(--tint-hover); color: var(--ink); }
 /* One rule for every mark in the header: after the word, it says what will happen: the chevron opens a menu here,
    the arrow up and out leaves the site. Before the word only the globe, the one mark that says what the control
    is: the language is a setting, not a way around (Olga, 11.12.2026: marks on both sides, pointing every way,
