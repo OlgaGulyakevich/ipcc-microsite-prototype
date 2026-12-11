@@ -18,9 +18,12 @@ type Props = {
   resources?: Link[];
   /** Names the page in the feedback note. */
   pageTitle: string;
+  /** The page has the report's own title under the header (the report's home): the header names the site
+      until it has gone. Said at build time, so the header starts in the right state. */
+  titleBelow?: boolean;
 };
 
-const { lang, homeHref, homeLabel, alternates, resources = [], pageTitle } = Astro.props;
+const { lang, homeHref, homeLabel, alternates, resources = [], pageTitle, titleBelow = false } = Astro.props;
 const l = t(lang);
 /** The logo's words: part of the mark, so the same in every language (Olga, 11.12.2026). */
 const SITE_NAME = "Climate report";
@@ -33,7 +36,7 @@ const SITE_NAME = "Climate report";
     and comes back on the first move up, so the menus and feedback are one gesture away and never sit over
     the text; on a phone it stays where it is (the UGC header: a bar on its own curve under a moving finger
     read as two speeds). */}
-<header class="site-header wrap" data-site-header>
+<header class="site-header wrap" data-site-header data-title-below={titleBelow ? "" : undefined}>
   <a class="site-header__brand" href={homeHref} data-report-home="brand">
     {/* The mark is the first screen's frame in small: a plate of the relief's ground with three of its lines, the
         middle one dark as the relief's accent line; the words in the report's serif. Made of the page's own

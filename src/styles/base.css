@@ -224,16 +224,19 @@ main { view-transition-name: page-main; }
   white-space: nowrap;
   transition: opacity 200ms var(--ease-out), translate 200ms var(--ease-out), filter 200ms var(--ease-out), visibility 0s;
 }
+/* The page says at build time that its title stands below (data-title-below): :root:has(#report-title) became true
+   only when the parser reached the title, after the header, and the names swapped on every load (a frame-by-frame
+   recording showed it, 11.12.2026). */
 .site-header__site,
-:root:has(#report-title) .site-header:not([data-title-gone]) .site-header__report {
+.site-header[data-title-below]:not([data-title-gone]) .site-header__report {
   opacity: 0;
   visibility: hidden;
   filter: blur(2px);
   transition-delay: 0s, 0s, 0s, 200ms;
 }
 .site-header__site { translate: 0 -4px; }
-:root:has(#report-title) .site-header:not([data-title-gone]) .site-header__report { translate: 0 4px; }
-:root:has(#report-title) .site-header:not([data-title-gone]) .site-header__site { opacity: 1; visibility: visible; filter: none; translate: 0 0; transition-delay: 0s; }
+.site-header[data-title-below]:not([data-title-gone]) .site-header__report { translate: 0 4px; }
+.site-header[data-title-below]:not([data-title-gone]) .site-header__site { opacity: 1; visibility: visible; filter: none; translate: 0 0; transition-delay: 0s; }
 @media (prefers-reduced-motion: reduce) {
   .site-header__words > span { translate: none !important; filter: none !important; } /* the swap only fades */
 }

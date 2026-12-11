@@ -79,6 +79,7 @@ const pageTitle = `${title}: ${r.kicker} (prototype)`;
   homeHref={reportHref(lang, r.code)}
   homeLabel={title}
   resources={(r.resources ?? []).map((x) => ({ label: x.title, href: x.href, group: x.group }))}
+  titleBelow
 >
   <main id="main" class="wrap report">
     {/* The first screen: what the report says and where to start reading. In B the headline numbers stand
@@ -320,10 +321,14 @@ const pageTitle = `${title}: ${r.kicker} (prototype)`;
       </section>
     )}
   </main>
+  {/* Every section of the page, in its order: the index had four of six, and a reader looking for the numbers or
+      the video found no way to them (craft-review, 11.12.2026). */}
   <Fragment slot="index">
+    <li lang={lang}><a href="#h-statements">{l.headline}</a></li>
     {reportFiles.length > 0 && <li lang={lang}><a href="#h-documents">{l.reportDocuments}</a></li>}
     {chapters.length > 0 && <li lang={lang}><a href="#h-chapters">{l.chapters}</a></li>}
     {faq && <li lang={lang}><a href="#h-faq">{l.faq}</a></li>}
+    <li lang={lang}><a href="#h-video">{l.video}</a></li>
     {annexFiles.length > 0 && <li lang={lang}><a href="#h-annexes">{l.annexes}</a></li>}
   </Fragment>
 </Base>
