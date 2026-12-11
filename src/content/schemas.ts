@@ -5,6 +5,11 @@ import { z } from "astro/zod";
  * so every message says what to fix, not what went wrong inside the code.
  */
 
+/** The kinds of the report's resources, in the order the header menu shows them: what to read, what to explore,
+ *  what the press and the media use. Six names in one list read alike (Olga, 11.12.2026). */
+export const RESOURCE_GROUPS = ["read", "explore", "media"] as const;
+export type ResourceGroup = (typeof RESOURCE_GROUPS)[number];
+
 export const LANGS = ["en", "fr", "ru"] as const;
 export const langSchema = z.enum(LANGS);
 export type Lang = z.infer<typeof langSchema>;
@@ -52,6 +57,9 @@ const pdfDownload = z.object({
     .positive(),
   /** Where the file is listed: with the report's parts (default) or folded among the annexes. */
   group: z.enum(["report", "annexes"]).optional(),
+  /** One line on what the document is for, from the report's own page, shown where the reader chooses where
+      to start. */
+  about: z.string().min(20).optional(),
 });
 
 const figuresDownload = z.object({
@@ -78,11 +86,9 @@ export type Download = z.infer<typeof downloadSchema>;
 export const reportSchema = z.object({
   code: z.string().regex(/^[a-z0-9-]+$/),
   direction: directionSchema,
-  cycle: z.string(),
   kicker: z.string(),
   title: z.string().min(3),
   description: z.string().min(50).max(170, { error: "Keep the description under 170 characters for search results." }),
-  sampleNote: z.string(),
   coverSeed: z.string().min(1),
   heroStatement: z.string(),
   video: z.object({
@@ -91,6 +97,9 @@ export const reportSchema = z.object({
     lang: langSchema,
   }),
   downloads: z.array(downloadSchema).min(1),
+  /** The report's other ways in on its own site (FAQ, fact sheets, atlas, press, data), for the header's
+      Resources menu and the footer. */
+  resources: z.array(z.object({ title: z.string().min(3), href: httpsUrl, group: z.enum(RESOURCE_GROUPS), about: z.string().min(20).optional() })).optional(),
   /** The report's full list of chapters, beyond those built as pages: shown as rows that are not links,
    *  so the chapter list is seen at its real length. `number` is left out for parts like the Atlas. */
   outline: z
@@ -106,6 +115,8 @@ export const reportSchema = z.object({
             /** For a part without a number, the short name in the number's place: "Atlas", "CCP 1". */
             label: z.string().optional(),
             title: z.string().min(3),
+            /** What the part covers, one sentence from the report's own page. */
+            about: z.string().min(20).optional(),
           }),
         )
         .default([]),
@@ -129,6 +140,8 @@ export const reportSchema = z.object({
        *  the questions at the end of each chapter, so its file is the whole chapter). English only. */
       fileTitle: z.string().optional(),
       href: httpsUrl,
+      /** The report's page with every chapter's questions, where the home's sample of one chapter leads. */
+      allHref: httpsUrl.optional(),
       sizeBytes: z.number().int().positive(),
       pages: z.number().int().positive(),
       items: z.array(z.object({ code: z.string().regex(/^FAQ \d+\.\d+$/), question: z.string().min(10), answer: z.string().min(40) })).min(1),
@@ -141,9 +154,6 @@ export const reportSchema = z.object({
         title: z.string(),
         /** Interface text in this language (marked for review by the IPCC translation service), not report text. */
         kicker: z.string().optional(),
-        /** The cycle as the header shows it in this language ("Exemple AR7"); interface text. */
-        cycle: z.string().optional(),
-        sampleNote: z.string().optional(),
         outlineNote: z.string().optional(),
         video: z.object({ youtubeId: z.string().regex(/^[\w-]{11}$/), title: z.string() }).optional(),
         downloads: z.array(downloadSchema).default([]),

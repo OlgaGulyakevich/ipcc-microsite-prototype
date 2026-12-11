@@ -9,7 +9,8 @@
                         No growth on hover: interactive-states.md (17.11.2026) supersedes the
                         scale(1.05) still standing in the UGC file
    data-press="compact" chips, tabs, small links: hover is colour only; a mouse press moves 2px
-                        down in whole pixels (scale would re-raster 13px text), a finger 0.9
+                        down in whole pixels; a key and a finger get the contact layer alone, no scale:
+                        on a fractional scale the word swims (motion.md §7, Emil's review 11.12.2026)
    data-press="surface" cards: contact only. Scale on a card 400px wide moves its edges 12px,
                         which reads as a jolt, not a press
 
@@ -56,7 +57,6 @@
 
 [data-press]:active { transition-duration: var(--dur-press); }
 [data-press="large"]:active { transform: scale(0.97) translateZ(0); }
-[data-press="compact"]:active { transform: scale(0.92) translateZ(0); }
 
 /* The keyboard is answered at once: a key is pressed again and again (motion.md). */
 [data-press]:focus-visible,
@@ -65,7 +65,6 @@
 /* A finger has no hover: from rest to press is half the way, so the press goes deeper. */
 @media (hover: none) {
   [data-press="large"]:active { transform: scale(0.95) translateZ(0); }
-  [data-press="compact"]:active { transform: scale(0.9) translateZ(0); }
 }
 
 /* The play button: the circle gives, the link over the whole poster stays put. */

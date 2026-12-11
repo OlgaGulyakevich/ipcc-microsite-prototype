@@ -39,7 +39,7 @@ const alternates = [{ lang, href: chapterHref(lang, c.report, chapterSlug(chapte
 const homes = Object.fromEntries(
   r.translations.map((tr) => [
     tr.lang,
-    { href: reportHref(tr.lang, c.report), title: tr.title, back: t(tr.lang).reportHome, brand: `${tr.cycle ?? r.cycle} · ${tr.title}` },
+    { href: reportHref(tr.lang, c.report), title: tr.title, back: t(tr.lang).reportHome, brand: tr.title },
   ]),
 );
 const pdf = c.pdf;
@@ -55,7 +55,7 @@ const next = parts.chapters[0] ?? parts.papers[0];
   ogImage={ogPath(Astro.url.pathname)}
   alternates={alternates}
   homeHref={reportHref(lang, c.report)}
-  homeLabel={`${r.cycle} · ${r.title}`}
+  homeLabel={r.title}
 >
   <div class="chapter wrap">
     <main id="main">

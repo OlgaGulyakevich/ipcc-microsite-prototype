@@ -4,9 +4,13 @@
 
 An independent redesign study of IPCC report microsites: one Astro template with a theme per report. AR7 reports are not out yet, so the template is shown on three AR6 report sites, filled with their own AR6 texts.
 
-[![The overview page: one template, three report themes](docs/overview-2026-12.webp)](https://olgagulyakevich.github.io/ipcc-microsite-prototype/)
+[![Before and after, the first screen of the AR6 Working Group I page: ipcc.ch on a laptop and a phone, then the redesign in theme A on the same two](docs/before-after-a-2026-12.webp)](https://olgagulyakevich.github.io/ipcc-microsite-prototype/en/wg1/)
+
+[![Before and after, the chapters of the same page on a laptop and a phone](docs/before-after-a-chapters-2026-12.webp)](https://olgagulyakevich.github.io/ipcc-microsite-prototype/en/wg1/)
 
 **Live:** [olgagulyakevich.github.io/ipcc-microsite-prototype](https://olgagulyakevich.github.io/ipcc-microsite-prototype/), start at the overview. The [Components](https://olgagulyakevich.github.io/ipcc-microsite-prototype/ui-kit/) page shows every part in each theme and state.
+
+[![The overview page: one template, three report themes](docs/overview-2026-12.webp)](https://olgagulyakevich.github.io/ipcc-microsite-prototype/)
 
 ## What it redesigns
 

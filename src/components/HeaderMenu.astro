@@ -1,0 +1,45 @@
+---
+// A header menu (co2.is dropdown capsule): a button with its name and a chevron, the links under it as a
+// native popover, so Escape and a press outside close it without a script. Every link leaves the site, so
+// each carries the arrow out. The links stand in small groups under a quiet heading (read, explore, media):
+// six bare names read alike (Olga, 11.12.2026), and a grey paragraph under each made the menu a wall of text
+// 500 px high, so the group's one word says what the paragraphs said. A wide screen only: a phone has
+// MobileMenu.
+import Icon from "./Icon.astro";
+import { RESOURCE_GROUPS, type ResourceGroup } from "../content/schemas.ts";
+
+type Item = { label: string; href: string; hreflang?: string; group?: ResourceGroup };
+type Props = { name: "resources"; label: string; items: Item[]; groupLabels: Record<ResourceGroup, string> };
+
+const { name, label, items, groupLabels } = Astro.props;
+const id = `menu-${name}`;
+// The groups in their fixed order; items without a group stay in one plain list after them.
+const groups = RESOURCE_GROUPS.map((g) => ({ g, list: items.filter((i) => i.group === g) })).filter((x) => x.list.length > 0);
+const loose = items.filter((i) => !i.group);
+---
+
+<div class={`header-menu header-menu--${name}`}>
+  <button class="header-menu__button" type="button" popovertarget={id} data-press="compact">
+    <span>{label}</span>
+    <span class="header-menu__chevron"><Icon name="chevron" /></span>
+  </button>
+  <nav class="header-menu__list" id={id} popover aria-label={label}>
+    {groups.map(({ g, list }) => (
+      <div class="header-menu__group">
+        <p class="header-menu__heading" id={`${id}-${g}`}>{groupLabels[g]}</p>
+        <ul aria-labelledby={`${id}-${g}`}>
+          {list.map((item) => (
+            <li><a href={item.href} hreflang={item.hreflang}>{item.label}<span class="header-menu__out" aria-hidden="true"><Icon name="arrow" /></span></a></li>
+          ))}
+        </ul>
+      </div>
+    ))}
+    {loose.length > 0 && (
+      <ul>
+        {loose.map((item) => (
+          <li><a href={item.href} hreflang={item.hreflang}>{item.label}<span class="header-menu__out" aria-hidden="true"><Icon name="arrow" /></span></a></li>
+        ))}
+      </ul>
+    )}
+  </nav>
+</div>

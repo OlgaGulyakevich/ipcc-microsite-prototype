@@ -61,9 +61,14 @@
   --stat-size: var(--h1-size); /* the headline number stands on the title's step: 60 next to 64 read as one size that missed */
   --measure: 66ch;
 
+  /* A panel's ground and the rule over a section: a theme may set its own (A: no panels, rules in ink). */
+  --card: var(--sheet);
+  --rule: var(--line);
+
   --radius-s: 4px;
   --radius-m: 8px;
   --radius-l: 12px;
+  --radius-full: 999px; /* a pill: capsules, chapter numbers */
 
   /* The prototype frame (the dark strip and the theme panel of the UI kit): the same in every
      theme, in the cool hue of the theme greys (H 265-285). The light ink was #f4f5f7, a grey with
@@ -86,6 +91,8 @@
   /* Motion: Emil's curves from motion.md, never raw values in components. */
   --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
   --ease-in-out: cubic-bezier(0.77, 0, 0.175, 1);
+  --ease-drawer: cubic-bezier(0.32, 0.72, 0, 1); /* a large block on a long way: the FAQ answer opening (motion.md §4) */
+  --dur-morph: 250ms; /* one shape turning into another in place: the burger's bars into a cross (UGC) */
   --dur-press: 120ms;
   --dur-hover: 160ms; /* hover is a hint in colour, Linear's pace */
   --dur-release: 300ms; /* press fast, release soft */
@@ -103,6 +110,10 @@
   --chart-ssp-3: #c46f12;
   --chart-ssp-4: #a81f26;
   --chart-ssp-5: #6e1417;
+
+  /* Olga Gulyakevich's coral (her avatar; #E9561F on paper): her signature in the footer and, where a theme
+     wants it, the one marked point on a screen. The same in every theme. */
+  --mark: #e9561f;
 
   --focus-ring: 2px solid var(--accent);
   --focus-offset: 3px;

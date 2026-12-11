@@ -29,7 +29,6 @@
 
 .cover-line { fill: none; stroke: var(--cover-line); stroke-width: 1.5; }
 .cover-accent { fill: none; stroke: var(--cover-accent); stroke-width: 3; }
-.cover-dot { fill: var(--cover-accent); }
 
 /* The source of a section's statements: a quiet line in sentence case right under the heading, not a
    second heading in capitals, and not pushed to the far right where it read as stray text (Olga, 10.12.2026). */
@@ -38,19 +37,8 @@
 /* What SPM and the dots mean, once, under the first cards that use them. */
 .confidence-key { margin-block-start: var(--space-3); max-inline-size: var(--measure); font-size: var(--small-size); line-height: var(--small-leading); }
 
-/* ---------- Report home: the lead (hero and statements), then the reading row ---------- */
+/* ---------- Report home: the lead (hero and statements), then where to start, the chapters ---------- */
 .report__lead { display: grid; grid-template-columns: minmax(0, 1fr); }
-/* The chapter takes two thirds, the files the last one: the row is full, not one card and a gap. */
-.read-row { display: grid; gap: 0 var(--space-6); grid-template-columns: minmax(0, 1fr); }
-.read-row .card-grid:not(:has(.card--chapter)) { grid-template-columns: minmax(0, 1fr); }
-@media (min-width: 64rem) {
-  .read-row:has(> :nth-child(2)) { grid-template-columns: minmax(0, 8fr) minmax(0, 4fr); align-items: start; }
-  /* The files stay beside the long chapter list while it scrolls past (Impeccable, 11.12.2026: the column
-     ended at a third of the row, a void under it). Only when the column fits the screen. */
-  @media (min-height: 40rem) {
-    .read-row > :nth-child(2) { position: sticky; inset-block-start: var(--space-4); }
-  }
-}
 
 /* The parts not built, as rows (from the report's table of contents): a tabular number and the title, in
    two columns read top to bottom on a wide screen; a hairline between rows. Each row is a link to its part's
@@ -75,7 +63,7 @@
 .chapter-list__link { color: var(--ink); text-decoration: none; }
 .chapter-list__link::after { content: ""; position: absolute; inset: 0; }
 .chapter-list__link:focus-visible { outline: none; }
-.chapter-list li:has(.chapter-list__link:focus-visible) { outline: var(--focus-ring); outline-offset: 2px; }
+.chapter-list li:has(.chapter-list__link:focus-visible) { outline: var(--focus-ring); outline-offset: var(--focus-offset); }
 @media (hover: hover) and (pointer: fine) {
   .chapter-list li { transition: background-color var(--dur-hover) var(--ease-out); }
   .chapter-list li:hover { background: var(--surface); }
@@ -91,72 +79,56 @@
 .chapter-list__heading { margin-block-start: var(--space-4); font-size: var(--small-size); line-height: var(--small-leading); font-weight: 600; letter-spacing: 0; }
 .chapter-list__heading + .chapter-list { margin-block-start: var(--space-1); }
 .chapter-list__note { margin-block-start: var(--space-2); font-size: var(--label-size); line-height: var(--label-leading); max-inline-size: var(--measure); }
-/* Annexes: folded under the report's files, one row each, the name a link and what the file is. */
-.file-group { margin-block-start: var(--space-3); } /* the grid's own gap, under the cards above */
-/* The button is a file card (.card.card--download gives the look): a button's own defaults undone, the
-   chevron centred at the end, the card's hover and focus. */
-.file-group__summary {
-  anchor-name: --annexes;
-  inline-size: 100%;
-  font: inherit;
-  color: inherit;
-  text-align: start;
-  cursor: pointer;
+/* Annexes: rows under their own heading, the name a link and what the file is (GOV.UK, ONS). */
+.file-group { margin-block-start: var(--space-4); }
+.file-group__heading {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0 var(--space-1);
+  margin-block-end: var(--space-1);
+  font-family: var(--font-text);
+  font-size: var(--small-size);
+  line-height: var(--small-leading);
+  font-weight: 600;
+  letter-spacing: 0;
 }
-.file-group__body { display: grid; flex: 1; min-inline-size: 0; }
-.file-group__body .card__line { color: var(--ink-2); margin-block-end: 4px; }
-.file-group__summary > svg { align-self: center; }
-.file-group__summary:focus-visible { outline: var(--focus-ring); outline-offset: var(--focus-offset); }
-@media (hover: hover) and (pointer: fine) {
-  .file-group__summary:hover { background: var(--surface-hover); }
-}
-.file-group__summary:has(+ .file-menu:popover-open) { background: var(--surface-hover); }
-/* The list over the page: the button's width, under it (over it when there is no room below), scrolling
-   inside past half a screen. Look and motion are the language menu's (base.css). */
-.file-menu {
-  position-anchor: --annexes;
-  position-area: bottom;
-  position-try-fallbacks: flip-block;
-  inset: auto;
-  margin: var(--space-1) 0 0;
-  inline-size: anchor-size(width);
-  max-block-size: min(60svh, 32rem);
-  overflow: auto;
-  padding: 0 var(--space-2);
-  border: 1px solid var(--line);
-  border-radius: var(--radius-m);
-  background: var(--sheet);
-  color: var(--ink);
-  box-shadow: var(--shadow-float);
-}
-@supports not (anchor-name: --x) {
-  .file-menu { position: fixed; inset: 15svh var(--gutter) auto; inline-size: auto; }
-}
-/* A fold or a menu says it opens: a chevron at the row's end, turned while open. It turns at once: the row
-   is opened by keyboard too, and an animated turn there reads as a delay. */
-:is(.file-group__summary, .faq__question) > svg { flex: none; inline-size: 20px; block-size: 20px; margin-inline-start: auto; color: var(--ink-2); }
-.faq__item[open] > summary > svg,
-.file-group__summary:has(+ .file-menu:popover-open) > svg { rotate: 180deg; }
-.file-menu .file-list { padding: 0; }
-.file-menu .file-list li:first-child { border-block-start: 0; }
+.file-group__heading .meta { font-weight: 400; font-size: var(--label-size); line-height: var(--label-leading); }
+/* A fold says it opens: a chevron at the row's end, turned while open. It turns at once: the row is
+   opened by keyboard too, and an animated turn there reads as a delay. */
+.faq__question > svg { flex: none; inline-size: 20px; block-size: 20px; margin-inline-start: auto; color: var(--ink-2); }
+.faq__item[open] > summary > svg { rotate: 180deg; }
 .file-list { margin: 0; padding: 0 0 var(--space-2); list-style: none; }
-.file-list li { display: grid; padding-block: var(--space-1); border-block-start: 1px solid var(--line); font-size: var(--small-size); line-height: var(--small-leading); }
-.file-list .meta { font-size: var(--label-size); line-height: var(--label-leading); }
+/* One line a file: the name, and its size and pages at the line's end (the format is in the heading), so
+   twelve annexes take about the height of the chapter list beside them, not twice it (11.12.2026). */
+.file-list li { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: baseline; column-gap: var(--space-2); padding-block: var(--space-1); border-block-start: 1px solid var(--line); font-size: var(--small-size); line-height: var(--small-leading); }
+.file-list .meta { font-size: var(--label-size); line-height: var(--label-leading); text-align: end; white-space: nowrap; }
 /* Under a finger the file's name is a 44 px target, not its 24 px line (craft-review 10.12.2026, Casey). */
 @media (pointer: coarse) {
   .file-list li { padding-block: 0 var(--space-1); }
   .file-list a { display: flex; align-items: center; min-block-size: 44px; }
 }
 
-/* The FAQ file closes the list: its name a link, its format and size beside it. */
-.faq__all { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 var(--space-2); margin: var(--space-2) 0 0; }
-.faq__all a { display: inline-flex; align-items: center; min-block-size: 44px; font-weight: 600; }
-.faq__all .meta { font-size: var(--small-size); line-height: var(--small-leading); }
+/* The ways on from the questions: annex-like rows (file-list), set apart from the questions by 32 px, so they read
+   as "where next", not as two more questions (Olga, 11.12.2026: too close). */
+.faq__files { margin-block-start: var(--space-4); }
+/* No rules between them: three kinds of stroke in two rows read as noise (Olga, 11.12.2026). Rows of 40 (52 under
+   a finger), on the grid. */
+.faq__files li { padding-block: var(--space-1); border-block-start: 0; }
+@media (pointer: coarse), (max-width: 47.99rem) {
+  .faq__files li { padding-block: 0 var(--space-1); }
+}
+/* A row's mark: one arrow to the right after its words, the same on every row whatever the file (co2.is rows; Olga,
+   11.12.2026: an arrow down beside an arrow up and out under the FAQ read as two systems). */
+.link-mark { display: inline-flex; margin-inline-start: var(--space-1); color: var(--ink-2); vertical-align: -0.1em; }
+.link-mark svg { inline-size: 14px; block-size: 14px; }
+/* Under the pointer each mark steps the way it points and springs back: src/lib/boop.ts. */
+.faq__tail { white-space: nowrap; }
 .section__aside { font-family: var(--font-text); font-size: var(--small-size); font-weight: 400; letter-spacing: 0; }
 
 /* FAQ: a question per row, the answer opens in place. The question is the target (44 px at least). */
 .faq { display: grid; border-block-end: 1px solid var(--line); }
-.faq, .faq__all { max-inline-size: 52rem; } /* questions in the reading column: about 70 characters a line, as the text */
+.faq, .faq__files { max-inline-size: 52rem; } /* questions in the reading column: about 70 characters a line, as the text */
 .faq__answer p { max-inline-size: var(--measure); }
 .faq__item { border-block-start: 1px solid var(--line); }
 .faq__question {
@@ -172,13 +144,38 @@
   font-weight: 600;
 }
 .faq__question::-webkit-details-marker { display: none; }
-.faq__question:focus-visible { outline: var(--focus-ring); outline-offset: 2px; }
+.faq__question:focus-visible { outline: var(--focus-ring); outline-offset: var(--focus-offset); }
 @media (hover: hover) and (pointer: fine) {
   .faq__question:hover > span { color: var(--accent); }
 }
 .faq__item[open] > .faq__question > span { color: var(--accent); }
 .faq__question > svg { align-self: center; }
-.faq__answer { margin: 0 0 var(--space-3); }
+.faq__answer { margin: 0; padding-block-end: var(--space-3); } /* padding, not margin: a margin passed out of the
+   opening box once its height reached auto, and the questions below jumped 24 px on the last frame */
+/* The answer opens instead of appearing: its height grows and it fades in, so the questions below slide down
+   rather than jump a whole answer in one frame (motion.md §3, the accordion exception; Emil's review,
+   11.12.2026, motion-debug neighbor-shift ×3). In 180 ms, closed a step faster. Where the browser cannot
+   animate to auto, it opens at once as before. Under reduced motion only the fade stays. The plus turns to a
+   minus at once: it is the answer to the press. */
+@supports selector(::details-content) {
+  .faq__item::details-content {
+    opacity: 0;
+    transition: opacity var(--dur-small-out) var(--ease-out), content-visibility var(--dur-small-out) allow-discrete;
+  }
+  .faq__item[open]::details-content { opacity: 1; transition-duration: var(--dur-small); }
+  @media (prefers-reduced-motion: no-preference) {
+    .faq__item { interpolate-size: allow-keywords; }
+    /* A long way for a large block: 300 ms on the drawer's curve. On the strong ease-out at 180 ms an answer of
+       376 px went three quarters of its way in the first three frames and read as a jerk (Olga, 11.12.2026;
+       motion-debug: 76 % at a quarter of the time). Closed faster, 220 ms. */
+    .faq__item::details-content {
+      block-size: 0;
+      overflow-y: clip;
+      transition: block-size 220ms var(--ease-drawer), opacity 220ms var(--ease-out), content-visibility 220ms allow-discrete;
+    }
+    .faq__item[open]::details-content { block-size: auto; transition-duration: 300ms; }
+  }
+}
 .faq__answer footer { margin-block-start: var(--space-1); font-size: var(--small-size); line-height: var(--small-leading); }
 
 /* The jump to the list points down. */
@@ -211,10 +208,10 @@
   flex-direction: column;
   gap: var(--space-2);
   padding: var(--space-3);
-  background: var(--sheet);
+  background: var(--card);
   border: 1px solid var(--line);
   border-radius: var(--card-radius);
-  transition: background-color var(--dur-small) var(--ease-out);
+  transition: background-color var(--dur-hover) var(--ease-out); /* the same hint as the chapter tiles beside it */
 }
 .card__link { text-decoration: none; }
 .card__link::after { content: ""; position: absolute; inset: 0; border-radius: inherit; }
@@ -228,6 +225,8 @@
 
 .card__title { font-family: var(--font-display); font-weight: var(--display-weight); font-size: var(--text-size); line-height: var(--text-leading); letter-spacing: 0; }
 .card__meta { font-size: var(--small-size); line-height: var(--small-leading); }
+/* What a document is for, on its card where the reader chooses where to start. */
+.card__about { margin: var(--space-1) 0; color: var(--ink-2); font-size: var(--small-size); line-height: var(--small-leading); max-inline-size: 40ch; }
 
 /* The card's top line: what the card is on the left (chapter number, file format and size, SPM code and
    confidence), its action mark at the right end. One place for the mark on every card (Olga, 10.12.2026:

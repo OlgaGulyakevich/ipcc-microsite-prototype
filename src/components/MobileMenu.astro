@@ -1,0 +1,54 @@
+---
+// The phone's menu (as the UGC portfolio's): a burger at the header's edge, and under the header a sheet across
+// the whole screen. The language first, as a row of capsules (a reader looking for theirs finds it at the top);
+// the report's resources as large links under small group names; feedback last. A native popover: Escape and a
+// press outside close it, and from the button the next Tab goes into the sheet. The sheet comes with its content
+// whole: lines rising into slots after it (tried, as in UGC) left it empty for a third of a second and showed
+// half-letters (motion.md §4: one entrance per container). Styles and motion: base.css,
+// "Mobile menu". Olga, 11.12.2026: a dropdown card does not look like a modern phone menu.
+import Icon from "./Icon.astro";
+import { RESOURCE_GROUPS, type ResourceGroup } from "../content/schemas.ts";
+import { LANG_NAMES, t, type Lang } from "../lib/i18n.ts";
+
+type Item = { label: string; href: string; hreflang?: string; group?: ResourceGroup };
+type Props = { lang: Lang; alternates: { lang: Lang; href: string }[]; items: Item[] };
+
+const { lang, alternates, items } = Astro.props;
+const l = t(lang);
+const id = "mobile-menu";
+const groups = RESOURCE_GROUPS.map((g) => ({ g, list: items.filter((i) => i.group === g) })).filter((x) => x.list.length > 0);
+---
+
+<div class="mobile-menu">
+  <button class="mobile-menu__button" type="button" popovertarget={id} data-press="compact">
+    <span class="visually-hidden">{l.menu}</span>
+    <span class="mobile-menu__bars" aria-hidden="true"><span></span><span></span></span>
+  </button>
+  <nav class="mobile-menu__panel" id={id} popover aria-label={l.menu}>
+    <div class="mobile-menu__sheet">
+      {alternates.length > 1 && (
+        /* One row that names the switch and the language in use, and opens into the list (a native details):
+           three bare capsules did not read as a switch of language, and the brief's six UN languages would have
+           filled the top of the menu with capsules (Olga, 11.12.2026). */
+        <details class="mobile-menu__langs">
+          <summary><Icon name="globe" /><span>{l.languages}</span><span class="mobile-menu__current" lang={lang}>{LANG_NAMES[lang]}</span><span class="mobile-menu__chevron"><Icon name="chevron" /></span></summary>
+          <ul aria-label={l.languages}>
+            {alternates.map((a) => (
+              <li><a href={a.href} hreflang={a.lang} lang={a.lang} aria-current={a.lang === lang ? "page" : undefined}>{LANG_NAMES[a.lang]}</a></li>
+            ))}
+          </ul>
+        </details>
+      )}
+      {groups.map(({ g, list }) => (
+        <div class="mobile-menu__group">
+          <p class="mobile-menu__heading" id={`${id}-${g}`}>{l.resourceGroups[g]}</p>
+          <ul aria-labelledby={`${id}-${g}`}>
+            {list.map((item) => (
+              <li><a href={item.href} hreflang={item.hreflang}>{item.label}<span class="mobile-menu__out" aria-hidden="true"><Icon name="arrow" /></span></a></li>
+            ))}
+          </ul>
+        </div>
+      ))}
+    </div>
+  </nav>
+</div>

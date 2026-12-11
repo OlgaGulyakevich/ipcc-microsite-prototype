@@ -1,4 +1,5 @@
 ---
+import type { ResourceGroup } from "../content/schemas.ts";
 import "../styles/tokens.css";
 import { withBase, withoutBase } from "../lib/base.ts";
 import "../styles/themes.css";
@@ -6,6 +7,7 @@ import "../styles/base.css";
 import "../styles/components.css";
 import "../styles/interactions.css";
 import Header from "../components/Header.astro";
+import Feedback from "../components/Feedback.astro";
 import PrototypeBar from "../components/PrototypeBar.astro";
 import Icon from "../components/Icon.astro";
 import { t, type Lang } from "../lib/i18n.ts";
@@ -22,9 +24,11 @@ type Props = {
   alternates?: Alternate[];
   homeHref?: string;
   homeLabel?: string;
+  /** The report's resources on its own site (header menu and footer index). */
+  resources?: { label: string; href: string; group?: ResourceGroup }[];
 };
 
-const { lang, title, description, direction, ogImage, alternates = [], homeHref = withBase("/"), homeLabel = "IPCC report microsite prototype" } = Astro.props;
+const { lang, title, description, direction, ogImage, alternates = [], homeHref = withBase("/"), homeLabel = "IPCC report microsite prototype", resources = [] } = Astro.props;
 const l = t(lang);
 const site = Astro.site ?? new URL("http://localhost:4321");
 const canonical = new URL(Astro.url.pathname, site).href;
@@ -41,19 +45,24 @@ const FONT_FACES: [string, string, string, string][] = [
   ["IBM Plex Mono", "ibmplexmono-medium.woff2", "500", "normal"],
   ["Manrope", "manrope.woff2", "400 700", "normal"],
   ["Roboto Condensed", "robotocondensed-bold.woff2", "700", "normal"],
+  ["Inter", "inter.woff2", "100 900", "normal"],
 ];
 const fontFaces = FONT_FACES.map(
   ([family, file, weight, style]) =>
     `@font-face{font-family:"${family}";src:url("${withBase(`/fonts/${file}`)}") format("woff2");font-weight:${weight};font-style:${style};font-display:swap}`,
 ).join("");
 
+// Olga's hand-drawn heart, the outline of her own site's footer heart (hand-heart.js on the portfolio stand).
+const HEART = "M60.5 41.4L60.6 41.0L60.9 39.8L61.6 37.7L62.7 35.1L64.3 32.1L66.6 28.9L69.4 25.9L72.8 23.4L76.7 21.5L81.0 20.5L85.4 20.3L89.8 21.2L93.9 23.1L97.6 25.8L100.7 29.3L103.0 33.4L104.4 37.9L104.8 42.7L104.2 47.7L102.6 52.5L100.1 57.3L96.8 61.9L92.9 66.2L88.6 70.3L84.1 74.2L79.5 77.9L75.2 81.4L71.2 84.7L67.7 87.7L64.8 90.6L62.5 93.1L60.8 95.4L59.8 97.2L59.2 98.5L58.9 99.3L58.8 99.6L58.8 99.3L58.6 98.4L58.0 97.1L57.1 95.2L55.5 93.0L53.4 90.5L50.7 87.6L47.4 84.6L43.6 81.3L39.5 77.8L35.2 74.2L30.9 70.3L26.9 66.2L23.2 61.9L20.2 57.4L18.0 52.7L16.7 47.8L16.3 42.9L16.9 38.1L18.5 33.5L21.0 29.4L24.3 25.8L28.1 23.1L32.4 21.2L36.8 20.3L41.3 20.4L45.6 21.4L49.5 23.3L52.9 25.8L55.7 28.8L57.9 31.9L59.4 35.0L60.4 37.7L60.8 39.7L61.0 41.0Z";
+// The fonts a page's theme uses, named in the footer (the overview names them all).
+const PAGE_FONTS: Record<Direction, string> = { a: "Source Serif 4 and Inter", b: "Inter and IBM Plex Mono", c: "Manrope and Roboto Condensed" };
 // The fonts a direction shows above the fold, preloaded. font-display: swap, not optional: with
 // optional a cold first visit kept Georgia or Arial for the whole page about one time in three
 // (30.11.2026), and the first page is the one a reviewer judges. The fallbacks are metric-matched
 // (tokens.css), so the swap moves nothing: CLS 0 on every page measured.
 const FONTS_FOR: Record<Direction, string[]> = {
-  a: [withBase("/fonts/sourceserif4-text.woff2"), withBase("/fonts/ibmplexmono-medium.woff2")],
-  b: [withBase("/fonts/ibmplexsans.woff2"), withBase("/fonts/ibmplexmono-medium.woff2")],
+  a: [withBase("/fonts/sourceserif4-text.woff2"), withBase("/fonts/inter.woff2")],
+  b: [withBase("/fonts/inter.woff2"), withBase("/fonts/ibmplexmono-medium.woff2")],
   c: [withBase("/fonts/manrope.woff2"), withBase("/fonts/robotocondensed-bold.woff2")],
 };
 ---
@@ -213,25 +222,59 @@ const FONTS_FOR: Record<Direction, string[]> = {
       {/* The overview is the prototype's own page, not a report site: the strip above already says
           "prototype" and the title says what it is, so the report header would be a third caption and a
           second link to the same page (craft-persona 10.12.2026). */}
-      {!isOverview && <Header lang={lang} homeHref={homeHref} homeLabel={homeLabel} alternates={alternates} />}
+      {!isOverview && <Header lang={lang} homeHref={homeHref} homeLabel={homeLabel} alternates={alternates} resources={resources} />}
       <slot />
       {/* The footer reads in three steps (Olga, 10.12.2026: one column of prose with a heavy button above it):
           the notice, three short facts side by side, then the ways out as quiet links. */}
+      {/* The page ends in an index: on the left the page's own sections, on the right the report's ways in
+          on its own site (the AR6 page lists FAQ, fact sheets, atlas, press and data), the prototype's
+          notice and its own links small at the bottom. Tab meets them in the order the eye does. */}
       <footer class="site-footer wrap" lang="en">
+        <div class="site-footer__index">
+          <nav class="site-footer__group" aria-labelledby="footer-page">
+            <h2 class="site-footer__heading label" id="footer-page" lang={lang}>{l.onThisPage}</h2>
+            <ul class="site-footer__links">
+              <slot name="index" />
+            </ul>
+          </nav>
+          {resources.length > 0 && (
+            <nav class="site-footer__group" aria-labelledby="footer-report">
+              <h2 class="site-footer__heading label" id="footer-report" lang={lang}>{l.fromReport}</h2>
+              <ul class="site-footer__links site-footer__links--report">
+                {resources.map((r) => <li><a href={r.href}>{r.label}<span class="site-footer__out" aria-hidden="true"><Icon name="arrow" /></span></a></li>)}
+              </ul>
+            </nav>
+          )}
+        </div>
         <p class="site-footer__notice">{t("en").disclaimer}</p>
         <div class="site-footer__facts">
           <p>An independent study by Olga Gulyakevich: one template for IPCC report microsites, built on public IPCC texts. No IPCC or WMO logos are used.</p>
           <p>Statements are quoted from IPCC reports with their codes and source links; charts are redrawn from IPCC data and labelled as such.</p>
-          <p>Fonts: Source Serif 4, IBM Plex Sans and Mono, Manrope, Roboto Condensed, all under the SIL Open Font License, served from this site.</p>
+          <p>Fonts {isOverview ? "on this site: Source Serif 4, Inter, IBM Plex Sans and Mono, Manrope, Roboto Condensed" : `on this page: ${PAGE_FONTS[direction]}`}, under the SIL Open Font License, served from this site.</p>
         </div>
-        <ul class="site-footer__links">
+        {/* The author's line, under a hairline: her signature, as on her own site (a grey heart that turns her
+            coral when pressed, the name a link to her GitHub), and the links that lead back into the prototype
+            rather than the report. The same in every theme. */}
+        <div class="site-footer__author">
+        <p class="site-footer__sign">Designed and built with <button class="hand-heart" type="button" aria-pressed="false" aria-label="love" data-heart><svg viewBox="0 0 120 120" aria-hidden="true" focusable="false"><path d={HEART} /></svg></button> by <a href="https://github.com/OlgaGulyakevich">Olga Gulyakevich</a></p>
+        <ul class="site-footer__meta">
           {!isOverview && (
-            <li><a href={withBase("/")}><span class="site-footer__arrow"><Icon name="arrow" /></span>Back to the overview</a></li>
+            <li><a href={withBase("/")}>Back to the overview<span class="site-footer__out" aria-hidden="true"><Icon name="arrow" /></span></a></li>
           )}
-          <li><a href={kitHref}>Components in this theme</a></li>
+          <li><a href={kitHref}>Components in this theme<span class="site-footer__out" aria-hidden="true"><Icon name="arrow" /></span></a></li>
+          <li lang={lang}><Feedback lang={lang} pageTitle={title} place="footer" /></li>
         </ul>
+        </div>
       </footer>
     </div>
+    {!isOverview && <Feedback lang={lang} pageTitle={title} place="float" />}
     <slot name="after" />
+    <script>
+      import { mountHandHeart } from "../lib/hand-heart.ts";
+      import { mountBoops } from "../lib/boop.ts";
+      mountBoops();
+      const heart = document.querySelector<HTMLButtonElement>("[data-heart]");
+      if (heart) mountHandHeart(heart);
+    </script>
   </body>
 </html>

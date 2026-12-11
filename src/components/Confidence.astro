@@ -9,7 +9,7 @@ const { level } = Astro.props;
 const { label, dots } = CONFIDENCE_LEVELS[level];
 ---
 
-<span class="confidence">
+<span class="confidence" data-level={dots}>
   <span class="confidence__dots" aria-hidden="true">
     {[1, 2, 3, 4, 5].map((n) => <i class={n <= dots ? "on" : undefined} />)}
   </span>

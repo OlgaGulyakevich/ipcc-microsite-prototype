@@ -70,6 +70,7 @@ const ICON = { pdf: "pdf", figures: "figures", slides: "slides" } as const;
           {props.download.title}
         </a>
       </Heading>
+      {props.download.kind === "pdf" && props.download.about && <p class="card__about" lang={props.download.lang === props.lang ? undefined : props.download.lang}>{props.download.about}</p>}
       <p class="card__meta meta">{fileLength(props.download)}</p>
     </div>
   </article>

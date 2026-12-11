@@ -104,7 +104,26 @@ const l = t(lang);
     load(box, link);
   };
 
+  // Warm up on intent: once the pointer comes over the poster, a finger touches it or the keyboard reaches it,
+  // the browser opens its connections to the player's hosts, so the press does not wait for DNS and TLS too
+  // (Olga, 11.12.2026: the wait after a press is the first impression). Nothing is fetched before that intent:
+  // the page still opens with no third-party host.
+  const PLAYER_HOSTS = ["https://www.youtube-nocookie.com", "https://www.youtube.com", "https://i.ytimg.com"];
+  let warmed = false;
+  const warmUp = (): void => {
+    if (warmed) return;
+    warmed = true;
+    for (const href of PLAYER_HOSTS) {
+      const hint = document.createElement("link");
+      hint.rel = "preconnect";
+      hint.href = href;
+      hint.crossOrigin = "";
+      document.head.append(hint);
+    }
+  };
+
   document.querySelectorAll<HTMLAnchorElement>("[data-video-play]").forEach((link) => {
     link.addEventListener("click", handlePlay);
+    for (const type of ["pointerenter", "pointerdown", "focus"] as const) link.addEventListener(type, warmUp, { once: true });
   });
 </script>

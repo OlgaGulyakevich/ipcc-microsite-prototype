@@ -28,7 +28,7 @@ export const ogPath = (path: string): string =>
   withBase(`/og/${withoutBase(path).replace(/^\/|\/$/g, "").replace(/\//g, "--") || "home"}.png`);
 
 /** A part of a report that the prototype lists but does not build: a chapter, the Atlas, a paper. */
-export type OutlinePart = { slug: string; mark: string; kicker: string; title: string };
+export type OutlinePart = { slug: string; mark: string; kicker: string; title: string; about?: string };
 
 /**
  * Every listed part with its page address, so each row of the outline is a link (Olga, 10.12.2026: in the
@@ -39,8 +39,8 @@ export const outlineParts = (report: Report): { chapters: OutlinePart[]; papers:
   if (!outline) return { chapters: [], papers: [] };
   const chapters = outline.chapters.map((c) =>
     c.number
-      ? { slug: `chapter-${c.number}`, mark: String(c.number).padStart(2, "0"), kicker: `Chapter ${c.number}`, title: c.title }
-      : { slug: (c.label ?? "part").toLowerCase().replace(/[^a-z0-9]+/g, "-"), mark: c.label ?? "", kicker: c.label ?? "", title: c.title },
+      ? { slug: `chapter-${c.number}`, mark: String(c.number).padStart(2, "0"), kicker: `Chapter ${c.number}`, title: c.title, ...(c.about ? { about: c.about } : {}) }
+      : { slug: (c.label ?? "part").toLowerCase().replace(/[^a-z0-9]+/g, "-"), mark: c.label ?? "", kicker: c.label ?? "", title: c.title, ...(c.about ? { about: c.about } : {}) },
   );
   const papers = (outline.papers?.items ?? []).map((p) => ({
     slug: `${outline.papers?.slug}-${p.number}`,

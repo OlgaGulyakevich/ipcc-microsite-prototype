@@ -2,77 +2,133 @@
  * Three directions on one template. Each is a set of tokens plus a few layout rules.
  * Markup order never changes between directions, so reading and focus order stay the same.
  *
- * Colour: the neutrals come from ipcc.ch (cool greys #f6f7fb, #eaecf1; text in the slate hue of
- * #393745 at the depth of their report pages' #212529, 15:1), so every report reads as one family. Accents share one lightness in OKLCH (L 0.50, report hue only):
- * A is the ipcc.ch blue #5492cd darkened until it passes AA as text (3.3:1 -> 6:1 on white),
- * B and C turn the hue. One lightness means one contrast check holds for every theme:
- * at least 4.8:1 on the darkest surface, 5.7:1 under white text.
+ * A  Editorial (Working Group I), after Adopt (Refero Styles, «editorial broadsheet on warm paper»,
+ *    11.12.2026): one ink on warm paper, a light narrow serif for titles, a grotesque for text and labels,
+ *    no cards, no shadows, square corners, numbered sections on a rule, a lot of air between them.
+ * B  Data first (Working Group II), after Glassnode (Refero Styles, «a Bloomberg terminal in a glass-walled
+ *    research lab», 11.12.2026): cool grey canvas, white panels on hairlines, 2 px corners, black for
+ *    action, the lead with the numbers on a dark band.
+ * C  Cover first (Cities): the cover and report colour set the tone, short blocks, phone first. Its neutrals
+ *    come from ipcc.ch (cool greys #f6f7fb, #eaecf1; text in the slate hue of #393745).
  *
- * A  Editorial (Working Group I): a quiet sheet on a grey backdrop, serif text, mono labels,
- *    one accent in a few small places.
- * B  Data first (Working Group II): white, sans, numbers and charts lead, dense chapter navigation.
- * C  Cover first (Cities): the cover and report colour set the tone, short blocks, phone first.
+ * Contrast, checked 11.12.2026: every text grey clears 4.5:1 on every surface it sits on in its theme.
+ * Adopt's own muted grey #8c8c8c is 3.0:1 on its paper, so A's second ink is #5e5b55 (6.0:1).
  */
 
-:root,
+/* A, after co2.is (Refero Styles, «civic ink and terrain», 11.12.2026): a white reading canvas and one ink,
+   a light serif for titles and an open sans for everything else. Colour comes in fields (icy blue, field
+   blue), never in sentences: the field blue is only a ground and a drawing, never text. */
+:root:not([data-direction]),
 [data-direction="a"] {
-  --backdrop: #eaecf1;
-  --sheet: #fbfcfd;
-  --surface: #f3f4f9;
-  --surface-hover: #eaecf1; /* the backdrop's step: four neutrals in all, with --line */
-  --ink: #23232e;
-  --ink-2: #4c4c58;
-  --line: #dbdee4;
-  --accent: #2367a1;
-  --accent-ink: #ffffff;
-  --accent-soft: #e5f2ff;
-  --chart-bar: #2367a1;
+  /* Colour after Emil Kowalski's rules (emil-design-engineering, color.md; Olga, 11.12.2026: "I rely on Emil's
+     taste"): one hue for the whole ramp, a glacier slate at H 232 (co2.is's #4098ff was the common interface
+     blue; cyan-side hues are cramped, so a muted one); L evenly from 0.97 to 0.22; chroma a share of each
+     step's own sRGB ceiling, about 30 % at the ends and 85 % in the middle, so tints stay airy and shades rich;
+     neutrals tinted toward the brand hue (C 0.006-0.018), so they read as designed. */
+  --glacier-50: oklch(0.97 0.005 232);
+  --glacier-100: oklch(0.895 0.028 232);
+  --glacier-200: oklch(0.82 0.068 232);
+  --glacier-300: oklch(0.745 0.116 232);
+  --glacier-400: oklch(0.67 0.116 232);
+  --glacier-500: oklch(0.595 0.103 232); /* 3.9:1 on white: fills and drawings, never text */
+  --glacier-600: oklch(0.52 0.083 232); /* 5.4:1 on white: the lines of a chart */
+  --glacier-700: oklch(0.445 0.06 232);
+  --glacier-800: oklch(0.37 0.039 232);
+  --glacier-900: oklch(0.295 0.024 232);
+  --glacier-950: oklch(0.22 0.014 232);
 
-  --font-text: var(--pair-serif-text);
+  --backdrop: oklch(1 0 0);
+  --sheet: oklch(1 0 0);
+  --surface: oklch(0.97 0.006 232);
+  --surface-hover: oklch(0.94 0.008 232);
+  --card: oklch(1 0 0);
+  --night: oklch(0.215 0.018 232); /* the ink, named once: the text here, the ground of the dark band */
+  --ink: var(--night);
+  --accent-hover: var(--glacier-900); /* a dark fill under the pointer goes one step lighter, toward the hue */
+  --ink-2: oklch(0.52 0.014 232); /* 5.5:1 on white, 5.0:1 on the tiles */
+  --line: oklch(0.885 0.008 232);
+  --rule: var(--line);
+  --accent: var(--ink);
+  --accent-ink: oklch(1 0 0);
+  --field: var(--glacier-500);
+  --ink-hover: var(--glacier-600); /* text under the pointer: the brand blue at a step text can stand on (5.4 : 1) */
+  --ice: oklch(0.955 0.017 232); /* the light tint: a solid step, not the brand at low opacity */
+  --accent-soft: var(--ice);
+  --chart-bar: var(--glacier-600);
+  /* The picture ground (Aura spots, auragradients.vercel.app, MIT): steps 100 and 200 of the same ramp on the
+     tint, one hue, so the gradient stays a material and not the "too many gradients" Emil names as the sign
+     of an unattended interface. Shared by the relief and the chapter's chart. */
+  --field-art:
+    radial-gradient(at 82% 12%, var(--glacier-100) 0, transparent 55%),
+    radial-gradient(at 12% 92%, var(--glacier-200) 0, transparent 60%),
+    radial-gradient(at 55% 60%, var(--glacier-50) 0, transparent 50%),
+    var(--ice);
+
+  --font-text: "Inter", "Sans Fallback", Arial, sans-serif;
   --font-display: var(--pair-serif-display);
-  --font-label: var(--pair-serif-label);
-  --display-weight: 600;
-  --display-tracking: -0.02em;
-  --label-case: uppercase;
-  --label-tracking: 0.06em;
+  --font-label: var(--font-text);
+  --display-weight: 400;
+  --display-tracking: -0.01em;
+  --label-case: none;
+  --label-tracking: 0;
 
   --text-size: 1.25rem;
   --text-leading: calc(var(--u) * 8);
-  --measure: 66ch;
-  --section-gap: var(--space-7);
-  --card-radius: var(--radius-l);
-  --sheet-radius: var(--radius-m);
+  --lead-size: 1.625rem;
+  --lead-leading: calc(var(--u) * 10);
+  --h1-size: clamp(2.75rem, 1.6rem + 4.2vw, 4.5rem);
+  --h1-leading: round(up, 1.08em, var(--u)); /* 1.08 of the size, rounded up to the 4 px grid: 47.5 became 48, so the
+                                                 lines under the title stay on the grid (Jakub's better-typography, 11.12.2026) */
+  --h2-size: clamp(2.25rem, 1.6rem + 2.2vw, 3.5rem);
+  --h2-leading: round(up, 1.08em, var(--u)); /* on the 4 px grid, as the title's: 38.9 became 40 */
+  --stat-size: clamp(2.75rem, 2rem + 2.4vw, 4rem);
+  --measure: 62ch;
+  --section-gap: round(clamp(5rem, 3rem + 6vw, 10rem), var(--u)); /* fluid, but on the 4 px grid: 134.4 became 136 */
+  --radius-s: 4px;
+  --radius-m: 8px;
+  --radius-l: 16px;
+  --card-radius: 16px;
+  --sheet-radius: 0;
 }
 
+/* B, after Glassnode. Black is the action; the only tint is a pale lavender wash. */
 [data-direction="b"] {
-  --backdrop: #ffffff;
-  --sheet: #ffffff;
-  --surface: #f3f4f9;
-  --surface-hover: #eaecf1;
-  --ink: #23232e;
-  --ink-2: #4c4c58;
-  --line: #dbdee4;
-  --accent: #107460;
+  --backdrop: #edeff2;
+  --sheet: #edeff2;
+  --surface: #f7f8fa;
+  --surface-hover: #e4e6ea;
+  --card: #ffffff;
+  --ink: #111214;
+  --ink-2: #5a5a5a;
+  --line: #dedfe1;
+  --rule: #dedfe1;
+  --accent: #111214;
   --accent-ink: #ffffff;
-  --accent-soft: #e2f5ef;
-  --chart-bar: #107460;
+  --accent-soft: #e2e7fc;
+  --chart-bar: #111214;
 
-  --font-text: var(--pair-plex-text);
-  --font-display: var(--pair-plex-display);
+  --font-text: "Inter", "Sans Fallback", Arial, sans-serif;
+  --font-display: var(--font-text);
   --font-label: var(--pair-plex-label);
-  --display-weight: 600;
+  --display-weight: 700;
   --display-tracking: -0.02em;
   --label-case: uppercase;
-  --label-tracking: 0.05em;
+  --label-tracking: 0.04em;
 
   --text-size: 1.125rem;
   --text-leading: calc(var(--u) * 7);
   --lead-size: 1.5rem;
   --lead-leading: calc(var(--u) * 8);
-  --h1-size: clamp(2.25rem, 1.6rem + 2.4vw, 3.25rem);
-  --measure: 57ch; /* ch is the width of a zero: in Plex Sans a line of 68ch held 79 characters on average; 57ch holds about 66 */
-  --section-gap: var(--space-6);
-  --card-radius: var(--radius-m);
+  --h1-size: clamp(2.25rem, 1.6rem + 2.4vw, 3.5rem);
+  --h1-leading: 1.1;
+  --h2-size: 1.5rem;
+  --h2-leading: calc(var(--u) * 8);
+  --measure: 62ch;
+  --section-gap: var(--space-7);
+  --radius-s: 2px;
+  --radius-m: 2px;
+  --radius-l: 2px;
+  --card-radius: 2px;
   --sheet-radius: 0;
 }
 
@@ -113,66 +169,552 @@
 [data-type="plex"] { --font-text: var(--pair-plex-text); --font-display: var(--pair-plex-display); --font-label: var(--pair-plex-label); }
 [data-type="city"] { --font-text: var(--pair-city-text); --font-display: var(--pair-city-display); --font-label: var(--pair-city-label); }
 
-/* ---------- A: the sheet on a backdrop ---------- */
-@media (min-width: 64rem) {
-  [data-direction="a"] .sheet {
-    margin-inline: var(--gutter);
-    border: 1px solid var(--line);
-    border-radius: var(--sheet-radius);
-  }
+/* ---------- A: civic ink and terrain (co2.is) ---------- */
+/* Phone: the lead one step down, about 30 characters a line. */
+@media (max-width: 39.99rem) {
+  [data-direction="a"] { --lead-size: 1.375rem; --lead-leading: calc(var(--u) * 8); }
 }
 
-/* A: the statement leads the first screen, text on the left and the cover on the right, on a phone a low
-   band after the text (craft-review 10.12.2026: the cover took 7/12 on the left and the statement ran 27
-   characters a line; on a phone the statement started at y=640).
+/* First screen: the statement over a printed field (co2.is). The text first, at most 46rem from the left;
+   under it the cover runs to the window's edges in the two blues, a field rather than a picture in a frame.
    The cover is decorative (aria-hidden, nothing to focus), so ordering it is visual only. */
 [data-direction="a"] .hero {
   grid-template-columns: minmax(0, 1fr);
-  padding-block-start: var(--space-5);
+  row-gap: var(--space-6);
+  padding-block-start: clamp(var(--space-6), 9vw, 10rem);
+}
+[data-direction="a"] .hero__text { max-inline-size: 46rem; }
+/* The small line belongs to the title: 8 px to it, against 24 between the title and the statement (proximity;
+   at 24 it hung between the picture and the title, Olga, 11.12.2026). */
+/* The source is a caption of the statement, at the size of a label and 8 px under it, its underline faint: at the
+   size of body text it read as a fourth level of the first screen (Olga, 11.12.2026: dense, crowded). */
+[data-direction="a"] .hero__source { margin-block-start: var(--space-1); font-size: var(--label-size); line-height: var(--label-leading); }
+[data-direction="a"] .hero__source a { color: inherit; text-decoration-color: var(--line); }
+/* The buttons step off the text: 32 before them against the 24 between title and statement, so the three groups
+   (title, statement with its source, the ways in) do not stand at one distance and read as one block (Olga,
+   11.12.2026: crowded on a phone). */
+[data-direction="a"] .hero__actions { margin-block-start: calc(var(--space-4) - var(--space-3)); }
+[data-direction="a"] .hero__text > .kicker { margin-block-end: calc(var(--space-1) - var(--space-3)); }
+/* A phone stacks the two buttons: full width, the main one first, 12 px apart (8 px is a gap for a row; in a
+   column the two 44 px buttons ran together, Olga, 11.12.2026). */
+@media (max-width: 33.99rem) { /* the pair fits one row from about 544 px; below it stacks across the column */
+  [data-direction="a"] .hero__actions { justify-self: stretch; flex-direction: column; align-items: stretch; row-gap: calc(var(--u) * 3); }
+  [data-direction="a"] .hero__actions > * { justify-content: center; } /* both labels centred, as a stacked pair reads as one block */
+  /* The file's size at the size of a label: it is the quiet part, and at 16 px the button ran 4 px past a 390 px
+     phone and broke into two lines (66 px, off the grid). */
+  [data-direction="a"] .hero__file { font-size: var(--label-size); }
 }
 [data-direction="a"] .hero__cover {
   order: 1;
-  aspect-ratio: 3 / 1;
-  border-radius: var(--radius-m);
+  block-size: clamp(14rem, 26vw, 24rem);
+  margin-inline: calc(50% - 50vw);
+  --cover-line: color-mix(in oklab, var(--field) 55%, transparent);
+  --cover-accent: var(--field);
+  background: var(--field-art); /* the theme's picture ground, see the tokens */
 }
+/* The relief is printed in once a visit (motion.md §1.1: a rare event may delight): a wipe from the left over
+   900 ms on the ease-out, so it answers from the first frame. Drawing each line along its length left the panel
+   empty for a third of a second, since the lines begin beyond the visible part of the picture (motion-debug,
+   11.12.2026). Under reduced motion it only fades in. The first visit only (index.astro marks the next ones). */
+@media (prefers-reduced-motion: no-preference) {
+  [data-direction="a"]:not([data-relief-drawn]) .hero__cover svg { animation: relief-print 900ms var(--ease-out) both; }
+}
+@media (prefers-reduced-motion: reduce) {
+  [data-direction="a"]:not([data-relief-drawn]) .hero__cover svg { animation: relief-fade 400ms var(--ease-out) both; }
+}
+@keyframes relief-print { from { clip-path: inset(0 100% 0 0); } }
+@keyframes relief-fade { from { opacity: 0; } }
+
+/* Narrow screens: the field is a band at the top of the first screen, its lines whole, and it dissolves into the
+   page between 25 % and 75 % of its height on an eased curve (Larsen's ease-in-out, edge-fade §4), so it has no
+   edge; the text comes up 48 px into the band, onto the part where no line is left (Olga, 11.12.2026: half-faded lines
+   behind the small line rippled; 96 px read worse). Text over the full picture was tried and left: the lines crossed
+   the title, and an outline in the ground's colour left halos on the gradient (text-over-image §1). A picture
+   above the text, not under it, is Emil's default; the title overlapping its lower edge is how Josh's sites do it
+   on a phone (Olga, 11.12.2026: the field stood alone under the note; then: the lines got in the way). */
+@media (max-width: 63.99rem) {
+  [data-direction="a"] .hero { row-gap: 0; padding-block-start: 0; }
+  [data-direction="a"] .hero__cover {
+    order: 0;
+    block-size: clamp(12rem, 52vw, 18rem);
+    mask-image: linear-gradient(to bottom, #000 0, #000 25%, rgb(0 0 0 / 0.99) 29.1%, rgb(0 0 0 / 0.953) 32.8%, rgb(0 0 0 / 0.894) 36.2%, rgb(0 0 0 / 0.824) 39.5%, rgb(0 0 0 / 0.74) 42.6%, rgb(0 0 0 / 0.647) 45.6%, rgb(0 0 0 / 0.55) 48.5%, rgb(0 0 0 / 0.45) 51.5%, rgb(0 0 0 / 0.353) 54.4%, rgb(0 0 0 / 0.26) 57.4%, rgb(0 0 0 / 0.176) 60.5%, rgb(0 0 0 / 0.106) 63.8%, rgb(0 0 0 / 0.047) 67.2%, rgb(0 0 0 / 0.01) 71.0%, rgb(0 0 0 / 0) 75.0%);
+  }
+  [data-direction="a"] .hero__text { position: relative; margin-block-start: calc(var(--space-5) * -1); padding-block-end: var(--space-6); }
+}
+
+/* Wide screens: the picture in a frame beside the text, as tall as the text's content (Olga chose it on a switch
+   against a field to the window's edge, 11.12.2026). A plate with the band's radius and no dissolve holds any
+   picture: the relief today, a report's own cover or a photograph tomorrow, where a field dissolving on three
+   sides turned into fog, its darkest spot a smudge beside the statement, and would have made a photograph a faded
+   smear. One family with the band and the chapter tiles; Medium's illustration on Refero is an object with edges too. */
 @media (min-width: 64rem) {
   [data-direction="a"] .hero {
-    /* 7 to 5 (Olga, 10.12.2026: at 8 to 3 the cover read as a strip, and the Russian title ran one line
-       across the page). The text column now wraps "Физическая научная основа" in two lines and keeps
-       the statement at about 50 characters a line. */
     grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
-    column-gap: var(--space-5);
-    /* Stretch: the cover is as tall as the text beside it, whatever the language makes of the title
-       (a French or Russian title runs a line longer). */
+    column-gap: var(--space-6);
     align-items: stretch;
-    padding-block-start: var(--space-6);
+    padding-block-start: 0;
   }
-  [data-direction="a"] .hero__cover { aspect-ratio: auto; min-block-size: 20rem; }
+  /* 32 px above and below; the plate takes the same 32, so its edges meet the small line and the buttons. The top was
+     8vw, a share of the width: at 1440 × 770 it left 115 px empty over the small line and pushed the note under
+     the fold (Olga, 11.12.2026). */
+  [data-direction="a"] .hero__text { padding-block: var(--space-4); align-content: center; }
+  [data-direction="a"] .hero__cover {
+    block-size: auto;
+    margin: var(--space-4) 0;
+    border-radius: calc(var(--radius-l) + var(--space-1));
+  }
 }
-[data-direction="a"] .hero__statement p {
-  font-family: var(--font-display);
-  font-size: var(--lead-size);
-  line-height: var(--lead-leading);
-}
-/* A: cards are the plate of the chapter card, one material with it, apart from the sheet. */
-[data-direction="a"] .card:not(.card--chapter) { background: var(--surface); border-color: transparent; }
 
-/* A: on a wide card the number and what it means read as one line, the meaning beside the figure
-   with its last line on the figure's baseline. The grid's width decides (container query): two
-   columns of cards at 62rem leave each card about 30rem, and a phone keeps them stacked.
-   The container is the grid, never its cell: a container is laid out on its own, which turns the
-   cell's subgrid off and lets the cards of B fall out of line (30.11.2026). */
-.stat-grid { container: stat-grid / inline-size; }
-@supports (grid-template-rows: subgrid) {
-  @container stat-grid (min-width: 62rem) {
-    [data-direction="a"] .card--statement:has(> .card__stat) { grid-template-columns: auto minmax(0, 1fr); column-gap: var(--space-3); }
-    [data-direction="a"] .card--statement > .card__stat { grid-row: 2 / 4; grid-column: 1; align-self: last baseline; }
-    [data-direction="a"] .card--statement > .card__stat-label { grid-row: 2 / 4; grid-column: 2; align-self: last baseline; }
-    [data-direction="a"] .card--statement > :is(.card__quote, .card__line) { grid-column: 1 / -1; }
+/* Confidence as a pill in the brand's blue, deeper as the confidence rises: the one accent on a card, and it says
+   something (co2.is colours its category pills; ours are ordered levels, so one hue in steps, not several hues).
+   The words still carry the level and the dots repeat it, so the colour is never the only cue. The fill is the
+   blue mixed into whatever ground it stands on, so one rule serves the white page and the dark band. */
+[data-direction="a"] .confidence {
+  padding: 2px var(--space-1) 2px 10px;
+  border-radius: var(--radius-full);
+  background: color-mix(in oklab, var(--field) var(--confidence-mix, 16%), transparent);
+  color: var(--ink);
+}
+[data-direction="a"] .confidence[data-level="4"] { --confidence-mix: 26%; }
+[data-direction="a"] .confidence[data-level="5"] { --confidence-mix: 38%; }
+[data-direction="a"] .confidence__dots i { border-color: var(--confidence-dot, var(--glacier-600)); }
+[data-direction="a"] .confidence__dots i.on { background: var(--confidence-dot, var(--glacier-600)); }
+[data-direction="a"] .report__statements { --confidence-dot: var(--glacier-200); }
+
+/* File rows: no underline at rest, the mark after the name says what the row does; under the pointer the name and
+   its mark turn the blue, as a FAQ question does (co2.is rows). */
+[data-direction="a"] .file-list a { text-decoration: none; }
+@media (hover: hover) and (pointer: fine) {
+  [data-direction="a"] .file-list a { transition: color var(--dur-hover) var(--ease-out); }
+  [data-direction="a"] .file-list a:hover,
+  [data-direction="a"] .file-list a:hover .link-mark { color: var(--ink-hover); }
+}
+
+/* A section's source is a caption, small and grey under the title (co2.is chart captions), not a second
+   line of the title (Olga, 11.12.2026). */
+[data-direction="a"] .section__source { margin-block-start: var(--space-1); font-size: var(--label-size); line-height: var(--label-leading); }
+
+/* The report's dot in the header takes the theme's blue, not the ink of action (Olga, 11.12.2026). */
+/* The brand's words in the report's serif, the size of a lead line: a name, not a label. */
+[data-direction="a"] .site-header__brand { font-family: var(--font-display); font-weight: var(--display-weight); font-size: 1.25rem; line-height: calc(var(--u) * 7); letter-spacing: var(--display-tracking); text-transform: none; gap: 10px; color: var(--ink); }
+
+/* No rule under the header (co2.is: no toolbar behind its capsules). The rule ended at the column while the
+   field ran to the window's edge, so it broke off over the picture (Olga, 11.12.2026). */
+[data-direction="a"] .site-header { border-block-end: 0; }
+
+/* Headline statements: a split chapter (co2.is), the section's title on the left, open rows on the right,
+   hairlines between them and no boxes. The number is set in the sans, as co2.is sets its counts. */
+/* One layout for the lists on the page (questions, annexes): the title on the left, the rows on
+   the right, as co2.is sets its lists (Olga, 11.12.2026: the questions under a full-width title, beside an
+   empty half, read as a second layout). */
+@media (min-width: 64rem) {
+  [data-direction="a"] :is([aria-labelledby="h-faq"], [aria-labelledby="h-annexes"]) {
+    display: grid;
+    grid-template-columns: minmax(0, 0.75fr) minmax(0, 1fr);
+    column-gap: var(--space-6);
+    align-items: start;
   }
+  [data-direction="a"] :is([aria-labelledby="h-faq"], [aria-labelledby="h-annexes"]) > .section__head {
+    grid-column: 1;
+    grid-row: 1 / span 3;
+    flex-direction: column;
+    align-items: start;
+  }
+  [data-direction="a"] :is([aria-labelledby="h-faq"], [aria-labelledby="h-annexes"]) > :not(.section__head) { grid-column: 2; }
+}
+/* Headline statements: the dark chapter (co2.is «dark proof chapter»), the strongest numbers on an ink band
+   to the window's edges, two by two on a wide screen (Olga, 11.12.2026: four rows down a right column, beside
+   an empty half, had no structure). The band resets the tokens, so every part inside turns over with it; the
+   focus ring is declared again, because the root one holds the light ink. The band is the ramp's ink, tinted
+   to the hue as the light neutrals are. */
+[data-direction="a"] .report__statements {
+  --sheet: var(--night);
+  --surface: oklch(0.26 0.02 232);
+  --surface-hover: oklch(0.3 0.022 232);
+  --card: oklch(0.26 0.02 232);
+  --ink: oklch(1 0 0);
+  --ink-2: oklch(0.76 0.014 232);
+  --line: oklch(1 0 0 / 0.16);
+  --rule: oklch(1 0 0 / 0.16);
+  --accent: oklch(1 0 0);
+  --accent-ink: var(--night);
+  --focus-ring: 2px solid var(--accent);
+  margin-block-start: var(--section-gap);
+  padding-block: var(--section-gap); /* the band's heading stands as far from its edge as every section's from the one before: 96 against 80 on a phone broke the rhythm (Olga, 11.12.2026) */
+  color: var(--ink);
+  background: var(--sheet);
+  border-image: conic-gradient(var(--sheet) 0 0) fill 0 / 0 / 0 100vmax;
+}
+/* The band is a large rounded card, not a strip to the window's edges: one family with the tiles, and a softer
+   change of ground than a straight cut (Olga, 11.12.2026; a fade from white was tried and left: white into near
+   black passes a muddy grey). 48 px inside and 24 out past the column on a wide screen; on a phone 8 px from the
+   screen's edges, so the text keeps its width. */
+[data-direction="a"] .report__statements {
+  border-image: none;
+  border-radius: calc(var(--radius-l) + var(--space-1));
+  margin-inline: calc(var(--space-3) * -1);
+  padding-inline: var(--space-5);
+}
+@media (max-width: 63.99rem) {
+  [data-direction="a"] .report__statements { margin-block-start: 0; margin-inline: calc(var(--gutter) * -1 + var(--space-1)); padding-inline: calc(var(--gutter) - var(--space-1)); }
+}
+[data-direction="a"] .report__statements > .section__head { padding-block-end: calc(var(--space-3) - 1px); border-block-end: 1px solid var(--rule); } /* less the rule's 1 px: the cards stay on the grid */
+[data-direction="a"] .stat-grid { gap: var(--space-2); }
+@media (min-width: 48rem) {
+  [data-direction="a"] .stat-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+[data-direction="a"] .stat-grid .card { padding: var(--space-4); background: var(--card); border: 0; border-radius: var(--radius-l); }
+[data-direction="a"] .card__stat-value { font-family: var(--font-text); letter-spacing: -0.03em; }
+@media (hover: hover) and (pointer: fine) {
+  [data-direction="a"] .stat-grid .card:has(.card__link):hover { background: var(--surface-hover); }
+}
+
+/* Chapter tiles (co2.is tiles): a grey tile, the number in a pill and the title in the serif. */
+[data-direction="a"] .card--chapter { background: var(--surface); border: 0; }
+[data-direction="a"] .card--chapter .card__plate { background: var(--ice); }
+[data-direction="a"] .card--chapter .card__title { font-size: var(--lead-size); line-height: var(--lead-leading); }
+[data-direction="a"] .chapter-list {
+  columns: auto;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 15rem), 1fr));
+  gap: var(--space-2);
+  margin-block-start: var(--space-2);
+}
+/* The parts not built are a contents list: number and title only, no picture (Olga, 11.12.2026: a relief drawn
+   from a number told nothing and took half of every tile). The built chapter keeps its chart below. */
+[data-direction="a"] .chapter-list li {
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-rows: auto auto 1fr;
+  align-content: start;
+  gap: var(--space-2);
+  padding: var(--space-2) var(--space-1) var(--space-3);
+  border: 0;
+  border-radius: var(--radius-l);
+  background: var(--surface);
+}
+[data-direction="a"] .chapter-list__art {
+  position: relative;
+  overflow: clip;
+  aspect-ratio: 16 / 9;
+  border-radius: calc(var(--radius-l) - var(--space-1)); /* concentric with the tile: its radius less the 8 px around the plate */
+  background: var(--field-art);
+}
+[data-direction="a"] .chapter-list__number {
+  justify-self: start;
+  margin-inline: var(--space-1);
+  padding: 0 10px;
+  line-height: calc(var(--u) * 6 - 2px); /* 22 + its two 1 px borders = 24: the pill keeps the tile on the 4 px grid */
+  border: 1px solid var(--line);
+  border-radius: var(--radius-full);
+  background: var(--sheet);
+}
+[data-direction="a"] .chapter-list__link {
+  margin-inline: var(--space-1);
+  font-family: var(--font-display);
+  font-size: 1.375rem;
+  line-height: calc(var(--u) * 7);
+}
+/* The built chapter: a full row, its chart on the left on an icy plate, what it covers under the title. */
+[data-direction="a"] .chapter-list__art--chart { display: grid; place-items: center; padding: var(--space-2); }
+[data-direction="a"] .chapter-list__art--chart svg { position: static; inline-size: min(88%, 26rem); block-size: auto; }
+/* The chart in the two blues of the reliefs beside it (Olga, 11.12.2026: ink on one tile, blue on the rest).
+   Its lines are data, so they take the deeper chart blue (4.0:1); the dot is the field blue. */
+[data-direction="a"] .chapter-list__art--chart { color: var(--chart-bar); }
+[data-direction="a"] .chapter-list__art--chart .diagram-accent { fill: var(--field); }
+[data-direction="a"] .chapter-list__about { margin: 0 var(--space-1); color: var(--ink-2); font-size: var(--small-size); line-height: var(--small-leading); max-inline-size: 46ch; }
+[data-direction="a"] .chapter-list li:not(.chapter-list__lead) .chapter-list__link { font-size: 1.25rem; line-height: calc(var(--u) * 7); }
+@media (min-width: 48rem) {
+  [data-direction="a"] .chapter-list li.chapter-list__lead {
+    grid-column: 1 / -1;
+    padding: 0 var(--space-3) 0 0;
+    overflow: clip; /* the picture runs to the tile's edges, its outer corners are the tile's (co2.is picture tiles;
+                       Olga, 11.12.2026: an 8 px grey ring around it read as a frame) */
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    grid-template-rows: auto auto 1fr;
+    column-gap: var(--space-3);
+  }
+  [data-direction="a"] .chapter-list__lead .chapter-list__art { grid-row: 1 / span 3; aspect-ratio: auto; min-block-size: 16rem; border-radius: 0; }
+  [data-direction="a"] .chapter-list__lead :is(.chapter-list__number, .chapter-list__link, .chapter-list__about) { grid-column: 2; margin-inline: 0; }
+  [data-direction="a"] .chapter-list__lead .chapter-list__number { margin-block-start: var(--space-3); }
+  [data-direction="a"] .chapter-list__lead .chapter-list__about { margin-block-end: var(--space-3); }
+  [data-direction="a"] .chapter-list__lead .chapter-list__link { font-size: var(--lead-size); line-height: var(--lead-leading); }
+  /* The mark stands on its tile's own margins: 24 px here, where the text keeps 24 from the edges (Olga,
+     11.12.2026: at 16 it sat apart from the pill and the text beside it). */
+  [data-direction="a"] .chapter-list__lead .chapter-list__state { inset-block-start: var(--space-3); inset-inline-end: var(--space-3); }
+}
+/* Phone: the chapters stay tiles, all of them in view, none hidden behind "show more" (chapters are the way into
+   a report), but compact: number and title only, no description and no [Open] mark, 16 px inside and 8 px apart
+   (Olga, 11.12.2026: rows under hairlines read as another page; tiles, but smaller). A tile is 16 + 24 + 8 + 28 per
+   line of title + 16, on the 4 px grid. The built chapter keeps its full tile and chart above them. */
+@media (max-width: 39.99rem) {
+  [data-direction="a"] .chapter-list { gap: var(--space-1); }
+  [data-direction="a"] .chapter-list li:not(.chapter-list__lead) { grid-template-rows: auto auto; gap: var(--space-1); padding: var(--space-2) var(--space-1); }
+  [data-direction="a"] .chapter-list li:not(.chapter-list__lead) :is(.chapter-list__about, .chapter-list__state) { display: none; }
+  [data-direction="a"] .chapter-list li.chapter-list__lead { margin-block-end: var(--space-1); }
+  /* The report's documents the same way: the tile without its description, 16 px inside, 8 px apart. */
+  [data-direction="a"] .card-grid--documents { gap: var(--space-1); }
+  [data-direction="a"] .card--download { padding: calc(var(--space-2) - 1px); } /* less its 1 px border: 104 px, on the grid */
+  [data-direction="a"] .card--download .card__about { display: none; }
+}
+
+/* Wider than a phone, a description keeps to three lines, so the tiles of a grid come out one height and no tile
+   carries an empty foot (Rauno's denser cards, field-notes #2: fewer lines, the same facts). The whole text is on
+   the chapter's page, where the tile leads (Olga, 11.12.2026). */
+@media (min-width: 40rem) {
+  /* The prefixed clamp only, and a height of three lines as a guard: a browser that reads the standard line-clamp
+     put the ellipsis on the third line and still showed the fourth (Olga's screenshot, 11.12.2026). */
+  [data-direction="a"] .chapter-list li:not(.chapter-list__lead) .chapter-list__about { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 3; max-block-size: 3lh; overflow: hidden; }
+}
+/* The tile's action, [Open] in its top corner on hover and keyboard focus, as every card on the page says its
+   action (Olga, 11.12.2026). Over the corner, so it moves nothing; never the only cue: the tile darkens too. */
+[data-direction="a"] .chapter-list__state {
+  position: absolute;
+  inset-block-start: var(--space-2);
+  inset-inline-end: var(--space-2);
+  color: var(--ink-2);
+  opacity: 0;
+  transition: opacity var(--dur-small-out) var(--ease-out);
+}
+[data-direction="a"] .chapter-list li:has(.chapter-list__link:focus-visible) .chapter-list__state { opacity: 1; transition: none; }
+@media (hover: hover) and (pointer: fine) {
+  [data-direction="a"] .chapter-list li:hover { background: var(--surface-hover); }
+  [data-direction="a"] .chapter-list li:hover .chapter-list__state { opacity: 1; transition-duration: var(--dur-small); }
+  [data-direction="a"] .chapter-list li:hover .chapter-list__link { color: var(--ink); } /* the tile darkens; a title of four lines underlined read heavy (Olga, 11.12.2026) */
+}
+
+/* The report's documents: three grey tiles side by side (co2.is navigation tiles), each with what
+   it is for. The [Download] mark stands in the tile's corner, over nothing: on the top line it wrapped and
+   pushed the title down on hover (Olga, 11.12.2026). */
+[data-direction="a"] .card-grid--documents {
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 18rem), 1fr));
+  gap: var(--space-2);
+}
+[data-direction="a"] .card--download { background: var(--surface); border-color: transparent; }
+[data-direction="a"] .card--download .card__icon { background: var(--sheet); }
+/* The length at the foot of each tile, on one line across the row whatever the description's length. */
+[data-direction="a"] .card--download > div { display: flex; flex-direction: column; align-self: stretch; }
+[data-direction="a"] .card--download .card__meta { margin-block-start: auto; }
+[data-direction="a"] .card--download .card__state { position: absolute; inset-block-start: var(--space-3); inset-inline-end: var(--space-3); }
+
+/* The video's poster in the page's own material: the relief on the picture ground, the play button in ink.
+   It holds the player's place and size until a press loads it (Olga, 11.12.2026: the dark poster was the one
+   dark patch unlike the rest). */
+[data-direction="a"] .video__poster {
+  background: var(--field-art);
+  --cover-line: color-mix(in oklab, var(--field) 55%, transparent);
+  --cover-accent: var(--field);
+}
+/* Grain on the picture ground, over the lines too, so the field reads printed and not plastic (MyMind and co2.is
+   on Refero: a fine noise on a soft colour field, Olga, 11.12.2026). One tile of SVG noise, drawn once and
+   repeated: nothing moves, so it costs one paint. It sits inside the surface, so the surface's own mask dissolves
+   it with the field. The strength was chosen on a knob, 0 to 0.5. */
+[data-direction="a"] :is(.hero__cover, .chapter-list__art, .video__poster)::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' width='160' height='160'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='0.8' numOctaves='3' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 0.08 0 0 0 0 0.16 0 0 0 0 0.24 3 0 0 0 -1.25'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>") 0 0 / 160px;
+  opacity: 0.15; /* a paper tooth seen up close; at 0.5 the field read as static on a screen (Olga, 11.12.2026) */
+  mix-blend-mode: multiply;
+}
+/* The primary button is near black in A, so the shared hover (14 % darker) changes nothing the eye can see.
+   On a dark fill the hint goes the other way: one step up the glacier ramp, lighter and tinted toward the
+   brand hue. The press keeps that fill and gives under the finger (data-press, 0.97), so it does not flash
+   back to black. */
+@media (hover: hover) and (pointer: fine) {
+  [data-direction="a"] .button--primary:hover { background: var(--accent-hover); }
+}
+[data-direction="a"] .button--primary:active { background: var(--accent-hover); }
+/* The play button: a white disc with a soft shadow and the ink triangle (Olga, 11.12.2026: the ink disc was the
+   heaviest spot of the section, about 17 : 1 against the pale relief). The triangle on white keeps the button
+   plain to see; the shadow lifts it off the field. The frame under the player is the relief's ground too, so
+   while the player loads nothing dark shows through. */
+[data-direction="a"] .video__frame { background: var(--field-art); }
+[data-direction="a"] .video__icon { position: relative; background: var(--sheet); color: var(--ink); box-shadow: 0 8px 24px -8px rgb(20 30 40 / 0.35); transition: box-shadow var(--dur-hover) var(--ease-out); }
+/* While the player loads (1 to 1.5 s, YouTube's own files from eight hosts, measured 11.12.2026), a ring turns round
+   the button, so the press visibly took; the disc keeps its white. Under reduced motion the ring stands still. */
+[data-direction="a"] .video[data-state="loading"] .video__icon { opacity: 1; }
+[data-direction="a"] .video[data-state="loading"] .video__icon::after {
+  content: "";
+  position: absolute;
+  inset: -6px;
+  border: 2px solid transparent;
+  border-block-start-color: var(--ink);
+  border-radius: 50%;
+}
+@media (prefers-reduced-motion: no-preference) {
+  [data-direction="a"] .video[data-state="loading"] .video__icon::after { animation: video-wait 800ms linear infinite; }
+}
+@keyframes video-wait { to { rotate: 1turn; } }
+@media (hover: hover) and (pointer: fine) {
+  /* Under the pointer it stays white and its shadow deepens; it does not move: lifted 2 px it slid out from under
+     the cursor, lost the hover, dropped back and flickered (motion.md §7; Olga, 11.12.2026). */
+  [data-direction="a"] .video__play:hover .video__icon { background: var(--sheet); box-shadow: 0 14px 32px -8px rgb(20 30 40 / 0.5); }
+}
+[data-direction="a"] .video__play:focus-visible .video__icon { outline-color: var(--ink); }
+
+/* Annexes: reference at the page's end, rows in two columns on a tablet; on a wide screen one column, on the
+   right of the title as every list. */
+@media (min-width: 48rem) and (max-width: 63.99rem) {
+  [data-direction="a"] .file-list { columns: 2; column-gap: var(--space-6); }
+  [data-direction="a"] .file-list li { break-inside: avoid; }
+}
+
+/* FAQ: open rows (co2.is accordion row), the question in the sans at 24 px, regular, a thin plus at the far
+   end that loses its upright when the answer is open (its motion below). */
+[data-direction="a"] .faq__question {
+  grid-template-columns: minmax(0, 1fr) 24px;
+  align-items: start; /* the plus stands on the question's first line, not between its lines (below) */
+  padding-block: calc(var(--space-3) - 1px) var(--space-3); /* less the row's 1 px rule: rows stay on the 4 px grid */
+  font-weight: 400;
+  font-size: 1.5rem;
+  line-height: calc(var(--u) * 9);
+}
+[data-direction="a"] .faq__question > svg { display: none; }
+[data-direction="a"] .faq__question::after {
+  content: "";
+  inline-size: 24px;
+  block-size: 24px;
+  margin-block-start: calc((1lh - 24px) / 2); /* centred on the first line, whatever the line's height */
+  background:
+    linear-gradient(currentColor 0 0) center / 100% 1.5px no-repeat,
+    linear-gradient(currentColor 0 0) center / 1.5px 100% no-repeat;
+}
+[data-direction="a"] .faq__item[open] > .faq__question::after { background-size: 100% 1.5px, 1.5px 0; }
+/* The plus turns into the minus (Olga, 11.12.2026: the instant swap read rough): its upright draws in while the
+   mark makes half a turn, so the bar that stays ends where it began. On the answer's clock: 300 ms in, 220 out; from the keyboard at once (motion.md §9); under reduced motion the upright still draws in, with no turn.
+   A 24 px mark: the size of its two lines repaints, too small to cost a frame. */
+[data-direction="a"] .faq__question::after { transition: background-size 220ms var(--ease-drawer), rotate 220ms var(--ease-drawer), color var(--dur-hover) var(--ease-out); }
+[data-direction="a"] .faq__item[open] > .faq__question::after { transition-duration: 300ms, 300ms, var(--dur-hover); } /* one clock with the answer it opens (components.css) */
+@media (prefers-reduced-motion: no-preference) {
+  [data-direction="a"] .faq__item[open] > .faq__question::after { rotate: 180deg; }
+}
+[data-direction="a"] .faq__question:focus-visible::after { transition: none; }
+@media (max-width: 39.99rem) {
+  [data-direction="a"] .faq__question { font-size: var(--text-size); line-height: var(--text-leading); padding-block: calc(var(--space-2) - 1px) var(--space-2); }
+}
+/* Under the pointer the question and its plus turn the brand's blue, together (co2.is accordion rows): the row
+   answers as one thing, and nothing is added around it. Step 600 of the ramp, 5.4 : 1 on white, so the question
+   stays readable text. Tried first and left: an underline (heavy on two lines, and it promised a link where the
+   row opens in place) and a tinted disc behind the plus (Olga, 11.12.2026: "плохо"). */
+@media (hover: hover) and (pointer: fine) {
+  [data-direction="a"] .faq__question > span { transition: color var(--dur-hover) var(--ease-out); }
+  [data-direction="a"] .faq__question:hover { color: var(--ink-hover); }
+  [data-direction="a"] .faq__question:hover > span { color: var(--ink-hover); }
+}
+
+/* Header (co2.is floating navigation): every item is the same capsule, a pale glass grey at rest, 10 × 16 px,
+   fully round; a menu's small chevron stands before its word; the section being read is filled with the ink
+   and white text, the only fill in the row (co2.is current category). Under the pointer a step darker.
+   One kind of item for all, so none reads as chosen by accident (Olga, 11.12.2026). */
+[data-direction="a"] :is(.header-menu__button, .lang-menu__button) {
+  min-block-size: 40px;
+  padding: 0 var(--space-2);
+  border: 0;
+  border-radius: var(--radius-full);
+  background: var(--tint);
+  color: var(--ink);
+  font-weight: 400;
+}
+[data-direction="a"] .site-header__actions { gap: var(--space-1); }
+/* Two kinds of capsule, two groups: the ways out (resources, feedback), then the language. A wider gap before the
+   language (8 + 16 px) parts them without a rule or a frame (Olga, 11.12.2026). */
+@media (min-width: 64rem) {
+  [data-direction="a"] .site-header__tools { margin-inline-start: var(--space-2); }
+}
+/* Narrow screens: the language is a round globe button (base.css), the capsule's padding goes. */
+@media (max-width: 63.99rem) {
+  [data-direction="a"] .lang-menu__button { padding: 0; inline-size: 44px; }
+}
+/* Under a finger the capsules keep the project's 44 px (a11y.md §1); 40 is a desktop row. */
+@media (pointer: coarse), (max-width: 63.99rem) {
+  [data-direction="a"] :is(.header-menu__button, .lang-menu__button) { min-block-size: 44px; }
+}
+@media (hover: hover) and (pointer: fine) {
+  [data-direction="a"] :is(.header-menu__button, .lang-menu__button):hover { background: var(--tint-hover); color: var(--ink); }
+}
+[data-direction="a"] :is(.header-menu__button:has(+ .header-menu__list:popover-open), .lang-menu__button:has(+ .lang-menu:popover-open)) { background: var(--tint-hover); }
+/* One rule for every mark in the header: after the word, it says what will happen: the chevron opens a menu here,
+   the arrow up and out leaves the site. Before the word only the globe, the one mark that says what the control
+   is: the language is a setting, not a way around (Olga, 11.12.2026: marks on both sides, pointing every way,
+   were three grammars in three capsules). */
+[data-direction="a"] :is(.header-menu__chevron, .lang-menu__chevron) { margin: 0; color: currentColor; }
+/* The language keeps its globe before the word: the reader who needs this control most is the one who cannot read
+   the word, and the globe needs no translation. Its chevron after the word says it opens, as Resources' does. */
+[data-direction="a"] .lang-menu__sizer { display: none; }
+[data-direction="a"] .lang-menu__code { display: none; }
+/* One size in both menus: the language list was a step smaller than the resources list (Olga, 11.12.2026). */
+[data-direction="a"] :is(.lang-menu a, .header-menu__list a) { font-size: var(--small-size); line-height: var(--small-leading); } /* "EN" beside "English" said it twice and made the menu wider than its button */
+/* One grey for everything light that is pressed in the header and its menus (Olga, 11.12.2026: alike things
+   must answer alike): --tint at rest on a capsule, --tint-hover under the pointer and on an open menu's
+   button. A menu row has no ground at rest, so it takes the capsule's resting grey on hover and the hover
+   grey on press. Every capsule presses the same way (data-press="compact": 2 px down under a mouse). */
+[data-direction="a"] { --tint: oklch(0.6 0.01 232 / 0.12); --tint-hover: oklch(0.6 0.01 232 / 0.22); }
+@media (hover: hover) and (pointer: fine) {
+  [data-direction="a"] :is(.lang-menu a, .header-menu__list a):hover { background: var(--tint); }
+}
+[data-direction="a"] :is(.lang-menu a, .header-menu__list a):active { background: var(--tint-hover); }
+/* The rows' corners run parallel to the menu's: the menu is 16 px round with 4 px of padding, so a row is 12. */
+[data-direction="a"] :is(.lang-menu a, .header-menu__list a) { border-radius: calc(var(--radius-l) - var(--u)); }
+[data-direction="a"] .lang-menu,
+[data-direction="a"] .header-menu__list { inline-size: max-content; min-inline-size: anchor-size(width); border: 0; border-radius: var(--radius-l); }
+
+/* The page ends in an index (co2.is pale closing field): an icy band to the window's edges, the page's ways
+   back in as large plain links, then a wide gap and the notice and facts, small. */
+[data-direction="a"] .site-footer {
+  padding-block: var(--space-6);
+  border: 0;
+  background: var(--ice);
+  border-image: conic-gradient(var(--ice) 0 0) fill 0 / 0 / 0 100vmax;
+}
+[data-direction="a"] .site-footer__index { margin-block-end: var(--space-7); }
+[data-direction="a"] .site-footer__links { flex-direction: column; align-items: start; gap: var(--space-1); }
+[data-direction="a"] .site-footer__links a {
+  font-size: clamp(1.5rem, 1.1rem + 1.6vw, 2.25rem);
+  line-height: 1.32;
+  text-decoration: none;
+}
+/* Links that stand alone (the index, the way back) are plain until the pointer comes; a link inside a sentence
+   (the signature's name, a source) keeps its line, since nothing else tells it from the words (Jakub's review,
+   11.12.2026: both manners sat in one footer). */
+[data-direction="a"] .site-footer__meta a { text-decoration: none; }
+/* A finger has no hover, so on a touch screen the line is there from the start: without it the two ways back read
+   as plain text (Olga, 11.12.2026). */
+@media (hover: none) {
+  [data-direction="a"] .site-footer__meta a { text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 0.2em; }
+}
+/* Under the pointer the words and their arrow turn the blue, as every row and link on the page does (Olga,
+   11.12.2026: an underline here and a colour elsewhere were two hovers); the arrow springs (boop.ts). */
+@media (hover: hover) and (pointer: fine) {
+  [data-direction="a"] :is(.site-footer__links, .site-footer__meta) a { transition: color var(--dur-hover) var(--ease-out); }
+  [data-direction="a"] :is(.site-footer__links, .site-footer__meta) a:hover,
+  [data-direction="a"] :is(.site-footer__links, .site-footer__meta) a:hover .site-footer__out { color: var(--ink-hover); }
 }
 
 /* ---------- B: numbers lead ---------- */
+/* B: the lead (statement and headline numbers) on a dark band across the page, the rest on the light
+   canvas (Glassnode: light study bands and dark statement bands take turns). The band only resets the
+   tokens, so every component inside turns over with it; the focus ring is declared again, because the
+   root one already holds the light theme's ink. The background runs to the window's edges through
+   border-image, without a wrapper. */
+[data-direction="b"] .report__lead {
+  --sheet: #1a1a1a;
+  --card: #1a1a1a;
+  --surface: #262626;
+  --surface-hover: #333333;
+  --ink: #ffffff;
+  --ink-2: #a0a0a0;
+  --line: #333333;
+  --rule: #333333;
+  --accent: #ffffff;
+  --accent-ink: #111214;
+  --accent-soft: #2a2e3d;
+  --focus-ring: 2px solid var(--accent);
+  color: var(--ink);
+  background: var(--sheet);
+  border-image: conic-gradient(var(--sheet) 0 0) fill 0 / 0 / 0 100vmax;
+  padding-block-end: var(--space-6);
+}
 /* The first screen holds the statement and the four headline numbers beside it (craft-review
    10.12.2026: "data first", and not one number on the first screen). The numbers keep the 2 × 2 grid
    the comment always promised; a row of four at 190 px broke the ranges mid-bracket. */

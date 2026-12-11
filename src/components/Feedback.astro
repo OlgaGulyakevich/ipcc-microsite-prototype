@@ -1,0 +1,43 @@
+---
+// Feedback on every page (the AR6 site keeps a feedback tab on every page; the IPCC wants readers to write). In
+// this prototype it opens a new issue in the prototype's repository with the page named in its title, so a note
+// reaches its author (Olga, 11.12.2026, variant b). That is for the template as Olga's own work: on a client's site
+// the button leads wherever the client's feedback lives (a form, a survey tool, an address). A new tab, said aloud
+// and with an arrow, so the reader keeps their place on the page.
+import Icon from "./Icon.astro";
+import { t, type Lang } from "../lib/i18n.ts";
+
+/** float: a small pill in the window's lower corner, on every page and every screen (Rauno's floating toolbar; it
+ *  left the header, where its arrow beside the menus' chevrons read as a third grammar, Olga, 11.12.2026);
+ *  footer: a plain link among the footer's links. */
+type Props = { lang: Lang; pageTitle: string; place?: "float" | "footer" };
+const { lang, pageTitle, place = "float" } = Astro.props;
+const l = t(lang);
+const href = `https://github.com/OlgaGulyakevich/ipcc-microsite-prototype/issues/new?title=${encodeURIComponent(`Feedback: ${pageTitle}`)}`;
+---
+
+{place === "float" ? (
+  <a class="feedback-pill" href={href} target="_blank" rel="noopener" data-feedback-pill data-press="compact">
+    {l.feedback}<span class="visually-hidden"> ({l.feedbackNewTab})</span>
+    <span class="feedback-pill__out" aria-hidden="true"><Icon name="arrow" /></span>
+  </a>
+) : (
+  <a href={href} target="_blank" rel="noopener">
+    {l.feedback}<span class="visually-hidden"> ({l.feedbackNewTab})</span>
+    <span class="site-footer__out" aria-hidden="true"><Icon name="arrow" /></span>
+  </a>
+)}
+
+{place === "float" && (
+  <script>
+    // Where the footer comes into view, its own Feedback link takes over: the pill steps aside, so the same link
+    // never stands twice on one screen. Hidden, it leaves the Tab order too (visibility).
+    const pill = document.querySelector<HTMLElement>("[data-feedback-pill]");
+    const footer = document.querySelector(".site-footer");
+    if (pill && footer) {
+      new IntersectionObserver(([entry]) => {
+        if (entry) pill.toggleAttribute("data-away", entry.isIntersecting);
+      }).observe(footer);
+    }
+  </script>
+)}

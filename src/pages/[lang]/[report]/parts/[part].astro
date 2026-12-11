@@ -38,7 +38,7 @@ const built = (await chaptersFor(r.code, lang))[0];
 const homes = Object.fromEntries(
   r.translations.map((tr) => [
     tr.lang,
-    { href: reportHref(tr.lang, r.code), title: tr.title, back: t(tr.lang).reportHome, brand: `${tr.cycle ?? r.cycle} · ${tr.title}` },
+    { href: reportHref(tr.lang, r.code), title: tr.title, back: t(tr.lang).reportHome, brand: tr.title },
   ]),
 );
 ---
@@ -50,7 +50,7 @@ const homes = Object.fromEntries(
   direction={r.direction}
   ogImage={ogPath(reportHref(lang, r.code))}
   homeHref={reportHref(lang, r.code)}
-  homeLabel={`${r.cycle} · ${r.title}`}
+  homeLabel={r.title}
 >
   <div class="chapter wrap">
     <main id="main" class="part">

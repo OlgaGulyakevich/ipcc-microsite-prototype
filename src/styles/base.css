@@ -15,6 +15,12 @@ html {
   /* A focused link or a jumped-to heading never lands at the very bottom edge (or under the pill, below). */
   scroll-padding-block-end: var(--space-4);
 }
+/* On a wide screen the sticky header comes back on the way up, so a jumped-to heading or a control focused with
+   Shift+Tab lands below it, not under it: the header's 44 px row and its 16 px above and below, then the usual
+   32 (WCAG 2.4.11; Jakub's review, 11.12.2026: Annex I was fully hidden at 32). */
+@media (min-width: 64rem) {
+  html { scroll-padding-block-start: calc(44px + 2 * var(--space-2) + var(--space-4)); }
+}
 @media (max-width: 63.99rem) {
   html:has([data-reader-bar]) { scroll-padding-block-end: 120px; }
 }
@@ -148,7 +154,36 @@ main { view-transition-name: page-main; }
   border-block-end: 1px solid var(--line);
 }
 @media (min-width: 64rem) {
-  .site-header { grid-template-columns: minmax(0, 1fr) auto; align-items: end; }
+  .site-header { grid-template-columns: minmax(0, 1fr) auto; align-items: center; }
+}
+/* Wide screens: the header goes up with the reading and comes back on the first move up (Header.astro), so
+   its menus and feedback are one gesture away without sitting over the text. A phone keeps it in the page:
+   a bar on its own curve under a moving finger reads as two speeds (the UGC header, tested on a phone). */
+@media (min-width: 64rem) {
+  .site-header {
+    position: sticky;
+    inset-block-start: 0;
+    z-index: 20;
+    background: var(--sheet);
+    border-image: conic-gradient(var(--sheet) 0 0) fill 0 / 0 / 0 100vmax; /* the ground to the window's edges: over a dark band the column's width showed */
+    transition: translate var(--dur-small) var(--ease-out);
+  }
+  [data-header-hidden="true"] .site-header { translate: 0 -100%; transition-duration: var(--dur-dialog); }
+  /* Once the page moves under it, a hairline and a soft shadow to the window's edges part the header from the
+     text (Olga, 11.12.2026: white on white, it merged with the page). At the top it lies flat. */
+  .site-header::after {
+    content: "";
+    position: absolute;
+    inset-inline: -100vmax;
+    inset-block-end: 0;
+    block-size: 1px;
+    background: var(--line);
+    box-shadow: 0 6px 16px rgb(24 27 34 / 0.06);
+    opacity: 0;
+    transition: opacity var(--dur-small) var(--ease-out);
+    pointer-events: none;
+  }
+  [data-header-scrolled="true"] .site-header::after { opacity: 1; }
 }
 .site-header__brand {
   display: flex;
@@ -163,21 +198,256 @@ main { view-transition-name: page-main; }
   text-transform: var(--label-case);
   font-weight: 500;
 }
-@media (hover: hover) and (pointer: fine) {
-  .site-header__brand:hover .site-header__report { text-decoration: underline; }
-}
-.site-header__mark {
-  inline-size: 10px;
-  block-size: 10px;
-  border-radius: 50%;
-  background: var(--accent);
-  flex: none;
-}
+/* No underline on the logo: under the pointer its lines run as a wave (boop.ts). */
 .site-header__brand { min-inline-size: 0; }
-.site-header__report { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-@media (max-width: 39.99rem) {
-  .site-header__report { white-space: normal; } /* a long report name wraps on a phone instead of being cut */
+/* The mark: a 32 px plate of the theme's picture ground, the lines cut by its edge. */
+.site-header__mark {
+  display: grid;
+  flex: none;
+  inline-size: 32px;
+  block-size: 32px;
+  overflow: clip;
+  border-radius: 9px;
+  background: var(--field-art, var(--surface));
+  box-shadow: inset 0 0 0 1px rgb(0 0 0 / 0.06);
 }
+.site-header__mark svg { inline-size: 100%; block-size: 100%; fill: none; stroke: var(--field, var(--accent)); stroke-linecap: round; }
+.site-header__mark .site-header__mark-accent { stroke: var(--glacier-700, var(--ink)); }
+/* The two names share one cell; the one not in use steps aside, 4 px and a 2 px blur, the new one coming in from
+   below (a change of text, motion.md §8), 200 ms on the ease-out: one answer, nothing else moves. */
+.site-header__words { display: grid; min-inline-size: 0; }
+.site-header__words > span {
+  grid-area: 1 / 1;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  transition: opacity 200ms var(--ease-out), translate 200ms var(--ease-out), filter 200ms var(--ease-out), visibility 0s;
+}
+.site-header__site,
+:root:has(#report-title) .site-header:not([data-title-gone]) .site-header__report {
+  opacity: 0;
+  visibility: hidden;
+  filter: blur(2px);
+  transition-delay: 0s, 0s, 0s, 200ms;
+}
+.site-header__site { translate: 0 -4px; }
+:root:has(#report-title) .site-header:not([data-title-gone]) .site-header__report { translate: 0 4px; }
+:root:has(#report-title) .site-header:not([data-title-gone]) .site-header__site { opacity: 1; visibility: visible; filter: none; translate: 0 0; transition-delay: 0s; }
+@media (prefers-reduced-motion: reduce) {
+  .site-header__words > span { translate: none !important; filter: none !important; } /* the swap only fades */
+}
+/* Narrow screens: one row, as a phone header is: the report's name on the left, the burger on the right; the
+   language, the resources and feedback are in its menu (Olga, 11.12.2026: two rows took 136 px of a phone and
+   the capsules read as the page's first block; then: the language goes into the burger too). */
+@media (max-width: 63.99rem) {
+  .site-header { grid-template-columns: minmax(0, 1fr) auto; align-items: center; }
+  .site-header .site-header__tools { display: none; } /* outweighs its own display further down */
+  .site-header .mobile-menu { display: block; } /* outweighs the wide default in "Mobile menu" */
+}
+/* ---------- Feedback pill (Feedback.astro, place float) ----------
+   A small dark pill in the window's lower corner, on every page (the AR6 site's feedback tab; Rauno's floating
+   toolbar). Dark, so it reads as the one action apart from the page; under the pointer one step lighter, as the
+   primary button. Where the footer shows, its own link takes over and the pill steps aside: 8 px down and out,
+   200 ms; under reduced motion it only fades. */
+.feedback-pill {
+  position: fixed;
+  inset-block-end: max(var(--space-2), env(safe-area-inset-bottom));
+  inset-inline-end: max(var(--space-2), env(safe-area-inset-right));
+  z-index: 20;
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
+  min-block-size: 40px;
+  padding-inline: var(--space-2);
+  border-radius: var(--radius-full);
+  background: var(--ink);
+  color: var(--sheet);
+  font-family: var(--font-text);
+  font-size: var(--small-size);
+  line-height: var(--small-leading);
+  text-decoration: none;
+  box-shadow: 0 8px 24px -8px rgb(20 30 40 / 0.35);
+  transition: opacity 200ms var(--ease-out), translate 200ms var(--ease-out), background-color var(--dur-hover) var(--ease-out), visibility 0s;
+}
+.feedback-pill__out { display: inline-flex; opacity: 0.7; }
+.feedback-pill__out svg { inline-size: 14px; block-size: 14px; rotate: -45deg; }
+.feedback-pill:focus-visible { outline: var(--focus-ring); outline-offset: var(--focus-offset); }
+@media (hover: hover) and (pointer: fine) {
+  .feedback-pill:hover { background: var(--accent-hover, var(--ink)); }
+}
+@media (pointer: coarse) { .feedback-pill { min-block-size: 44px; } }
+.feedback-pill[data-away] { opacity: 0; visibility: hidden; translate: 0 var(--space-1); transition-delay: 0s, 0s, 0s, 200ms; }
+@media (prefers-reduced-motion: reduce) { .feedback-pill[data-away] { translate: none; } }
+
+/* ---------- Mobile menu (MobileMenu.astro), after the UGC portfolio's ---------- */
+/* The burger: no ground, two bars on the page, a 44 px area to press. The cross is not a second icon: the bars
+   slide to the centre and turn ±45° (a swap of icons would blink where two states are joined by one move). Whole
+   pixels: a bar on a fractional place turned 45° is smoothed unevenly and the cross comes out crooked (measured in
+   UGC). 24 × 2 bars 4 apart: the pair is 8 high, (44 − 8) / 2 = 18 and (44 − 24) / 2 = 10. Hidden on a wide
+   screen, where the capsules are. */
+.mobile-menu { display: none; }
+.site-header { anchor-name: --site-header; }
+.mobile-menu__button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  inline-size: 44px;
+  block-size: 44px;
+  margin-inline-end: -10px; /* the bars' right end on the page's edge, the press area past it */
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: none;
+  color: var(--ink);
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+.mobile-menu__button:focus-visible { outline: var(--focus-ring); outline-offset: var(--focus-offset); }
+.mobile-menu__bars { display: grid; gap: 4px; }
+.mobile-menu__bars > span {
+  display: block;
+  inline-size: 24px;
+  block-size: 2px;
+  border-radius: 1px;
+  background: currentColor;
+  transition: translate var(--dur-morph) var(--ease-in-out), rotate var(--dur-morph) var(--ease-in-out);
+}
+.mobile-menu__button:has(+ :popover-open) .mobile-menu__bars > span:first-child { translate: 0 3px; rotate: 45deg; }
+.mobile-menu__button:has(+ :popover-open) .mobile-menu__bars > span:last-child { translate: 0 -3px; rotate: -45deg; }
+
+/* The sheet: the whole screen under the header, its own scroll. The panel stays and clips at the header's edge;
+   the sheet inside it slides down from under the header, the way the UGC sheet comes down. Language as a row of
+   capsules (the current one filled with ink, as the section being read was); the resources as large links,
+   24 / 32, a finger's row each, under small group names; feedback last after a rule. */
+.mobile-menu__panel {
+  position: fixed;
+  inset: auto;
+  inset-block: anchor(--site-header bottom) 0; /* from the header's edge to the window's bottom (anchor() works in insets, not in sizes) */
+  inset-inline: 0;
+  inline-size: auto;
+  block-size: auto;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--ink);
+  overflow: clip;
+}
+@supports not (anchor-name: --x) {
+  .mobile-menu__panel { inset-block: 4.75rem 0; }
+}
+.mobile-menu__sheet {
+  box-sizing: border-box;
+  display: grid;
+  align-content: start;
+  gap: var(--space-4);
+  block-size: 100%;
+  padding: var(--space-3) var(--gutter) var(--space-6);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  background: var(--sheet);
+  border-block-start: 1px solid var(--line);
+}
+.mobile-menu ul { margin: 0; padding: 0; list-style: none; }
+/* The language: one row, "Languages" and the one in use, a chevron that turns; open, the languages as rows, the
+   current one marked by a dot as in the wide menu. */
+.mobile-menu__langs { border-block-end: 1px solid var(--line); } /* the sheet's own edge is the line above */
+/* The two lines inside the sheet run to the screen's edges, as the sheet's top line does; the content keeps the
+   gutter (Olga, 11.12.2026: lines cut at the gutter beside one edge to edge read as two systems). */
+.mobile-menu__langs { margin-inline: calc(var(--gutter) * -1); padding-inline: var(--gutter); }
+.mobile-menu__langs summary {
+  display: flex;
+  align-items: center;
+  gap: var(--space-1);
+  min-block-size: 48px;
+  color: var(--ink);
+  font-size: var(--small-size);
+  line-height: var(--small-leading);
+  list-style: none;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent; /* the browser's blue flash on a tap, as on every other button here */
+}
+.mobile-menu__langs summary::-webkit-details-marker { display: none; }
+.mobile-menu__langs summary svg { inline-size: 18px; block-size: 18px; flex: none; }
+.mobile-menu__current { margin-inline-start: auto; color: var(--ink-2); }
+.mobile-menu__chevron { display: inline-flex; color: var(--ink-2); }
+.mobile-menu__langs[open] .mobile-menu__chevron { rotate: 180deg; }
+/* The list opens as the FAQ answers do (components.css): its height grows and it fades in, 300 ms on the drawer's
+   curve, closed in 220; the chevron turns on the same clock. At once from the keyboard and under reduced motion,
+   and in a browser that cannot animate to auto. */
+@supports selector(::details-content) {
+  @media (prefers-reduced-motion: no-preference) {
+    .mobile-menu__langs { interpolate-size: allow-keywords; }
+    .mobile-menu__langs::details-content {
+      block-size: 0;
+      overflow-y: clip;
+      opacity: 0;
+      transition: block-size 220ms var(--ease-drawer), opacity 220ms var(--ease-out), content-visibility 220ms allow-discrete;
+    }
+    .mobile-menu__langs[open]::details-content { block-size: auto; opacity: 1; transition-duration: 300ms; }
+    /* The chevron turns on the burger's clock, not the list's: on the drawer's curve it flipped in three frames
+       and read as a jump (motion-debug, 11.12.2026). */
+    .mobile-menu__chevron { transition: rotate var(--dur-morph) var(--ease-in-out); }
+    .mobile-menu__langs:has(summary:focus-visible)::details-content,
+    .mobile-menu__langs:has(summary:focus-visible) .mobile-menu__chevron { transition: none; }
+  }
+}
+.mobile-menu__langs summary:focus-visible { outline: var(--focus-ring); outline-offset: 2px; border-radius: var(--radius-m); }
+.mobile-menu__langs ul { padding-block-end: var(--space-1); }
+.mobile-menu__langs a {
+  display: flex;
+  align-items: center;
+  gap: var(--space-1);
+  min-block-size: 44px;
+  padding-inline-start: calc(18px + var(--space-1)); /* under the word, past the globe */
+  color: var(--ink);
+  font-size: var(--small-size);
+  line-height: var(--small-leading);
+  text-decoration: none;
+}
+.mobile-menu__langs a::before { content: ""; flex: none; inline-size: 6px; block-size: 6px; margin-inline-start: -14px; border-radius: 50%; background: transparent; }
+.mobile-menu__langs a[aria-current="page"]::before { background: currentColor; }
+.mobile-menu__langs a:focus-visible { outline: var(--focus-ring); outline-offset: 2px; border-radius: var(--radius-m); }
+.mobile-menu__heading { display: flex; align-items: center; gap: var(--space-1); margin: 0 0 var(--space-1); color: var(--ink-2); font-size: var(--label-size); line-height: var(--label-leading); }
+.mobile-menu__heading svg { inline-size: 16px; block-size: 16px; }
+.mobile-menu__group a {
+  display: flex;
+  align-items: center;
+  min-block-size: 44px;
+  color: var(--ink);
+  font-size: 1.5rem;
+  line-height: calc(var(--u) * 8);
+  text-decoration: none;
+}
+.mobile-menu__group a:focus-visible { outline: var(--focus-ring); outline-offset: 2px; border-radius: var(--radius-m); }
+.mobile-menu__out { display: inline-flex; margin-inline-start: var(--space-1); color: var(--ink-2); }
+.mobile-menu__out svg { inline-size: 16px; block-size: 16px; rotate: -45deg; }
+
+/* Motion. The sheet comes down from under the header on the drawer's curve, 500 ms as the UGC sheet (a surface over
+   half the screen: at 320 ms it covered 85 % of 619 px in the first 100 ms and read as a jerk, motion-debug
+   front-loaded), and goes back up the same way, a step faster (400 ms); nothing fades. Its content comes with it
+   whole, one entrance for the container (motion.md §4): links rising into slots after it, as in UGC, left the
+   sheet empty for a third of a second and showed half-letters (Olga, 11.12.2026). From the keyboard it is all there at once
+   (motion.md §9); under reduced motion the sheet only fades and the bars swap. */
+@media (prefers-reduced-motion: no-preference) {
+  .mobile-menu__panel { transition: overlay 400ms allow-discrete, display 400ms allow-discrete; }
+  .mobile-menu__panel:popover-open { transition-duration: 500ms; }
+  .mobile-menu__sheet { translate: 0 -100%; transition: translate 400ms var(--ease-drawer); }
+  .mobile-menu__panel:popover-open .mobile-menu__sheet { translate: 0 0; transition-duration: 500ms; }
+  @starting-style {
+    .mobile-menu__panel:popover-open .mobile-menu__sheet { translate: 0 -100%; }
+  }
+  .mobile-menu__button:focus-visible .mobile-menu__bars > span,
+  .mobile-menu__button:focus-visible + .mobile-menu__panel,
+  .mobile-menu__button:focus-visible + .mobile-menu__panel .mobile-menu__sheet { transition: none; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .mobile-menu__bars > span { transition: none; }
+  .mobile-menu__panel { opacity: 0; transition: opacity 200ms var(--ease-out), overlay 200ms allow-discrete, display 200ms allow-discrete; }
+  .mobile-menu__panel:popover-open { opacity: 1; }
+  @starting-style { .mobile-menu__panel:popover-open { opacity: 0; } }
+}
+
 .site-header__tools {
   display: flex;
   flex-direction: column;
@@ -186,6 +456,84 @@ main { view-transition-name: page-main; }
 }
 @media (min-width: 64rem) {
   .site-header__tools { flex-direction: row; align-items: end; gap: var(--space-3); }
+}
+
+/* Header actions: the report's resources, feedback and the language in one row. On a phone the resources give
+   way (the footer holds the same links); feedback and the language stay. */
+.site-header__actions { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-1); }
+@media (max-width: 63.99rem) {
+  .header-menu--resources { display: none; }
+}
+/* Feedback as a quiet link: text at rest, a light ground under the pointer, never a fill. */
+
+.header-menu__button {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
+  min-block-size: 44px;
+  padding-inline: var(--space-2);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-m);
+  background: transparent;
+  color: var(--ink);
+  font: 500 var(--small-size) / var(--small-leading) var(--font-text);
+  text-decoration: none;
+  cursor: pointer;
+  user-select: none;
+  -webkit-tap-highlight-color: transparent;
+  transition: background-color var(--dur-hover) var(--ease-out), color var(--dur-hover) var(--ease-out);
+}
+.header-menu__button svg { inline-size: 16px; block-size: 16px; }
+.header-menu__chevron { display: inline-flex; color: var(--ink-2); }
+.header-menu__button:focus-visible { outline: var(--focus-ring); outline-offset: var(--focus-offset); }
+@media (hover: hover) and (pointer: fine) {
+  .header-menu__button:hover { background: var(--surface); }
+}
+.header-menu__button:has(+ .header-menu__list:popover-open) { background: var(--surface); }
+.header-menu__button:has(+ .header-menu__list:popover-open) .header-menu__chevron { rotate: 180deg; }
+.header-menu--resources .header-menu__button { anchor-name: --menu-resources; }
+.header-menu--resources .header-menu__list { position-anchor: --menu-resources; }
+.header-menu__list {
+  position-area: bottom span-left;
+  position-try-fallbacks: flip-inline;
+  inset: auto;
+  margin: var(--space-1) 0 0;
+  min-inline-size: anchor-size(width);
+  padding: var(--u);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-m);
+  background: var(--sheet);
+  color: var(--ink);
+  box-shadow: var(--shadow-float);
+}
+@supports not (anchor-name: --x) {
+  .header-menu__list { position: fixed; inset-block-start: 7rem; inset-inline: auto var(--gutter); }
+}
+.header-menu__list ul { margin: 0; padding: 0; list-style: none; }
+.header-menu__list a {
+  display: flex;
+  align-items: center;
+  min-block-size: 36px; /* 44 under a finger, below */
+  padding-inline: var(--space-1);
+  border-radius: calc(var(--radius-m) - var(--u));
+  color: var(--ink);
+  font-size: var(--small-size);
+  line-height: var(--small-leading);
+  white-space: nowrap;
+  text-decoration: none;
+}
+.header-menu__list a:focus-visible { outline: var(--focus-ring); outline-offset: -2px; }
+.header-menu__list { max-inline-size: min(24rem, calc(100vw - 2 * var(--gutter))); }
+/* Groups: a quiet one-word heading over its links, a little air between groups instead of a rule. */
+.header-menu__group + .header-menu__group { margin-block-start: var(--space-1); }
+.header-menu__heading { margin: 0; padding: var(--space-1) var(--space-1) var(--u); color: var(--ink-2); font-size: var(--label-size); line-height: var(--label-leading); }
+.header-menu__out { display: inline-flex; margin-inline-start: var(--u); color: var(--ink-2); }
+.header-menu__out svg { inline-size: 14px; block-size: 14px; rotate: -45deg; } /* the arrow out, as on feedback */
+@media (hover: hover) and (pointer: fine) {
+  .header-menu__list a:hover { background: var(--surface); }
+}
+@media (pointer: coarse) {
+  .header-menu__list a { min-block-size: 44px; }
 }
 
 /* Language menu: a quiet button with the globe and the current language; the menu grows from it,
@@ -208,7 +556,7 @@ main { view-transition-name: page-main; }
   cursor: pointer;
   user-select: none;
   -webkit-tap-highlight-color: transparent;
-  transition: background-color var(--dur-press) var(--ease-out);
+  transition: background-color var(--dur-hover) var(--ease-out), color var(--dur-hover) var(--ease-out); /* the same hint as the header capsules beside it */
 }
 .lang-menu__button svg { inline-size: 18px; block-size: 18px; flex: none; }
 .lang-menu__label { display: grid; justify-items: start; }
@@ -222,7 +570,7 @@ main { view-transition-name: page-main; }
 .lang-menu__button:has(+ .lang-menu:popover-open) { background: var(--surface); }
 /* The field's box ends where the header's rule ends: the rule runs through the gutter, so the box does too. */
 @media (min-width: 64rem) {
-  .site-header .site-header__tools { margin-inline-end: calc(var(--gutter) * -1); }
+  .site-header .site-header__actions { margin-inline-end: calc(var(--gutter) * -1); }
 }
 .lang-menu__button:has(+ .lang-menu:popover-open) .lang-menu__chevron { rotate: 180deg; }
 
@@ -280,24 +628,27 @@ main { view-transition-name: page-main; }
 /* It grows from the button (motion.md §8: menu 0.97, 8 px, from the trigger), 180 ms in, out a step
    faster; overlay and display keep it in the top layer while it leaves. Opened rarely, so a real entrance. */
 @media (prefers-reduced-motion: no-preference) {
-  .lang-menu { transform-origin: top right; } /* each grows from its button */
-  .file-menu { transform-origin: top; }
-  :is(.lang-menu, .file-menu) {
+  :is(.lang-menu, .header-menu__list) { transform-origin: top right; } /* each grows from its button */
+  :is(.lang-menu, .header-menu__list) {
     transition: opacity var(--dur-small-out) var(--ease-out), scale var(--dur-small-out) var(--ease-out), translate var(--dur-small-out) var(--ease-out), overlay var(--dur-small-out) allow-discrete, display var(--dur-small-out) allow-discrete;
     opacity: 0;
     scale: 0.97;
     translate: 0 -8px;
   }
-  :is(.lang-menu, .file-menu):popover-open { opacity: 1; scale: 1; translate: 0 0; transition-duration: var(--dur-small); }
+  :is(.lang-menu, .header-menu__list):popover-open { opacity: 1; scale: 1; translate: 0 0; transition-duration: var(--dur-small); }
   @starting-style {
-    :is(.lang-menu, .file-menu):popover-open { opacity: 0; scale: 0.97; translate: 0 -8px; }
+    :is(.lang-menu, .header-menu__list):popover-open { opacity: 0; scale: 0.97; translate: 0 -8px; }
   }
 }
+/* Opened from the keyboard, a menu is there at once (motion.md §9, Emil's review 11.12.2026): a click focuses
+   its button without :focus-visible, a key leaves the ring on, so the mouse keeps the entrance and the key
+   gets the menu. The same holds for Escape. */
+:is(.lang-menu__button, .header-menu__button):focus-visible + :is(.lang-menu, .header-menu__list) { transition-duration: 0s; }
 @media (prefers-reduced-motion: reduce) {
-  :is(.lang-menu, .file-menu) { transition: opacity var(--dur-small-out) var(--ease-out), overlay var(--dur-small-out) allow-discrete, display var(--dur-small-out) allow-discrete; opacity: 0; }
-  :is(.lang-menu, .file-menu):popover-open { opacity: 1; }
+  :is(.lang-menu, .header-menu__list) { transition: opacity var(--dur-small-out) var(--ease-out), overlay var(--dur-small-out) allow-discrete, display var(--dur-small-out) allow-discrete; opacity: 0; }
+  :is(.lang-menu, .header-menu__list):popover-open { opacity: 1; }
   @starting-style {
-    :is(.lang-menu, .file-menu):popover-open { opacity: 0; }
+    :is(.lang-menu, .header-menu__list):popover-open { opacity: 0; }
   }
 }
 
@@ -394,7 +745,70 @@ main { view-transition-name: page-main; }
 @media (min-width: 64rem) {
   .site-footer__facts { grid-template-columns: repeat(3, minmax(0, 1fr)); }
 }
-.site-footer__links { display: flex; flex-wrap: wrap; gap: 0 var(--space-4); margin: 0; padding: 0; list-style: none; }
-.site-footer__links a { display: inline-flex; align-items: center; gap: var(--space-1); min-block-size: 44px; color: var(--ink); }
-.site-footer__arrow { display: inline-flex; scale: -1 1; } /* the arrow icon points forward; back points the other way */
-.site-footer__arrow svg { inline-size: 18px; block-size: 18px; }
+/* The index: the page's sections on the left, the report's ways in on its own site on the right. */
+.site-footer__index { display: grid; gap: var(--space-4); }
+@media (min-width: 48rem) {
+  .site-footer__index { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+.site-footer__heading { margin: 0 0 var(--space-1); color: var(--ink-2); }
+.site-footer__links,
+.site-footer__meta { display: flex; flex-wrap: wrap; gap: 0 var(--space-4); margin: 0; padding: 0; list-style: none; }
+:is(.site-footer__links, .site-footer__meta) a { display: inline-flex; align-items: center; gap: var(--space-1); min-block-size: 44px; color: var(--ink); }
+/* The author's signature: the heart grey as the text, her coral on the pointer and once pressed (a lamp: on at
+   once, off softly), pressed in on a tap; a hit area beyond its drawing, no neighbours to cover. */
+/* Her part of the footer stands apart from the notice and facts: a hairline, then the signature on the left and
+   the links back into the prototype on the right, wrapping under it on a narrow screen. */
+.site-footer__author {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0 var(--space-5);
+  margin-block-start: var(--space-3);
+  padding-block-start: var(--space-3);
+  border-block-start: 1px solid var(--line);
+}
+/* The way back needs no arrow: its words say where it leads, and on a phone the arrow pushed the first link's
+   text 26 px in from the second's (Olga, 11.12.2026). On a phone the signature and the two links stand apart,
+   the links side by side while they fit. */
+@media (max-width: 47.99rem) {
+  .site-footer__author { row-gap: var(--space-2); }
+  /* A phone: the links one under another, a finger's row each, instead of a row that wrapped into two uneven
+     lines (Olga, 11.12.2026: crowded and unclear). */
+  .site-footer__meta { flex-direction: column; align-items: start; gap: 0; }
+}
+.site-footer__meta .site-footer__out { margin-inline-start: 0; } /* the link's own 8 px gap is the space; two spaces sent the arrow off */
+.site-footer__sign { color: var(--ink-2); }
+.site-footer__sign a { color: var(--ink); }
+.hand-heart {
+  position: relative;
+  display: inline-block;
+  inline-size: 1.15em;
+  block-size: 1.15em;
+  padding: 0;
+  vertical-align: -0.2em;
+  border: 0;
+  background: none;
+  color: inherit;
+  font-size: inherit;
+  cursor: pointer;
+  user-select: none;
+  -webkit-tap-highlight-color: transparent;
+  transition: color var(--dur-small) var(--ease-out);
+}
+.hand-heart::after { content: ""; position: absolute; inset: -10px; }
+.hand-heart svg { position: relative; display: block; inline-size: 100%; block-size: 100%; fill: currentColor; transition: scale var(--dur-release-small) var(--ease-out); } /* over the haze: it comes from behind the heart */
+.hand-heart__haze { position: absolute; inset-block-start: 50%; inset-inline-start: 50%; inline-size: 150px; block-size: 150px; translate: -50% -50%; pointer-events: none; }
+.hand-heart[aria-pressed="true"] { color: var(--mark); transition-duration: 0ms; }
+@media (hover: hover) and (pointer: fine) {
+  .hand-heart:hover { color: var(--mark); }
+}
+.hand-heart:active svg { scale: 0.86; transition-duration: var(--dur-press); }
+@media (prefers-reduced-motion: reduce) {
+  .hand-heart:active svg { scale: none; }
+}
+.hand-heart:focus-visible { outline: 2px solid currentColor; outline-offset: 3px; border-radius: 4px; }
+/* The arrow on the footer's links, as in the Resources menu: turned up and out, grey, after the words, its size
+   from the link's own text. The meta links take it too, one sign for every link here (Olga, 11.12.2026). */
+.site-footer__out { display: inline-flex; margin-inline-start: 0.2em; color: var(--ink-2); }
+.site-footer__out svg { inline-size: max(14px, 0.55em); block-size: max(14px, 0.55em); rotate: -45deg; }

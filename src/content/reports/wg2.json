@@ -1,11 +1,9 @@
 {
   "code": "wg2",
   "direction": "b",
-  "cycle": "AR7 sample",
   "kicker": "Working Group II contribution to AR7",
   "title": "Impacts, Adaptation and Vulnerability",
   "description": "Prototype report home for the Working Group II contribution to AR7: findings and figures first, dense chapter navigation.",
-  "sampleNote": "Sample content: statements on impacts and adaptation from the AR6 Synthesis Report, Summary for Policymakers (2023).",
   "coverSeed": "wg2-impacts-adaptation",
   "heroStatement": "A.2",
   "video": {

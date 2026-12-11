@@ -1,11 +1,9 @@
 {
   "code": "cities",
   "direction": "c",
-  "cycle": "AR7 sample",
   "kicker": "Special Report",
   "title": "Climate Change and Cities",
   "description": "Prototype report home for the Special Report on Climate Change and Cities: cover first, short blocks, made for reading on a phone.",
-  "sampleNote": "Sample content: statements on urban systems from the AR6 Synthesis Report, Summary for Policymakers (2023).",
   "coverSeed": "sr-cities",
   "heroStatement": "C.3.4",
   "video": {

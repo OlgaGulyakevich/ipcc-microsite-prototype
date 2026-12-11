@@ -1,23 +1,111 @@
 ---
 import LangMenu from "./LangMenu.astro";
-import { type Lang } from "../lib/i18n.ts";
+import HeaderMenu from "./HeaderMenu.astro";
+import MobileMenu from "./MobileMenu.astro";
+import { t, type Lang } from "../lib/i18n.ts";
+import type { ResourceGroup } from "../content/schemas.ts";
 
 type Alternate = { lang: Lang; href: string };
+type Link = { label: string; href: string; hreflang?: string; group?: ResourceGroup };
 
 type Props = {
   lang: Lang;
   homeHref: string;
   homeLabel: string;
   alternates: Alternate[];
+  /** The report's ways in on its own site, for the Resources menu. */
+  resources?: Link[];
 };
 
-const { lang, homeHref, homeLabel, alternates } = Astro.props;
+const { lang, homeHref, homeLabel, alternates, resources = [] } = Astro.props;
+const l = t(lang);
+/** The logo's words: part of the mark, so the same in every language (Olga, 11.12.2026). */
+const SITE_NAME = "Climate report";
 ---
 
-<header class="site-header wrap">
+{/* The name of the report on the left, the ways around it on the right: the report's resources, feedback and
+    the language as capsules (co2.is). The page's own sections are not here: the first screen leads to the
+    chapters and the summary, and the footer lists every section (Olga, 11.12.2026: four more capsules made
+    the row a heap). On a wide screen the header goes up with the page
+    and comes back on the first move up, so the menus and feedback are one gesture away and never sit over
+    the text; on a phone it stays where it is (the UGC header: a bar on its own curve under a moving finger
+    read as two speeds). */}
+<header class="site-header wrap" data-site-header>
   <a class="site-header__brand" href={homeHref} data-report-home="brand">
-    <span class="site-header__mark" aria-hidden="true"></span>
-    <span class="site-header__report" data-report-home-label>{homeLabel}</span>
+    {/* The mark is the first screen's frame in small: a plate of the relief's ground with three of its lines, the
+        middle one dark as the relief's accent line; the words in the report's serif. Made of the page's own
+        materials, and ours, not IPCC's (Olga chose it from three, 11.12.2026; a thin outline in a disc read as an
+        icon, not a logo). */}
+    <span class="site-header__mark" aria-hidden="true">
+      <svg viewBox="0 0 22 28" focusable="false">
+        <path d="M-2 9c4-2.4 8-2.6 12-1.4s8 1.8 12-.4" stroke-width="1.4" />
+        <path class="site-header__mark-accent" d="M-2 14.4c4-2.4 8-2.6 12-1.4s8 1.8 12-.4" stroke-width="2.4" />
+        <path d="M-2 19.8c4-2.4 8-2.6 12-1.4s8 1.8 12-.4" stroke-width="1.4" />
+      </svg>
+    </span>
+    {/* Two names in one place: the site's, and the report's once its own title has gone under the header, so the
+        header says where you are without repeating the heading in view (Rauno: the logo and the page's title are
+        one thing that changes place). Pages without the report's title show the report's name from the start:
+        it is the way back. The hidden one leaves the accessibility tree (visibility), so the link has one name. */}
+    <span class="site-header__words">
+      <span class="site-header__site" lang="en">{SITE_NAME}</span>
+      <span class="site-header__report" data-report-home-label>{homeLabel}</span>
+    </span>
   </a>
-  {alternates.length > 1 && <LangMenu lang={lang} alternates={alternates} />}
+  <div class="site-header__actions">
+    {resources.length > 0 && <HeaderMenu name="resources" label={l.menuResources} items={resources} groupLabels={l.resourceGroups} />}
+    {/* The language last, at the edge: it changes the whole page, and that is where a reader looks for it. */}
+    {alternates.length > 1 && <LangMenu lang={lang} alternates={alternates} />}
+    {/* A phone: one burger at the edge holds it all, the language first (MobileMenu). */}
+    <MobileMenu lang={lang} alternates={alternates} items={resources} />
+  </div>
 </header>
+
+<script>
+  // Hide on the way down, show on the first move up, on a wide screen only. The distance is summed in one
+  // direction, so the small back-and-forth of a trackpad does not flicker the bar; an open menu keeps it.
+  // Under reduced motion it never hides: the bar stays, nothing moves.
+  const header = document.querySelector<HTMLElement>("[data-site-header]");
+  const wide = window.matchMedia("(min-width: 64rem)");
+  const calm = window.matchMedia("(prefers-reduced-motion: reduce)");
+  const THRESHOLD = 24;
+  let last = window.scrollY;
+  let run = 0;
+
+  const setHidden = (hidden: boolean): void => {
+    document.documentElement.dataset["headerHidden"] = String(hidden);
+  };
+
+  const handleScroll = (): void => {
+    const y = window.scrollY;
+    const delta = y - last;
+    last = y;
+    document.documentElement.dataset["headerScrolled"] = String(y > 0);
+    if (!header || !wide.matches || calm.matches) return setHidden(false);
+    if (header.querySelector(":popover-open")) return;
+    if (y <= header.offsetHeight) return setHidden(false);
+    run = Math.sign(delta) === Math.sign(run) ? run + delta : delta;
+    if (run > THRESHOLD) setHidden(true);
+    if (run < -THRESHOLD) setHidden(false);
+  };
+
+  window.addEventListener("scroll", handleScroll, { passive: true });
+  // A keyboard reader who tabs into the header finds it in place.
+  header?.addEventListener("focusin", () => setHidden(false));
+
+  // On the report's home the header names the site until the report's own title has gone under it, then the
+  // report. One observer on the title; its top margin is the header's height, so the swap happens as the title
+  // passes behind the bar, not at the window's edge.
+  const reportTitle = document.getElementById("report-title");
+  if (header && reportTitle) {
+    const observer = new IntersectionObserver(
+      ([entry]) => {
+        if (!entry) return;
+        const gone = !entry.isIntersecting && entry.boundingClientRect.top < 0;
+        header.toggleAttribute("data-title-gone", gone);
+      },
+      { rootMargin: `-${header.offsetHeight}px 0px 0px 0px` },
+    );
+    observer.observe(reportTitle);
+  }
+</script>

@@ -3,11 +3,12 @@ import { getCollection } from "astro:content";
 import Base from "../../../layouts/Base.astro";
 import Card from "../../../components/Card.astro";
 import Cover from "../../../components/Cover.astro";
+import Diagram from "../../../components/Diagram.astro";
 import Video from "../../../components/Video.astro";
 import Confidence from "../../../components/Confidence.astro";
 import Icon from "../../../components/Icon.astro";
 import { withoutTrailingConfidence } from "../../../lib/confidence.ts";
-import { formatBytes, formatFiles, formatPages, t, type Lang } from "../../../lib/i18n.ts";
+import { formatBytes, formatPages, t, type Lang } from "../../../lib/i18n.ts";
 import { typo } from "../../../lib/typo.ts";
 import { chapterHref, chapterSlug, chaptersFor, ogPath, outlineParts, partHref, reportHref, reportLangs, statementsFor } from "../../../lib/content.ts";
 
@@ -46,8 +47,17 @@ const chapterCount = chapters.length + (r.outline?.chapters.length ?? 0) + (r.ou
 // Files with the report's parts lead; annexes fold under them (the AR6 page lists twelve as a grid).
 const reportFiles = downloads.filter((d) => d.kind !== "pdf" || d.group !== "annexes");
 const annexFiles = downloads.filter((d) => d.kind === "pdf" && d.group === "annexes");
+// Theme A lists every part as a tile of one kind (co2.is picture tiles); B and C keep the chapter card.
+const tiles = r.direction === "a";
 // The FAQ is English text: on a French or Russian home it is marked as English, as the chapters are.
 const faq = r.faq;
+// The chapter the home's questions come from, read from their codes ("FAQ 1.1" is Chapter 1): "this chapter"
+// on a report's home did not say which (Olga, 11.12.2026).
+const faqChapter = faq?.items[0]?.code.match(/^FAQ (\d+)\./)?.[1];
+// The arrow out holds on to the last word, so a wrapped link never leaves it alone on a line.
+const allFaqsWords = l.allReportFaqs.split(" ");
+const allFaqsTail = allFaqsWords.pop() ?? "";
+const allFaqsHead = allFaqsWords.join(" ");
 const anyConfidence = cards.some((s) => s.data.confidence);
 const pageTitle = `${title}: ${r.kicker} (prototype)`;
 ---
@@ -60,11 +70,22 @@ const pageTitle = `${title}: ${r.kicker} (prototype)`;
   ogImage={ogPath(Astro.url.pathname)}
   alternates={alternates}
   homeHref={reportHref(lang, r.code)}
-  homeLabel={`${translation?.cycle ?? r.cycle} · ${title}`}
+  homeLabel={title}
+  resources={(r.resources ?? []).map((x) => ({ label: x.title, href: x.href, group: x.group }))}
 >
   <main id="main" class="wrap report">
     {/* The first screen: what the report says and where to start reading. In B the headline numbers stand
         beside the statement (report__lead is two columns there); in A and C they follow it. */}
+    {/* The relief draws itself once a visit: a second home in the same visit (a change of language, a way back)
+        shows it drawn. Set before the first screen is parsed, so it never starts and stops. */}
+    <script is:inline>
+      try {
+        if (sessionStorage.getItem("relief-drawn")) document.documentElement.dataset.reliefDrawn = "true";
+        else sessionStorage.setItem("relief-drawn", "1");
+      } catch {
+        document.documentElement.dataset.reliefDrawn = "true";
+      }
+    </script>
     <div class="report__lead">
       <section class="hero" aria-labelledby="report-title">
         <div class="hero__cover"><Cover seed={r.coverSeed} /></div>
@@ -102,14 +123,13 @@ const pageTitle = `${title}: ${r.kicker} (prototype)`;
               )}
             </p>
           )}
-          <p class="sample-note"><span class="sample-note__label label">{l.note}</span> {translation?.sampleNote ? typo(translation.sampleNote, lang) : <span lang="en">{r.sampleNote}</span>}</p>
         </div>
       </section>
 
       <section class="section report__statements" aria-labelledby="h-statements">
         <div class="section__head">
           <h2 id="h-statements">{l.headline}</h2>
-          {hero && <p class="section__source meta">{hero.data.source.document}</p>}
+          {hero && <p class="section__source meta">{l.source}: {hero.data.source.document}</p>}
         </div>
         <ul class="stat-grid">
           {cards.map((s) => (
@@ -127,32 +147,50 @@ const pageTitle = `${title}: ${r.kicker} (prototype)`;
             </li>
           ))}
         </ul>
-        {anyConfidence && <p class="confidence-key meta">{l.confidenceKey}</p>}
+        {/* In theme A the key goes: the source line under the title already spells out Summary for Policymakers,
+            and every set of dots has its words beside it (Olga, 11.12.2026: "why is this here?"). */}
+        {anyConfidence && !tiles && <p class="confidence-key meta">{l.confidenceKey}</p>}
       </section>
     </div>
 
-    {/* Chapter and files share a row: the chapter takes two thirds, the files the last third.
-        Chapters exist in English only; every language keeps the section and says so on the card. */}
-    <div class="read-row">
+    {/* The report's documents, each with what it is for. The AR6 page opens with them;
+        here they follow the findings, so the reader knows what the report says before choosing a document
+        (Olga, 11.12.2026). The annexes are reference and close the page. */}
+    {reportFiles.length > 0 && (
+      <section class="section" aria-labelledby="h-documents">
+        <div class="section__head"><h2 id="h-documents">{l.reportDocuments}</h2></div>
+        <ul class="card-grid card-grid--documents">
+          {reportFiles.map((d) => (
+            <li><Card variant="download" lang={lang} download={d} /></li>
+          ))}
+        </ul>
+      </section>
+    )}
+
+    {/* Chapters exist in English only; every language keeps the section and says so on the card. In theme A
+        every part is a tile of one kind, the built chapter among them (Olga, 11.12.2026: "Chapter 1" on one
+        card and "02" on the rest read as two different things); B and C keep the chapter as a card. */}
       {chapters.length > 0 && (
         <section class="section" aria-labelledby="h-chapters">
           <div class="section__head"><h2 id="h-chapters">{l.chapters}</h2></div>
+{!(tiles && r.outline) && (
           <ul class="card-grid">
-            {chapters.map((c) => (
-              <li>
-                <Card
-                  variant="chapter"
-                  lang={lang}
-                  href={fromHere(chapterHref("en", r.code, chapterSlug(c)))}
-                  number={c.data.number}
-                  title={c.data.title}
-                  description={c.data.description}
-                  diagram={c.data.diagram}
-                  contentLang="en"
-                />
-              </li>
-            ))}
-          </ul>
+              {chapters.map((c) => (
+                <li>
+                  <Card
+                    variant="chapter"
+                    lang={lang}
+                    href={fromHere(chapterHref("en", r.code, chapterSlug(c)))}
+                    number={c.data.number}
+                    title={c.data.title}
+                    description={c.data.description}
+                    diagram={c.data.diagram}
+                    contentLang="en"
+                  />
+                </li>
+              ))}
+            </ul>
+          )}
           {/* The rest of the report as rows: number and title, one line each, to scan for a topic. Not
               links, because they are not built; the note under them says so and where the titles come from. */}
           {r.outline && (
@@ -161,11 +199,26 @@ const pageTitle = `${title}: ${r.kicker} (prototype)`;
                   opens in the real report. The row is the target; it says so as the FAQ questions and the
                   contents do, by its ground and the title's colour: an [OPEN] mark in a list row either took
                   the title's width or covered its last word (Olga, 10.12.2026). */}
-              {outline.chapters.length > 0 && <ol class="chapter-list" lang="en">
+              {(outline.chapters.length > 0 || tiles) && <ol class="chapter-list" lang="en">
+                {/* The built chapter leads: a wide tile with its own chart and what it covers, the same pill and
+                    title as the rest (Olga, 11.12.2026: the first part stays marked out). */}
+                {tiles && chapters.map((c) => (
+                  <li class="chapter-list__lead" data-press="surface">
+                    <span class="chapter-list__art chapter-list__art--chart"><Diagram kind={c.data.diagram} /></span>
+                    <span class="chapter-list__number">Chapter {c.data.number}</span>
+                    <span class="chapter-list__state label" aria-hidden="true">{l.markOpen}</span>
+                    <a class="chapter-list__link" href={fromHere(chapterHref("en", r.code, chapterSlug(c)))} hreflang={lang === "en" ? undefined : "en"}>{c.data.title}</a>
+                    {c.data.description && <p class="chapter-list__about">{c.data.description}</p>}
+                  </li>
+                ))}
                 {outline.chapters.map((c) => (
-                  <li>
-                    <span class="chapter-list__number">{c.mark}</span>
+                  <li data-press={tiles ? "surface" : undefined}>
+                    <span class="chapter-list__number">{tiles ? c.kicker : c.mark}</span>
+                    {tiles && <span class="chapter-list__state label" aria-hidden="true">{l.markOpen}</span>}
                     <a class="chapter-list__link" href={fromHere(partHref(r.code, c.slug))} hreflang={lang === "en" ? undefined : "en"}>{c.title}</a>
+                    {/* What the part covers, from the report's own page: a tile with a title alone read as an empty
+                        box (Olga, 11.12.2026). Theme A only, where the parts are tiles. */}
+                    {tiles && c.about && <p class="chapter-list__about">{c.about}</p>}
                   </li>
                 ))}
               </ol>}
@@ -182,56 +235,20 @@ const pageTitle = `${title}: ${r.kicker} (prototype)`;
                   </ol>
                 </>
               )}
-              {translation?.outlineNote ? <p class="chapter-list__note meta">{typo(translation.outlineNote, lang)}</p> : <p class="chapter-list__note meta" lang="en">{r.outline.note}</p>}
+              {/* The prototype's note on the unbuilt parts. In theme A the tiles say what each part covers and the
+                  built chapter leads; each unbuilt part's page says it is not built, so the note stays out of the
+                  reader's way (Olga, 11.12.2026). */}
+              {!tiles && (translation?.outlineNote ? <p class="chapter-list__note meta">{typo(translation.outlineNote, lang)}</p> : <p class="chapter-list__note meta" lang="en">{r.outline.note}</p>)}
             </>
           )}
         </section>
       )}
-      {downloads.length > 0 && (
-        <section class="section" aria-labelledby="h-downloads">
-          <div class="section__head"><h2 id="h-downloads">{l.downloads}</h2></div>
-          <ul class="card-grid">
-            {reportFiles.map((d) => (
-              <li><Card variant="download" lang={lang} download={d} /></li>
-            ))}
-          </ul>
-          {annexFiles.length > 0 && (
-            /* The annexes open over the page, not into it (Olga, 10.12.2026: the fold pushed the page down):
-               a native popover anchored to its button, as the language menu, Escape and a press outside close
-               it. The button is a file card like those above it, its chevron in the mark's place (Olga: as a
-               rule between blocks it did not read as something to press). */
-            <div class="file-group">
-              <button class="card card--download file-group__summary" type="button" popovertarget="annexes-menu" data-press="surface">
-                <span class="card__icon"><Icon name="pdf" /></span>
-                <span class="file-group__body">
-                  <span class="card__line"><span class="label">PDF · {formatFiles(annexFiles.length, lang)}</span></span>
-                  <span class="card__title">{l.annexes}</span>
-                </span>
-                <Icon name="chevron" />
-              </button>
-              <div class="file-menu" id="annexes-menu" popover role="group" aria-label={l.annexes}>
-                <ul class="file-list">
-                  {annexFiles.map((d) => (
-                    <li>
-                      <a href={d.href} hreflang={d.lang} lang={d.lang === lang ? undefined : d.lang}>{d.title}</a>
-                      <span class="meta">PDF, {formatBytes(d.sizeBytes, lang)}{d.kind === "pdf" && `, ${formatPages(d.pages, lang)}`}</span>
-                    </li>
-                  ))}
-                </ul>
-              </div>
-            </div>
-          )}
-        </section>
-      )}
-    </div>
-
     {/* The report's own questions, for a wide audience: the opening paragraph of each answer, quoted with
         its code, opens in place (a native details); the whole answer is in the FAQ document. */}
     {faq && (
       <section class="section" aria-labelledby="h-faq">
         <div class="section__head">
           <h2 id="h-faq">{l.faq}{lang !== "en" && <span class="section__aside meta"> · {l.inEnglish}</span>}</h2>
-          <p class="section__source meta" lang="en">{faq.document}</p>
         </div>
         {/* The questions, and under them one way to every answer: the FAQ file as a line closing the list, as
             question lists end with "see all" (Olga, 10.12.2026: a file card beside them read as odd). */}
@@ -246,10 +263,22 @@ const pageTitle = `${title}: ${r.kicker} (prototype)`;
             </details>
           ))}
         </div>
-        <p class="faq__all">
-          <a href={faq.href} hreflang="en" lang={faq.fileTitle && lang !== "en" ? "en" : undefined}>{faq.fileTitle ?? l.allFaqs}</a>
-          <span class="meta">PDF, {formatBytes(faq.sizeBytes, lang)}, {formatPages(faq.pages, lang)}</span>
-        </p>
+        {/* The ways on from the questions, as rows of the annexes' kind: the name, and on its right what it is and
+            where it leads. The chapter's questions are a file, so a format and a size; every chapter's questions
+            are on the report's own site, so the arrow out and its address (Olga, 11.12.2026: a chevron on both
+            said neither, and the two lines were built two ways). */}
+        <ul class="file-list faq__files">
+          <li>
+            <a href={faq.href} hreflang="en" lang={faq.fileTitle && lang !== "en" ? "en" : undefined}>{faq.fileTitle ?? `${l.allFaqs} ${faqChapter ?? ""}`.trim()}<span class="link-mark" aria-hidden="true"><Icon name="arrow" /></span></a>
+            <span class="meta">PDF, {formatBytes(faq.sizeBytes, lang)}, {formatPages(faq.pages, lang)}</span>
+          </li>
+          {faq.allHref && (
+            <li>
+              <a href={faq.allHref} hreflang="en"><span>{allFaqsHead} <span class="faq__tail">{allFaqsTail}<span class="link-mark" aria-hidden="true"><Icon name="arrow" /></span></span></span></a>
+              <span class="meta">ipcc.ch</span>
+            </li>
+          )}
+        </ul>
       </section>
     )}
 
@@ -257,5 +286,28 @@ const pageTitle = `${title}: ${r.kicker} (prototype)`;
       <div class="section__head"><h2 id="h-video">{l.video}</h2></div>
       <Video youtubeId={video.youtubeId} title={video.title} seed={r.coverSeed} lang={lang} videoLang={video.lang} />
     </section>
+    {annexFiles.length > 0 && (
+      <section class="section" aria-labelledby="h-annexes">
+        <div class="section__head">
+          <h2 id="h-annexes">{l.annexes}</h2>
+        </div>
+        {/* Rows, each a link to its file with its size and pages, as GOV.UK and ONS list a publication's
+            attachments: reference at the page's end (Olga, 11.12.2026). */}
+        <ul class="file-list">
+          {annexFiles.map((d) => (
+            <li>
+              <a href={d.href} hreflang={d.lang} lang={d.lang === lang ? undefined : d.lang}>{d.title}<span class="link-mark" aria-hidden="true"><Icon name="arrow" /></span></a>
+              <span class="meta">{formatBytes(d.sizeBytes, lang)}{d.kind === "pdf" && `, ${formatPages(d.pages, lang)}`}</span>
+            </li>
+          ))}
+        </ul>
+      </section>
+    )}
   </main>
+  <Fragment slot="index">
+    {reportFiles.length > 0 && <li lang={lang}><a href="#h-documents">{l.reportDocuments}</a></li>}
+    {chapters.length > 0 && <li lang={lang}><a href="#h-chapters">{l.chapters}</a></li>}
+    {faq && <li lang={lang}><a href="#h-faq">{l.faq}</a></li>}
+    {annexFiles.length > 0 && <li lang={lang}><a href="#h-annexes">{l.annexes}</a></li>}
+  </Fragment>
 </Base>

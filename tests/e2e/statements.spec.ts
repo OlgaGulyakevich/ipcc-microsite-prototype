@@ -25,17 +25,15 @@ test("a chapter row opens its part's page", async ({ page }) => {
   await expect(page.getByText("Not built in this prototype")).toBeVisible();
 });
 
-// The annexes open over the page and move nothing under them; Escape closes the list.
-test("annexes open over the page and close with Escape", async ({ page }, info) => {
-  test.skip(info.project.name !== "desktop", "measured where the column sits beside the chapters");
+// The annexes are rows under their heading, each a link to its file, nothing to open first (Olga, 11.12.2026:
+// a file card that opened a list over the page looked like its neighbours and did something else).
+test("every annex is a visible link to its file", async ({ page }) => {
   await page.goto("/en/wg1/");
-  const faqTop = async () => page.locator("#h-faq").evaluate((h) => h.getBoundingClientRect().top + window.scrollY);
-  const before = await faqTop();
-  await page.getByRole("button", { name: /Annexes and index/ }).click();
-  await expect(page.getByRole("link", { name: "Annex VII: Glossary" })).toBeVisible();
-  expect(await faqTop()).toBe(before);
-  await page.keyboard.press("Escape");
-  await expect(page.getByRole("link", { name: "Annex VII: Glossary" })).toBeHidden();
+  await expect(page.getByRole("heading", { level: 3, name: /Annexes and index/ })).toBeVisible();
+  await expect(page.getByRole("button", { name: /Annexes and index/ })).toHaveCount(0);
+  const glossary = page.getByRole("link", { name: "Annex VII: Glossary" });
+  await expect(glossary).toBeVisible();
+  await expect(glossary).toHaveAttribute("href", /IPCC_AR6_WGI_AnnexVII\.pdf$/);
 });
 
 // A part page is in English only; a reader who came from the Russian home goes back to it, in Russian.

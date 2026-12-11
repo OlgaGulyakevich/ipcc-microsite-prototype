@@ -1,11 +1,9 @@
 {
   "code": "wg1",
   "direction": "a",
-  "cycle": "AR7 sample",
   "kicker": "Working Group I contribution to AR7",
   "title": "The Physical Science Basis",
   "description": "Prototype report home for the Working Group I contribution to AR7: headline statements, downloads, video and a sample chapter.",
-  "sampleNote": "Sample content: headline statements from the AR6 Working Group I Summary for Policymakers (2021), quoted with their codes.",
   "coverSeed": "wg1-physical-science-basis",
   "heroStatement": "A.1",
   "video": {
@@ -20,7 +18,8 @@
       "href": "https://www.ipcc.ch/report/ar6/wg1/downloads/report/IPCC_AR6_WGI_SPM.pdf",
       "lang": "en",
       "sizeBytes": 3361797,
-      "pages": 32
+      "pages": 32,
+      "about": "The Summary for Policymakers provides a high-level summary of the current state of the climate, how it is changing, the role of human influence, and possible climate futures."
     },
     {
       "kind": "pdf",
@@ -28,7 +27,8 @@
       "href": "https://www.ipcc.ch/report/ar6/wg1/downloads/report/IPCC_AR6_WGI_TS.pdf",
       "lang": "en",
       "sizeBytes": 32438548,
-      "pages": 112
+      "pages": 112,
+      "about": "The Technical Summary provides a synthesis of the key findings of the Report and serves as a bridge between the Summary for Policymakers and the chapters of the full report."
     },
     {
       "kind": "pdf",
@@ -36,7 +36,8 @@
       "href": "https://www.ipcc.ch/report/ar6/wg1/downloads/report/IPCC_AR6_WGI_FullReport.pdf",
       "lang": "en",
       "sizeBytes": 423349528,
-      "pages": 2409
+      "pages": 2409,
+      "about": "The 13 chapters of the Working Group I report provide a comprehensive assessment of the current evidence on the physical science of climate change."
     },
     {
       "kind": "pdf",
@@ -147,6 +148,44 @@
       "group": "annexes"
     }
   ],
+  "resources": [
+    {
+      "title": "All FAQs, by chapter",
+      "href": "https://www.ipcc.ch/report/ar6/wg1/resources/frequently-asked-questions/",
+      "group": "read",
+      "about": "FAQs explain important processes and aspects that are relevant to the whole report for a broad audience."
+    },
+    {
+      "title": "Fact sheets",
+      "href": "https://www.ipcc.ch/report/ar6/wg1/resources/factsheets",
+      "group": "read",
+      "about": "The regional and crosscutting fact sheets give a snapshot of the key findings, distilled from the relevant Chapters."
+    },
+    {
+      "title": "Interactive Atlas",
+      "href": "https://interactive-atlas.ipcc.ch/",
+      "group": "explore",
+      "about": "A flexible spatial and temporal analysis of both data-driven climate change information and assessment findings."
+    },
+    {
+      "title": "Press release",
+      "href": "https://www.ipcc.ch/report/ar6/wg1/resources/press",
+      "group": "media",
+      "about": "Press releases about the launch of the report, the press conference presentation and other multimedia."
+    },
+    {
+      "title": "Presentations and multimedia",
+      "href": "https://www.ipcc.ch/report/ar6/wg1/resources/presentations-and-multimedia",
+      "group": "media",
+      "about": "Presentations and videos related to the report."
+    },
+    {
+      "title": "Data and code access",
+      "href": "https://www.ipcc.ch/report/ar6/wg1/resources/data-access",
+      "group": "explore",
+      "about": "Data used in many of the figures of the report, and the programs that generate them."
+    }
+  ],
   "outline": {
     "note": "Chapters 2 to 12 and the Atlas carry the titles from the table of contents of the AR6 Working Group I report, so the list is seen at its real length. Only the sample chapter is built.",
     "partsIn": {
@@ -156,57 +195,70 @@
     "chapters": [
       {
         "number": 2,
-        "title": "Changing State of the Climate System"
+        "title": "Changing State of the Climate System",
+        "about": "Provides evidence for large-scale past changes in selected components of the climate system."
       },
       {
         "number": 3,
-        "title": "Human Influence on the Climate System"
+        "title": "Human Influence on the Climate System",
+        "about": "Assesses human influence on the climate system and evaluates climate models on large scales."
       },
       {
         "number": 4,
-        "title": "Future Global Climate: Scenario-based Projections and Near-term Information"
+        "title": "Future Global Climate: Scenario-based Projections and Near-term Information",
+        "about": "Assesses simulations of future global climate change over the near term, mid- to long term, and out to year 2300."
       },
       {
         "number": 5,
-        "title": "Global Carbon and Other Biogeochemical Cycles and Feedbacks"
+        "title": "Global Carbon and Other Biogeochemical Cycles and Feedbacks",
+        "about": "Identifies biogeochemical feedbacks with potentially significant climatic effects."
       },
       {
         "number": 6,
-        "title": "Short-lived Climate Forcers"
+        "title": "Short-lived Climate Forcers",
+        "about": "Discusses the evolution of reactive compounds and their effects on climate and global air quality."
       },
       {
         "number": 7,
-        "title": "The Earth’s Energy Budget, Climate Feedbacks and Climate Sensitivity"
+        "title": "The Earth’s Energy Budget, Climate Feedbacks and Climate Sensitivity",
+        "about": "Assesses the major physical processes affecting the evolution of Earth’s energy budget and the associated changes in temperature and the climate system."
       },
       {
         "number": 8,
-        "title": "Water Cycle Changes"
+        "title": "Water Cycle Changes",
+        "about": "Explores the changing water cycle and its sensitivity to multiple drivers."
       },
       {
         "number": 9,
-        "title": "Ocean, Cryosphere and Sea Level Change"
+        "title": "Ocean, Cryosphere and Sea Level Change",
+        "about": "Assesses the physical processes underlying global and regional changes in the ocean, cryosphere and sea level."
       },
       {
         "number": 10,
-        "title": "Linking Global to Regional Climate Change"
+        "title": "Linking Global to Regional Climate Change",
+        "about": "Assesses the foundations of how regional climate information is distilled from multiple, sometimes contrasting, lines of evidence."
       },
       {
         "number": 11,
-        "title": "Weather and Climate Extreme Events in a Changing Climate"
+        "title": "Weather and Climate Extreme Events in a Changing Climate",
+        "about": "Assesses observed changes in weather and climate extremes, their attribution to human influence, and future projections at global warming levels of +1.5°C, +2°C and +4°C."
       },
       {
         "number": 12,
-        "title": "Climate Change Information for Regional Impact and for Risk Assessment"
+        "title": "Climate Change Information for Regional Impact and for Risk Assessment",
+        "about": "Assesses the climate information relevant to regional impact and risk assessment."
       },
       {
         "label": "Atlas",
-        "title": "A region-by-region assessment of climate change"
+        "title": "A region-by-region assessment of climate change",
+        "about": "Provides a region-by-region assessment of climate change and includes an innovative online tool, the Interactive Atlas."
       }
     ]
   },
   "faq": {
     "document": "IPCC AR6 Working Group I, Frequently Asked Questions, Chapter 1",
     "href": "https://www.ipcc.ch/report/ar6/wg1/downloads/faqs/IPCC_AR6_WGI_FAQ_Chapter_01.pdf",
+    "allHref": "https://www.ipcc.ch/report/ar6/wg1/resources/frequently-asked-questions/",
     "sizeBytes": 1273775,
     "pages": 8,
     "items": [
@@ -232,7 +284,6 @@
       "lang": "fr",
       "title": "Les bases scientifiques physiques",
       "kicker": "Contribution du Groupe de travail I au septième Rapport d’évaluation",
-      "sampleNote": "Contenu d’exemple : messages clés du Résumé à l’intention des décideurs du Groupe de travail I de l’AR6 (2021), dans la traduction officielle du GIEC, cités avec leurs codes.",
       "outlineNote": "Les chapitres 2 à 12 et l’Atlas portent les titres de la table des matières du rapport du Groupe de travail I de l’AR6, en anglais, pour montrer la liste à sa vraie longueur. Seul le chapitre d’exemple est construit.",
       "video": {
         "youtubeId": "o1qrNV7cwTE",
@@ -247,14 +298,12 @@
           "sizeBytes": 42600174,
           "pages": 308
         }
-      ],
-      "cycle": "Exemple AR7"
+      ]
     },
     {
       "lang": "ru",
       "title": "Физическая научная основа",
       "kicker": "Вклад Рабочей группы I в Седьмой оценочный доклад",
-      "sampleNote": "Пример содержания: главные выводы Резюме для политиков Рабочей группы I ОД6 (2021) в официальном переводе МГЭИК, с их кодами.",
       "outlineNote": "Главы 2–12 и Атлас названы по оглавлению доклада Рабочей группы I ОД6, на английском, чтобы список был виден в настоящую длину. Собрана только глава-пример.",
       "video": {
         "youtubeId": "fxLU4M3QTKc",
@@ -269,8 +318,7 @@
           "sizeBytes": 6348601,
           "pages": 48
         }
-      ],
-      "cycle": "Образец AR7"
+      ]
     }
   ]
 }
