@@ -196,62 +196,123 @@
       {
         "number": 2,
         "title": "Changing State of the Climate System",
-        "about": "Provides evidence for large-scale past changes in selected components of the climate system."
+        "about": "Provides evidence for large-scale past changes in selected components of the climate system.",
+        "sketch": {
+          "kind": "decades",
+          "labels": []
+        }
       },
       {
         "number": 3,
         "title": "Human Influence on the Climate System",
-        "about": "Assesses human influence on the climate system and evaluates climate models on large scales."
+        "about": "Assesses human influence on the climate system and evaluates climate models on large scales.",
+        "sketch": {
+          "kind": "attribution",
+          "labels": [
+            "1.07°C"
+          ]
+        }
       },
       {
         "number": 4,
         "title": "Future Global Climate: Scenario-based Projections and Near-term Information",
-        "about": "Assesses simulations of future global climate change over the near term, mid- to long term, and out to year 2300."
+        "about": "Assesses simulations of future global climate change over the near term, mid- to long term, and out to year 2300.",
+        "sketch": {
+          "kind": "scenarios",
+          "labels": [
+            "2.4–4.8°C",
+            "0.2–1.0°C"
+          ]
+        }
       },
       {
         "number": 5,
         "title": "Global Carbon and Other Biogeochemical Cycles and Feedbacks",
-        "about": "Identifies biogeochemical feedbacks with potentially significant climatic effects."
+        "about": "Identifies biogeochemical feedbacks with potentially significant climatic effects.",
+        "sketch": {
+          "kind": "airborne",
+          "labels": [
+            "44%"
+          ]
+        }
       },
       {
         "number": 6,
         "title": "Short-lived Climate Forcers",
-        "about": "Discusses the evolution of reactive compounds and their effects on climate and global air quality."
+        "about": "Discusses the evolution of reactive compounds and their effects on climate and global air quality.",
+        "sketch": {
+          "kind": "forcers",
+          "labels": []
+        }
       },
       {
         "number": 7,
         "title": "The Earth’s Energy Budget, Climate Feedbacks and Climate Sensitivity",
-        "about": "Assesses the major physical processes affecting the evolution of Earth’s energy budget and the associated changes in temperature and the climate system."
+        "about": "Assesses the major physical processes affecting the evolution of Earth’s energy budget and the associated changes in temperature and the climate system.",
+        "sketch": {
+          "kind": "energy",
+          "labels": []
+        }
       },
       {
         "number": 8,
         "title": "Water Cycle Changes",
-        "about": "Explores the changing water cycle and its sensitivity to multiple drivers."
+        "about": "Explores the changing water cycle and its sensitivity to multiple drivers.",
+        "sketch": {
+          "kind": "rain",
+          "labels": [
+            "+1–3% per °C"
+          ]
+        }
       },
       {
         "number": 9,
         "title": "Ocean, Cryosphere and Sea Level Change",
-        "about": "Assesses the physical processes underlying global and regional changes in the ocean, cryosphere and sea level."
+        "about": "Assesses the physical processes underlying global and regional changes in the ocean, cryosphere and sea level.",
+        "sketch": {
+          "kind": "sealevel",
+          "labels": [
+            "+0.20 m",
+            "1901",
+            "2018"
+          ]
+        }
       },
       {
         "number": 10,
         "title": "Linking Global to Regional Climate Change",
-        "about": "Assesses the foundations of how regional climate information is distilled from multiple, sometimes contrasting, lines of evidence."
+        "about": "Assesses the foundations of how regional climate information is distilled from multiple, sometimes contrasting, lines of evidence.",
+        "sketch": {
+          "kind": "regional",
+          "labels": []
+        }
       },
       {
         "number": 11,
         "title": "Weather and Climate Extreme Events in a Changing Climate",
-        "about": "Assesses observed changes in weather and climate extremes, their attribution to human influence, and future projections at global warming levels of +1.5°C, +2°C and +4°C."
+        "about": "Assesses observed changes in weather and climate extremes, their attribution to human influence, and future projections at global warming levels of +1.5°C, +2°C and +4°C.",
+        "sketch": {
+          "kind": "extremes",
+          "labels": []
+        }
       },
       {
         "number": 12,
         "title": "Climate Change Information for Regional Impact and for Risk Assessment",
-        "about": "Assesses the climate information relevant to regional impact and risk assessment."
+        "about": "Assesses the climate information relevant to regional impact and risk assessment.",
+        "sketch": {
+          "kind": "risk",
+          "labels": []
+        }
       },
       {
         "label": "Atlas",
         "title": "A region-by-region assessment of climate change",
-        "about": "Provides a region-by-region assessment of climate change and includes an innovative online tool, the Interactive Atlas."
+        "about": "Provides a region-by-region assessment of climate change and includes an innovative online tool, the Interactive Atlas.",
+        "sketch": {
+          "kind": "atlas",
+          "labels": []
+        }
       }
     ]
   },

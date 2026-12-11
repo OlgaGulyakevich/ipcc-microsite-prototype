@@ -56,11 +56,14 @@ const setTarget = (spring: Spring, target: number): void => {
   if (lastTime === null) requestAnimationFrame(tick);
 };
 
-type Kind = "forward" | "out" | "down" | "turn" | "wave";
+type Kind = "forward" | "nudge" | "out" | "down" | "turn" | "wave";
 
 /** How each kind of mark moves at the push's full height (t = 1); t overshoots past 1 and under 0 on the spring. */
 const MOVES: Record<Exclude<Kind, "wave">, { config: SpringConfig; apply: (el: HTMLElement | SVGElement, t: number) => void }> = {
   forward: { config: SPRINGY, apply: (el, t) => { el.style.translate = `${3 * t}px 0`; } },
+  // A soft push for the arrow in a card's round button: 2 px on the light spring, nearly no overshoot (Olga,
+  // 11.12.2026: the springy push was too much in a 32 px button).
+  nudge: { config: LIGHT, apply: (el, t) => { el.style.translate = `${2 * t}px 0`; } },
   out: { config: SPRINGY, apply: (el, t) => { el.style.translate = `${2 * t}px ${-2 * t}px`; } },
   down: { config: SPRINGY, apply: (el, t) => { el.style.translate = `0 ${2.5 * t}px`; } },
   turn: { config: LIGHT, apply: (el, t) => { el.style.rotate = `${14 * t}deg`; } },
@@ -69,9 +72,10 @@ const MOVES: Record<Exclude<Kind, "wave">, { config: SpringConfig; apply: (el: H
 /** Where the marks are and what kind each is; the trigger is the control around the mark. */
 const MARKS: [selector: string, kind: Kind][] = [
   [".link-mark", "forward"],
-  [".video__icon svg", "forward"],
+  [":is(.card__go, .chapter-list__go) svg", "nudge"],
+  // The video's play button does not move: its hover is the deeper shadow (Olga, 11.12.2026: the triangle twitched).
   [".button--primary:not(.hero__to-list) svg", "forward"],
-  [":is(.site-footer__out, .header-menu__out, .mobile-menu__out, .feedback-pill__out)", "out"],
+  [":is(.site-footer__out, .header-menu__out, .mobile-menu__out)", "out"],
   [":is(.header-menu__chevron, .lang-menu__chevron)", "down"],
   [".hero__to-list svg", "down"],
   [".lang-menu__button > svg", "turn"],
@@ -100,7 +104,7 @@ export const mountBoops = (): void => {
   const byTrigger = new Map<Element, Part[]>();
   MARKS.forEach(([selector, kind]) => {
     document.querySelectorAll<HTMLElement | SVGElement>(selector).forEach((el) => {
-      const trigger = el.closest("a, button, summary");
+      const trigger = el.closest("a, button, summary, [data-press]"); // a card whose link covers it answers as a whole
       if (!trigger) return;
       const parts = byTrigger.get(trigger) ?? [];
       if (kind === "wave") {

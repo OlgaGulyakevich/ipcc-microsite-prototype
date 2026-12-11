@@ -10,6 +10,7 @@ html {
   scrollbar-color: color-mix(in oklab, var(--ink-2) 45%, var(--backdrop)) var(--backdrop);
   -webkit-text-size-adjust: 100%;
   text-size-adjust: 100%;
+  -webkit-tap-highlight-color: transparent; /* no grey flash on a tap anywhere: every pressable thing has its own :active (Emil, mobile-native) */
   font-synthesis: none; /* no fake italics or bold: a missing file shows at once */
   scroll-padding-block-start: var(--space-4);
   /* A focused link or a jumped-to heading never lands at the very bottom edge (or under the pill, below). */
@@ -241,43 +242,139 @@ main { view-transition-name: page-main; }
    the capsules read as the page's first block; then: the language goes into the burger too). */
 @media (max-width: 63.99rem) {
   .site-header { grid-template-columns: minmax(0, 1fr) auto; align-items: center; }
-  .site-header .site-header__tools { display: none; } /* outweighs its own display further down */
+  .site-header :is(.site-header__tools, .feedback) { display: none; } /* outweighs their own display further down */
   .site-header .mobile-menu { display: block; } /* outweighs the wide default in "Mobile menu" */
 }
-/* ---------- Feedback pill (Feedback.astro, place float) ----------
-   A small dark pill in the window's lower corner, on every page (the AR6 site's feedback tab; Rauno's floating
-   toolbar). Dark, so it reads as the one action apart from the page; under the pointer one step lighter, as the
-   primary button. Where the footer shows, its own link takes over and the pill steps aside: 8 px down and out,
-   200 ms; under reduced motion it only fades. */
-.feedback-pill {
-  position: fixed;
-  inset-block-end: max(var(--space-2), env(safe-area-inset-bottom));
-  inset-inline-end: max(var(--space-2), env(safe-area-inset-right));
-  z-index: 20;
+/* A tap is a tap: no wait for a second tap to zoom on links and buttons (Emil, mobile-native §5). */
+a, button, summary, [role="button"] { touch-action: manipulation; }
+
+/* ---------- Feedback (Feedback.astro) ----------
+   The capsule grows into a card with the field: the card lies over the capsule, its top right corner on the
+   capsule's, and a clip-path opens from the capsule's own size to the whole card (the words "Feedback" stay where
+   they were and become the field's label). 260 ms on the ease-out, the shape only: the field and the send button
+   come with it (Rauno's morph surface: the content does not scale, the card clips it, between them only a fade).
+   Closing: the content fades first and the shape follows 80 ms later, in 200 ms. The word "Feedback" flies from
+   the button into the field and is its hint there (Emil Kowalski's feedback popover). From the keyboard at once; under reduced motion a fade. A clip-path, on the compositor; the
+   shadow is the card's parent's drop-shadow, since a clip cuts a box-shadow. */
+.feedback { position: relative; }
+.feedback__button {
+  anchor-name: --feedback;
   display: inline-flex;
   align-items: center;
-  gap: var(--space-1);
-  min-block-size: 40px;
+  min-block-size: 44px;
   padding-inline: var(--space-2);
+  border: 0;
+  border-radius: var(--radius-full);
+  background: transparent;
+  color: var(--ink);
+  font: 400 var(--small-size) / var(--small-leading) var(--font-text);
+  cursor: pointer;
+  user-select: none;
+}
+.feedback__button:focus-visible { outline: var(--focus-ring); outline-offset: var(--focus-offset); }
+.feedback__panel {
+  position-anchor: --feedback;
+  inset: anchor(top) anchor(right) auto auto;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  overflow: visible;
+  inline-size: min(22rem, calc(100vw - 2 * var(--gutter)));
+  filter: drop-shadow(0 12px 24px rgb(20 30 40 / 0.16));
+}
+@supports not (anchor-name: --x) {
+  .feedback__panel { position: fixed; inset: 4.5rem var(--gutter) auto auto; }
+}
+.feedback__card {
+  display: grid;
+  gap: var(--space-1);
+  padding: var(--space-1) var(--space-1) var(--space-1);
+  border-radius: 20px;
+  background: var(--sheet);
+  box-shadow: inset 0 0 0 1px var(--line);
+  clip-path: inset(0 round 20px);
+  transition: clip-path 260ms var(--ease-out);
+}
+/* The field and its hint: the word sits where typed text begins and fades when there is text. */
+.feedback__box { position: relative; display: grid; }
+.feedback__hint {
+  position: absolute;
+  inset-block-start: calc(var(--space-1) + 1px);
+  inset-inline-start: calc(var(--space-2) + 1px);
+  color: var(--ink-2);
+  font: 400 1rem / var(--small-leading) var(--font-text);
+  pointer-events: none;
+  transition: opacity 120ms var(--ease-out);
+}
+.feedback__box:has(.feedback__field:not(:placeholder-shown)) .feedback__hint { opacity: 0; }
+.feedback__panel .feedback__field::placeholder { opacity: 0; }
+.feedback__field {
+  min-block-size: 6.5rem;
+  padding: var(--space-1) var(--space-2);
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: var(--surface);
+  color: var(--ink);
+  font: 400 1rem / var(--small-leading) var(--font-text); /* 16 px: iOS does not zoom the page into the field */
+  resize: vertical;
+}
+.feedback__field:focus-visible { outline: none; border-color: var(--ink-hover, var(--ink)); } /* the border turns blue, nothing more: the card has just put the caret here, a ring round it shouted (Olga, 11.12.2026) */
+.feedback__foot { display: flex; justify-content: end; }
+.feedback__send {
+  min-block-size: 36px;
+  padding-inline: var(--space-2);
+  border: 0;
   border-radius: var(--radius-full);
   background: var(--ink);
   color: var(--sheet);
-  font-family: var(--font-text);
+  font: 500 var(--small-size) / 1 var(--font-text);
+  cursor: pointer;
+}
+.feedback__send:focus-visible { outline: var(--focus-ring); outline-offset: var(--focus-offset); }
+/* After Send: the field and the button fade and a thank-you stands in their place, in the same card, so nothing
+   jumps; then the card closes (Feedback.astro). */
+.feedback__card { position: relative; }
+.feedback__thanks {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-content: center;
+  justify-items: center;
+  gap: var(--space-1);
+  margin: 0;
+  color: var(--ink);
   font-size: var(--small-size);
   line-height: var(--small-leading);
-  text-decoration: none;
-  box-shadow: 0 8px 24px -8px rgb(20 30 40 / 0.35);
-  transition: opacity 200ms var(--ease-out), translate 200ms var(--ease-out), background-color var(--dur-hover) var(--ease-out), visibility 0s;
+  text-align: center;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 200ms var(--ease-out);
 }
-.feedback-pill__out { display: inline-flex; opacity: 0.7; }
-.feedback-pill__out svg { inline-size: 14px; block-size: 14px; rotate: -45deg; }
-.feedback-pill:focus-visible { outline: var(--focus-ring); outline-offset: var(--focus-offset); }
-@media (hover: hover) and (pointer: fine) {
-  .feedback-pill:hover { background: var(--accent-hover, var(--ink)); }
+.feedback__check { display: grid; place-items: center; inline-size: 36px; block-size: 36px; border-radius: 50%; background: color-mix(in oklab, var(--field, var(--accent)) 16%, transparent); color: var(--ink-hover, var(--ink)); }
+.feedback__check svg { inline-size: 20px; block-size: 20px; }
+.feedback__card[data-sent] .feedback__thanks { opacity: 1; }
+.feedback__card[data-sent] :is(.feedback__field, .feedback__foot) { opacity: 0; pointer-events: none; }
+.feedback__card--inline .feedback__thanks { inset: 0; }
+/* The rest of the card comes up after the shape has opened. */
+.feedback__card > * { transition: opacity 150ms var(--ease-out); } /* open: the content with the shape, no wait (Rauno's morph surface) */
+@starting-style {
+  .feedback__panel:popover-open .feedback__card { clip-path: inset(0 0 calc(100% - var(--from-h, 44px)) calc(100% - var(--from-w, 110px)) round 22px); }
+  .feedback__panel:popover-open .feedback__card > :not(.feedback__thanks) { opacity: 0; }
 }
-@media (pointer: coarse) { .feedback-pill { min-block-size: 44px; } }
-.feedback-pill[data-away] { opacity: 0; visibility: hidden; translate: 0 var(--space-1); transition-delay: 0s, 0s, 0s, 200ms; }
-@media (prefers-reduced-motion: reduce) { .feedback-pill[data-away] { translate: none; } }
+.feedback__panel { transition: display 280ms allow-discrete, overlay 280ms allow-discrete; }
+.feedback__panel:not(:popover-open) .feedback__card { clip-path: inset(0 0 calc(100% - var(--from-h, 44px)) calc(100% - var(--from-w, 110px)) round 22px); transition: clip-path 200ms var(--ease-out) 80ms; } /* close: the content goes first, the shape 80 ms after it (Rauno) */
+.feedback__panel:not(:popover-open) .feedback__card > * { opacity: 0; transition-duration: 100ms; }
+.feedback__panel[data-instant] { transition: none; }
+.feedback__panel[data-instant] .feedback__card,
+.feedback__panel[data-instant] .feedback__card > * { transition: none; }
+@media (prefers-reduced-motion: reduce) {
+  .feedback__card { clip-path: none !important; transition: opacity 200ms var(--ease-out); }
+  @starting-style { .feedback__panel:popover-open .feedback__card { opacity: 0; } }
+  .feedback__panel:not(:popover-open) .feedback__card { opacity: 0; }
+}
+/* In the phone's burger: the same form under a row that opens as the languages' row does. */
+.feedback__card--inline { padding: 0 0 var(--space-2); background: transparent; box-shadow: none; clip-path: none; transition: none; }
 
 /* ---------- Mobile menu (MobileMenu.astro), after the UGC portfolio's ---------- */
 /* The burger: no ground, two bars on the page, a 44 px area to press. The cross is not a second icon: the bars
@@ -351,11 +448,11 @@ main { view-transition-name: page-main; }
 .mobile-menu ul { margin: 0; padding: 0; list-style: none; }
 /* The language: one row, "Languages" and the one in use, a chevron that turns; open, the languages as rows, the
    current one marked by a dot as in the wide menu. */
-.mobile-menu__langs { border-block-end: 1px solid var(--line); } /* the sheet's own edge is the line above */
+:is(.mobile-menu__langs, .mobile-menu__fb) { border-block-end: 1px solid var(--line); } /* the sheet's own edge is the line above */
 /* The two lines inside the sheet run to the screen's edges, as the sheet's top line does; the content keeps the
    gutter (Olga, 11.12.2026: lines cut at the gutter beside one edge to edge read as two systems). */
-.mobile-menu__langs { margin-inline: calc(var(--gutter) * -1); padding-inline: var(--gutter); }
-.mobile-menu__langs summary {
+:is(.mobile-menu__langs, .mobile-menu__fb) { margin-inline: calc(var(--gutter) * -1); padding-inline: var(--gutter); }
+:is(.mobile-menu__langs, .mobile-menu__fb) summary {
   display: flex;
   align-items: center;
   gap: var(--space-1);
@@ -367,32 +464,32 @@ main { view-transition-name: page-main; }
   cursor: pointer;
   -webkit-tap-highlight-color: transparent; /* the browser's blue flash on a tap, as on every other button here */
 }
-.mobile-menu__langs summary::-webkit-details-marker { display: none; }
+:is(.mobile-menu__langs, .mobile-menu__fb) summary::-webkit-details-marker { display: none; }
 .mobile-menu__langs summary svg { inline-size: 18px; block-size: 18px; flex: none; }
 .mobile-menu__current { margin-inline-start: auto; color: var(--ink-2); }
 .mobile-menu__chevron { display: inline-flex; color: var(--ink-2); }
-.mobile-menu__langs[open] .mobile-menu__chevron { rotate: 180deg; }
+:is(.mobile-menu__langs, .mobile-menu__fb)[open] .mobile-menu__chevron { rotate: 180deg; }
 /* The list opens as the FAQ answers do (components.css): its height grows and it fades in, 300 ms on the drawer's
    curve, closed in 220; the chevron turns on the same clock. At once from the keyboard and under reduced motion,
    and in a browser that cannot animate to auto. */
 @supports selector(::details-content) {
   @media (prefers-reduced-motion: no-preference) {
-    .mobile-menu__langs { interpolate-size: allow-keywords; }
-    .mobile-menu__langs::details-content {
+    :is(.mobile-menu__langs, .mobile-menu__fb) { interpolate-size: allow-keywords; }
+    :is(.mobile-menu__langs, .mobile-menu__fb)::details-content {
       block-size: 0;
       overflow-y: clip;
       opacity: 0;
       transition: block-size 220ms var(--ease-drawer), opacity 220ms var(--ease-out), content-visibility 220ms allow-discrete;
     }
-    .mobile-menu__langs[open]::details-content { block-size: auto; opacity: 1; transition-duration: 300ms; }
+    :is(.mobile-menu__langs, .mobile-menu__fb)[open]::details-content { block-size: auto; opacity: 1; transition-duration: 300ms; }
     /* The chevron turns on the burger's clock, not the list's: on the drawer's curve it flipped in three frames
        and read as a jump (motion-debug, 11.12.2026). */
     .mobile-menu__chevron { transition: rotate var(--dur-morph) var(--ease-in-out); }
-    .mobile-menu__langs:has(summary:focus-visible)::details-content,
-    .mobile-menu__langs:has(summary:focus-visible) .mobile-menu__chevron { transition: none; }
+    :is(.mobile-menu__langs, .mobile-menu__fb):has(summary:focus-visible)::details-content,
+    :is(.mobile-menu__langs, .mobile-menu__fb):has(summary:focus-visible) .mobile-menu__chevron { transition: none; }
   }
 }
-.mobile-menu__langs summary:focus-visible { outline: var(--focus-ring); outline-offset: 2px; border-radius: var(--radius-m); }
+:is(.mobile-menu__langs, .mobile-menu__fb) summary:focus-visible { outline: var(--focus-ring); outline-offset: 2px; border-radius: var(--radius-m); }
 .mobile-menu__langs ul { padding-block-end: var(--space-1); }
 .mobile-menu__langs a {
   display: flex;

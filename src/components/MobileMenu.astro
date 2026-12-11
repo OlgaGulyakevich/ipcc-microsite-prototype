@@ -7,13 +7,14 @@
 // half-letters (motion.md §4: one entrance per container). Styles and motion: base.css,
 // "Mobile menu". Olga, 11.12.2026: a dropdown card does not look like a modern phone menu.
 import Icon from "./Icon.astro";
+import Feedback from "./Feedback.astro";
 import { RESOURCE_GROUPS, type ResourceGroup } from "../content/schemas.ts";
 import { LANG_NAMES, t, type Lang } from "../lib/i18n.ts";
 
 type Item = { label: string; href: string; hreflang?: string; group?: ResourceGroup };
-type Props = { lang: Lang; alternates: { lang: Lang; href: string }[]; items: Item[] };
+type Props = { lang: Lang; alternates: { lang: Lang; href: string }[]; items: Item[]; pageTitle: string };
 
-const { lang, alternates, items } = Astro.props;
+const { lang, alternates, items, pageTitle } = Astro.props;
 const l = t(lang);
 const id = "mobile-menu";
 const groups = RESOURCE_GROUPS.map((g) => ({ g, list: items.filter((i) => i.group === g) })).filter((x) => x.list.length > 0);
@@ -49,6 +50,7 @@ const groups = RESOURCE_GROUPS.map((g) => ({ g, list: items.filter((i) => i.grou
           </ul>
         </div>
       ))}
+      <Feedback lang={lang} pageTitle={pageTitle} place="menu" />
     </div>
   </nav>
 </div>

@@ -1,43 +1,121 @@
 ---
-// Feedback on every page (the AR6 site keeps a feedback tab on every page; the IPCC wants readers to write). In
-// this prototype it opens a new issue in the prototype's repository with the page named in its title, so a note
-// reaches its author (Olga, 11.12.2026, variant b). That is for the template as Olga's own work: on a client's site
-// the button leads wherever the client's feedback lives (a form, a survey tool, an address). A new tab, said aloud
-// and with an arrow, so the reader keeps their place on the page.
+// Feedback on every page (the AR6 site keeps a feedback tab on every page; the IPCC wants readers to write). The
+// card's Send thanks the reader in place (Olga, 11.12.2026: Send must not open GitHub); in this prototype the note
+// goes nowhere, on a client's site it is posted to their feedback service. The footer's link opens a new issue in
+// the prototype's repository, the page named in its title, so a note can still reach its author.
+//
+// header: a capsule that grows into a small card with the field (Emil Kowalski's feedback popover and Rauno's
+//   morph surface as the idea, our own native code: a popover and a clip-path, no library). It opens in place, as
+//   the two menus beside it do, so the header speaks one grammar (Olga, 11.12.2026: a floating pill, dark or
+//   frosted, irritated; an arrow out among chevrons was a third grammar).
+// menu: the same form in the phone's burger, a row that opens like the languages' row.
+// footer: a plain link among the footer's links.
 import Icon from "./Icon.astro";
 import { t, type Lang } from "../lib/i18n.ts";
 
-/** float: a small pill in the window's lower corner, on every page and every screen (Rauno's floating toolbar; it
- *  left the header, where its arrow beside the menus' chevrons read as a third grammar, Olga, 11.12.2026);
- *  footer: a plain link among the footer's links. */
-type Props = { lang: Lang; pageTitle: string; place?: "float" | "footer" };
-const { lang, pageTitle, place = "float" } = Astro.props;
+type Props = { lang: Lang; pageTitle: string; place?: "header" | "menu" | "footer" };
+const { lang, pageTitle, place = "header" } = Astro.props;
 const l = t(lang);
-const href = `https://github.com/OlgaGulyakevich/ipcc-microsite-prototype/issues/new?title=${encodeURIComponent(`Feedback: ${pageTitle}`)}`;
+const action = "https://github.com/OlgaGulyakevich/ipcc-microsite-prototype/issues/new";
+const title = `Feedback: ${pageTitle}`;
+const href = `${action}?title=${encodeURIComponent(title)}`;
+const id = `feedback-${place}`;
 ---
 
-{place === "float" ? (
-  <a class="feedback-pill" href={href} target="_blank" rel="noopener" data-feedback-pill data-press="compact">
-    {l.feedback}<span class="visually-hidden"> ({l.feedbackNewTab})</span>
-    <span class="feedback-pill__out" aria-hidden="true"><Icon name="arrow" /></span>
-  </a>
-) : (
+{place === "header" && (
+  <div class="feedback" data-feedback>
+    <button class="feedback__button" type="button" popovertarget={`${id}-panel`} data-press="compact">{l.feedback}</button>
+    <div class="feedback__panel" id={`${id}-panel`} popover>
+      <form class="feedback__card" data-feedback-form>
+        {/* One word, not two: the button's "Feedback" flies into the field and is its hint there, fading once you
+            type (Emil Kowalski's illusion). The field's real placeholder stays for a screen reader, hidden from view. */}
+        <div class="feedback__box">
+          <span class="feedback__hint" aria-hidden="true" data-feedback-hint>{l.feedback}</span>
+          <textarea class="feedback__field" id={`${id}-text`} name="body" rows="4" required autofocus aria-label={l.feedback} placeholder={l.feedbackPrompt}></textarea>
+        </div>
+        <div class="feedback__foot">
+          <button class="feedback__send" type="submit" data-press="compact">{l.feedbackSend}</button>
+        </div>
+        <p class="feedback__thanks" role="status" data-feedback-thanks><span class="feedback__check"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5" /></svg></span><span data-feedback-thanks-text></span></p>
+      </form>
+    </div>
+  </div>
+)}
+
+{place === "menu" && (
+  <details class="mobile-menu__fb">
+    <summary><span>{l.feedback}</span><span class="mobile-menu__chevron"><Icon name="chevron" /></span></summary>
+    <form class="feedback__card feedback__card--inline" data-feedback-form>
+      <label class="visually-hidden" for={`${id}-text`}>{l.feedback}</label>
+      <textarea class="feedback__field" id={`${id}-text`} name="body" rows="4" required placeholder={l.feedbackPrompt}></textarea>
+      <div class="feedback__foot">
+        <button class="feedback__send" type="submit" data-press="compact">{l.feedbackSend}</button>
+      </div>
+      <p class="feedback__thanks" role="status" data-feedback-thanks><span class="feedback__check"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5" /></svg></span><span data-feedback-thanks-text></span></p>
+    </form>
+  </details>
+)}
+
+{place === "footer" && (
   <a href={href} target="_blank" rel="noopener">
     {l.feedback}<span class="visually-hidden"> ({l.feedbackNewTab})</span>
     <span class="site-footer__out" aria-hidden="true"><Icon name="arrow" /></span>
   </a>
 )}
 
-{place === "float" && (
-  <script>
-    // Where the footer comes into view, its own Feedback link takes over: the pill steps aside, so the same link
-    // never stands twice on one screen. Hidden, it leaves the Tab order too (visibility).
-    const pill = document.querySelector<HTMLElement>("[data-feedback-pill]");
-    const footer = document.querySelector(".site-footer");
-    if (pill && footer) {
-      new IntersectionObserver(([entry]) => {
-        if (entry) pill.toggleAttribute("data-away", entry.isIntersecting);
-      }).observe(footer);
-    }
+{place !== "footer" && (
+  <script define:vars={{ thanks: l.feedbackThanks }}>
+    // The card grows from the capsule's own size, so the panel learns it (the clip's start), and a press from the
+    // keyboard opens it at once (motion.md §9). After a send: a thank-you line, then the card closes and empties.
+    document.querySelectorAll("[data-feedback]").forEach((box) => {
+      if (box.dataset.ready) return;
+      box.dataset.ready = "true";
+      const button = box.querySelector(".feedback__button");
+      const panel = box.querySelector(".feedback__panel");
+      if (!button || !panel) return;
+      const measure = () => {
+        panel.style.setProperty("--from-w", `${button.offsetWidth}px`);
+        panel.style.setProperty("--from-h", `${button.offsetHeight}px`);
+      };
+      measure();
+      new ResizeObserver(measure).observe(button);
+      button.addEventListener("click", (event) => panel.toggleAttribute("data-instant", event.detail === 0));
+      // The word flies from the button into the field: measured once the card is open, moved by a transform only.
+      const hint = panel.querySelector("[data-feedback-hint]");
+      const motionOK = window.matchMedia("(prefers-reduced-motion: no-preference)");
+      panel.addEventListener("toggle", (event) => {
+        if (event.newState !== "open" || !hint || panel.hasAttribute("data-instant") || !motionOK.matches) return;
+        const from = button.getBoundingClientRect();
+        const to = hint.getBoundingClientRect();
+        const dx = from.left + (from.width - to.width) / 2 - to.left;
+        const dy = from.top + (from.height - to.height) / 2 - to.top;
+        hint.animate([{ transform: `translate(${dx}px, ${dy}px)` }, { transform: "none" }], { duration: 260, easing: "cubic-bezier(0.23, 1, 0.32, 1)" });
+      });
+    });
+    document.querySelectorAll("[data-feedback-form]").forEach((form) => {
+      if (form.dataset.ready) return;
+      form.dataset.ready = "true";
+      // Cmd or Ctrl + Enter sends, as in the feedback forms this one follows.
+      form.addEventListener("keydown", (event) => {
+        if (event.key === "Enter" && (event.metaKey || event.ctrlKey)) form.requestSubmit();
+      });
+      form.addEventListener("submit", (event) => {
+        // The prototype keeps the note in the page: a thank-you in the card, then it closes and empties. On a
+        // client's site the note goes to their feedback service here; the footer link opens the GitHub issues.
+        event.preventDefault();
+        const text = form.querySelector("[data-feedback-thanks-text]");
+        if (text) text.textContent = thanks;
+        form.dataset.sent = "true";
+        window.setTimeout(() => {
+          form.closest("[popover]")?.hidePopover();
+          form.closest("details")?.removeAttribute("open");
+          window.setTimeout(() => {
+            form.reset();
+            delete form.dataset.sent;
+            if (text) text.textContent = "";
+          }, 250);
+        }, 1800);
+      });
+    });
   </script>
 )}

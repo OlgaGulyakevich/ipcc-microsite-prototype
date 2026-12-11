@@ -120,9 +120,13 @@
 }
 /* A row's mark: one arrow to the right after its words, the same on every row whatever the file (co2.is rows; Olga,
    11.12.2026: an arrow down beside an arrow up and out under the FAQ read as two systems). */
-.link-mark { display: inline-flex; margin-inline-start: var(--space-1); color: var(--ink-2); vertical-align: -0.1em; }
-.link-mark svg { inline-size: 14px; block-size: 14px; }
+.link-mark { display: inline-flex; margin-inline-start: 0.35em; color: var(--ink-2); vertical-align: middle; }
+/* Sized from its words, 14 px at the least: beside a lead title a fixed 14 px arrow read as a speck under the line
+   (Olga, 11.12.2026). Centred on the x-height, where an arrow sits beside a word. */
+.link-mark svg { inline-size: max(14px, 0.6em); block-size: max(14px, 0.6em); }
 /* Under the pointer each mark steps the way it points and springs back: src/lib/boop.ts. */
+/* The arrow on a card is theme A's sign (themes.css); elsewhere a card keeps its word mark. */
+.card__go { display: none; }
 .faq__tail { white-space: nowrap; }
 .section__aside { font-family: var(--font-text); font-size: var(--small-size); font-weight: 400; letter-spacing: 0; }
 

@@ -194,6 +194,11 @@
    (title, statement with its source, the ways in) do not stand at one distance and read as one block (Olga,
    11.12.2026: crowded on a phone). */
 [data-direction="a"] .hero__actions { margin-block-start: calc(var(--space-4) - var(--space-3)); }
+/* On a phone the two buttons stand full width, a heavy block under a statement of six lines: 48 before them, the
+   next step of the scale, so they read as the way on and not as the statement's last lines (Olga, 11.12.2026). */
+@media (max-width: 33.99rem) {
+  [data-direction="a"] .hero__actions { margin-block-start: calc(var(--space-5) - var(--space-3)); }
+}
 [data-direction="a"] .hero__text > .kicker { margin-block-end: calc(var(--space-1) - var(--space-3)); }
 /* A phone stacks the two buttons: full width, the main one first, 12 px apart (8 px is a gap for a row; in a
    column the two 44 px buttons ran together, Olga, 11.12.2026). */
@@ -373,113 +378,178 @@
 [data-direction="a"] .card--chapter { background: var(--surface); border: 0; }
 [data-direction="a"] .card--chapter .card__plate { background: var(--ice); }
 [data-direction="a"] .card--chapter .card__title { font-size: var(--lead-size); line-height: var(--lead-leading); }
+/* The parts as cards (Jakub Krehel's Interfaces issues; Olga, 11.12.2026): a white card in a thin outer ring, the
+   pill on the left, a small drawing of what the part found in the middle, the title at the foot with the arrow
+   every link on the page carries. One height for all, the title inside: titles of one line and of three leave no
+   holes in the grid. The ring is two outer shadows, so it takes no room in the layout; the list keeps 5 px of
+   padding for it. */
 [data-direction="a"] .chapter-list {
   columns: auto;
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(min(100%, 15rem), 1fr));
-  gap: var(--space-2);
+  gap: var(--space-3);
   margin-block-start: var(--space-2);
+  padding: 5px;
 }
-/* The parts not built are a contents list: number and title only, no picture (Olga, 11.12.2026: a relief drawn
-   from a number told nothing and took half of every tile). The built chapter keeps its chart below. */
 [data-direction="a"] .chapter-list li {
   grid-template-columns: minmax(0, 1fr);
-  grid-template-rows: auto auto 1fr;
-  align-content: start;
-  gap: var(--space-2);
-  padding: var(--space-2) var(--space-1) var(--space-3);
+  grid-template-rows: auto minmax(0, 1fr) auto;
+  align-content: stretch;
+  gap: var(--space-1);
+  aspect-ratio: 1 / 1.05;
+  padding: var(--space-2);
   border: 0;
   border-radius: var(--radius-l);
-  background: var(--surface);
+  background: var(--sheet);
+  /* Quiet as Jakub's: both lines and the band between them barely darker than the page (Olga, 11.12.2026: two
+     grey lines and a grey band read heavy and caught the eye). */
+  box-shadow: inset 0 0 0 1px color-mix(in oklab, var(--ink) 8%, transparent), 0 0 0 4px color-mix(in oklab, var(--ink) 1.5%, var(--sheet)), 0 0 0 5px color-mix(in oklab, var(--ink) 6%, transparent);
 }
 [data-direction="a"] .chapter-list__art {
   position: relative;
   overflow: clip;
   aspect-ratio: 16 / 9;
-  border-radius: calc(var(--radius-l) - var(--space-1)); /* concentric with the tile: its radius less the 8 px around the plate */
+  border-radius: calc(var(--radius-l) - var(--space-1));
   background: var(--field-art);
 }
 [data-direction="a"] .chapter-list__number {
-  justify-self: start;
-  margin-inline: var(--space-1);
-  padding: 0 10px;
-  line-height: calc(var(--u) * 6 - 2px); /* 22 + its two 1 px borders = 24: the pill keeps the tile on the 4 px grid */
+  justify-self: end; /* top right, as Jakub's "Issue 21": the corner the [Open] word left (Olga, 11.12.2026) */
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 2px 2px 2px 10px;
+  line-height: 20px;
   border: 1px solid var(--line);
   border-radius: var(--radius-full);
   background: var(--sheet);
+  color: var(--ink-2);
 }
+[data-direction="a"] .chapter-list__number:not(:has(.chapter-list__n)) { padding-inline-end: 10px; } /* "Atlas": no number to hold */
+[data-direction="a"] .chapter-list__n { display: inline-grid; place-items: center; min-inline-size: 20px; padding-inline: 5px; border-radius: var(--radius-full); background: color-mix(in oklab, var(--ink) 6%, transparent); color: var(--ink); }
 [data-direction="a"] .chapter-list__link {
-  margin-inline: var(--space-1);
+  margin-inline: var(--u) calc(32px + var(--space-1)); /* the arrow's room at the foot's end */
   font-family: var(--font-display);
-  font-size: 1.375rem;
-  line-height: calc(var(--u) * 7);
+  font-size: 1.125rem;
+  line-height: calc(var(--u) * 6);
+  text-wrap: balance;
+  transition: color var(--dur-hover) var(--ease-out);
 }
-/* The built chapter: a full row, its chart on the left on an icy plate, what it covers under the title. */
+/* The way in: a round 32 px button with the arrow at the card's foot, beside the title (Jakub's chevron button).
+   A glyph after the words was a speck at this size (Olga, 11.12.2026). The whole card is the target; the button
+   says so; the arrow springs on (boop.ts). */
+[data-direction="a"] :is(.chapter-list__go, .card__go) {
+  display: inline-grid;
+  place-items: center;
+  inline-size: 32px;
+  block-size: 32px;
+  border-radius: 50%;
+  background: color-mix(in oklab, var(--ink) 6%, transparent);
+  color: var(--ink);
+}
+[data-direction="a"] :is(.chapter-list__go, .card__go) svg { inline-size: 16px; block-size: 16px; }
+[data-direction="a"] .chapter-list__go { position: absolute; inset-block-end: var(--space-2); inset-inline-end: var(--space-2); }
+/* With a pointer the button is not there at rest, so thirteen cards carry no thirteen grey buttons; under the
+   pointer it comes 4 px along its arrow in 150 ms on its grey ground, and the arrow nudges right on a soft spring
+   (boop.ts, "nudge"). From the keyboard it stands at once. A touch screen has no hover: there it is always shown
+   (Olga, 11.12.2026: hidden at rest, as Jakub has it, is cleaner; grey keeps to the site; the springy push was
+   too much in so small a button). */
+@media (hover: hover) and (pointer: fine) {
+  [data-direction="a"] :is(.chapter-list__go, .card__go) { opacity: 0; translate: -4px 0; transition: opacity 150ms var(--ease-out), translate 150ms var(--ease-out); }
+  [data-direction="a"] :is(.chapter-list li, .card):hover :is(.chapter-list__go, .card__go) { opacity: 1; translate: 0 0; }
+  [data-direction="a"] :is(.chapter-list li, .card):has(:focus-visible) :is(.chapter-list__go, .card__go) { opacity: 1; translate: 0 0; transition: none; }
+}
+@media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: reduce) {
+  [data-direction="a"] :is(.chapter-list__go, .card__go) { translate: none; }
+}
+/* The drawing: grey strokes, one blue accent, the figures in the text face (ChapterSketch.astro). */
+[data-direction="a"] .chapter-list__sketch { display: grid; place-items: center; min-block-size: 0; color: var(--ink-2); }
+[data-direction="a"] .sketch { inline-size: min(100%, 14rem); block-size: auto; max-block-size: 100%; }
+[data-direction="a"] .sketch text { fill: var(--ink-2); stroke: none; font: 400 11px/1 var(--font-text); }
+[data-direction="a"] .sketch .sketch__faint { stroke: color-mix(in oklab, var(--ink) 16%, transparent); }
+[data-direction="a"] .sketch .sketch__accent { stroke: var(--glacier-600); }
+[data-direction="a"] .sketch .sketch__bold { stroke-width: 2; }
+[data-direction="a"] .sketch .sketch__fill { fill: var(--glacier-600); }
+[data-direction="a"] .sketch .sketch__soft { fill: color-mix(in oklab, var(--glacier-600) 25%, transparent); }
+[data-direction="a"] .sketch text.sketch__accent-text { fill: var(--glacier-600); font-weight: 500; }
+/* The built chapter: a full row in the same card, its chart on the left on an icy plate, what it covers under the
+   title. */
+[data-direction="a"] .chapter-list li.chapter-list__lead { aspect-ratio: auto; grid-template-rows: auto auto auto 1fr; padding: var(--space-1) var(--space-1) var(--space-3); }
 [data-direction="a"] .chapter-list__art--chart { display: grid; place-items: center; padding: var(--space-2); }
 [data-direction="a"] .chapter-list__art--chart svg { position: static; inline-size: min(88%, 26rem); block-size: auto; }
 /* The chart in the two blues of the reliefs beside it (Olga, 11.12.2026: ink on one tile, blue on the rest).
    Its lines are data, so they take the deeper chart blue (4.0:1); the dot is the field blue. */
 [data-direction="a"] .chapter-list__art--chart { color: var(--chart-bar); }
 [data-direction="a"] .chapter-list__art--chart .diagram-accent { fill: var(--field); }
+[data-direction="a"] .chapter-list__lead :is(.chapter-list__number, .chapter-list__link, .chapter-list__about) { margin-inline: var(--space-1); }
 [data-direction="a"] .chapter-list__about { margin: 0 var(--space-1); color: var(--ink-2); font-size: var(--small-size); line-height: var(--small-leading); max-inline-size: 46ch; }
-[data-direction="a"] .chapter-list li:not(.chapter-list__lead) .chapter-list__link { font-size: 1.25rem; line-height: calc(var(--u) * 7); }
 @media (min-width: 48rem) {
   [data-direction="a"] .chapter-list li.chapter-list__lead {
     grid-column: 1 / -1;
-    padding: 0 var(--space-3) 0 0;
-    overflow: clip; /* the picture runs to the tile's edges, its outer corners are the tile's (co2.is picture tiles;
-                       Olga, 11.12.2026: an 8 px grey ring around it read as a frame) */
+    padding: var(--space-1) var(--space-2) var(--space-2) var(--space-1); /* 16 on the right and at the foot, as every card's pill and arrow */
     grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
-    grid-template-rows: auto auto 1fr;
+    grid-template-rows: auto minmax(0, 1fr) auto auto;
     column-gap: var(--space-3);
   }
-  [data-direction="a"] .chapter-list__lead .chapter-list__art { grid-row: 1 / span 3; aspect-ratio: auto; min-block-size: 16rem; border-radius: 0; }
+  /* The title and what it covers at the card's foot, beside the arrow, as on the small cards (Olga, 11.12.2026). */
+  [data-direction="a"] .chapter-list__lead .chapter-list__art { grid-row: 1 / -1; aspect-ratio: auto; min-block-size: 16rem; }
+  [data-direction="a"] .chapter-list__lead .chapter-list__link { grid-row: 3; margin-inline-end: calc(32px + var(--space-2)); }
+  [data-direction="a"] .chapter-list__lead .chapter-list__about { grid-row: 4; }
   [data-direction="a"] .chapter-list__lead :is(.chapter-list__number, .chapter-list__link, .chapter-list__about) { grid-column: 2; margin-inline: 0; }
-  [data-direction="a"] .chapter-list__lead .chapter-list__number { margin-block-start: var(--space-3); }
-  [data-direction="a"] .chapter-list__lead .chapter-list__about { margin-block-end: var(--space-3); }
+  [data-direction="a"] .chapter-list__lead .chapter-list__number { justify-self: end; margin-block-start: var(--space-1); } /* top right, as on every card */
+  [data-direction="a"] .chapter-list__lead .chapter-list__about { margin-block: var(--space-1) 0; margin-inline-end: calc(32px + var(--space-2)); }
   [data-direction="a"] .chapter-list__lead .chapter-list__link { font-size: var(--lead-size); line-height: var(--lead-leading); }
-  /* The mark stands on its tile's own margins: 24 px here, where the text keeps 24 from the edges (Olga,
-     11.12.2026: at 16 it sat apart from the pill and the text beside it). */
-  [data-direction="a"] .chapter-list__lead .chapter-list__state { inset-block-start: var(--space-3); inset-inline-end: var(--space-3); }
 }
-/* Phone: the chapters stay tiles, all of them in view, none hidden behind "show more" (chapters are the way into
-   a report), but compact: number and title only, no description and no [Open] mark, 16 px inside and 8 px apart
-   (Olga, 11.12.2026: rows under hairlines read as another page; tiles, but smaller). A tile is 16 + 24 + 8 + 28 per
-   line of title + 16, on the 4 px grid. The built chapter keeps its full tile and chart above them. */
+/* Narrower than the two-column lead: the lead card has no arrow button. Under its text it stuck to the last line of
+   the description and read as glued on (Olga, 11.12.2026); the chart card is plainly one target. The rows below
+   keep theirs, centred on the row as a list's chevron. */
+@media (max-width: 47.99rem) {
+  [data-direction="a"] .chapter-list__lead .chapter-list__go { display: none; }
+}
+/* Phone: a row per part, the drawing as a small square on the left, the pill and the title beside it: thirteen
+   cards a screen high each would make the chapters a long walk (Olga, 11.12.2026). The figures leave the small
+   drawing, too small to read there; the title says the subject. */
 @media (max-width: 39.99rem) {
-  [data-direction="a"] .chapter-list { gap: var(--space-1); }
-  [data-direction="a"] .chapter-list li:not(.chapter-list__lead) { grid-template-rows: auto auto; gap: var(--space-1); padding: var(--space-2) var(--space-1); }
-  [data-direction="a"] .chapter-list li:not(.chapter-list__lead) :is(.chapter-list__about, .chapter-list__state) { display: none; }
-  [data-direction="a"] .chapter-list li.chapter-list__lead { margin-block-end: var(--space-1); }
-  /* The report's documents the same way: the tile without its description, 16 px inside, 8 px apart. */
+  [data-direction="a"] .chapter-list { gap: var(--space-2); }
+  [data-direction="a"] .chapter-list li:not(.chapter-list__lead) {
+    aspect-ratio: auto;
+    min-block-size: 104px; /* titles of one line and of two come out one height (Olga's screenshot, 11.12.2026) */
+    grid-template-columns: 80px minmax(0, 1fr);
+    grid-template-rows: 1fr auto auto 1fr;
+    column-gap: var(--space-2);
+    row-gap: var(--u);
+    padding: var(--space-1);
+  }
+  /* The drawing's square takes the row's whole height, its drawing centred: pinned to the top it left a hole under
+     it in every row of two or three lines. */
+  [data-direction="a"] .chapter-list li:not(.chapter-list__lead) .chapter-list__sketch { grid-column: 1; grid-row: 1 / -1; align-self: stretch; padding: var(--u); border-radius: calc(var(--radius-l) - var(--space-1)); background: var(--surface); }
+  [data-direction="a"] .chapter-list li:not(.chapter-list__lead) .chapter-list__sketch text { display: none; }
+  [data-direction="a"] .chapter-list li:not(.chapter-list__lead) .chapter-list__number { grid-column: 2; grid-row: 2; justify-self: start; }
+  [data-direction="a"] .chapter-list li:not(.chapter-list__lead) .chapter-list__go { inset-block: 0; inset-inline-end: var(--space-2); margin-block: auto; }
+  [data-direction="a"] .chapter-list li:not(.chapter-list__lead) .chapter-list__link { grid-column: 2; grid-row: 3; font-size: 1rem; line-height: calc(var(--u) * 6); }
+  /* The report's documents: the tile without its description, 16 px inside, 8 px apart. */
   [data-direction="a"] .card-grid--documents { gap: var(--space-1); }
   [data-direction="a"] .card--download { padding: calc(var(--space-2) - 1px); } /* less its 1 px border: 104 px, on the grid */
   [data-direction="a"] .card--download .card__about { display: none; }
+  /* The arrow button centred on the card's right, as on the chapter rows (Olga, 11.12.2026: on the top line it sat
+     apart from the row it opens); the text keeps clear of it. */
+  [data-direction="a"] .card--download { padding-inline-end: calc(var(--space-2) + 32px + var(--space-1)); }
+  [data-direction="a"] .card--download .card__go { position: absolute; inset-block: 0; inset-inline-end: var(--space-2); margin-block: auto; }
 }
-
-/* Wider than a phone, a description keeps to three lines, so the tiles of a grid come out one height and no tile
-   carries an empty foot (Rauno's denser cards, field-notes #2: fewer lines, the same facts). The whole text is on
-   the chapter's page, where the tile leads (Olga, 11.12.2026). */
-@media (min-width: 40rem) {
-  /* The prefixed clamp only, and a height of three lines as a guard: a browser that reads the standard line-clamp
-     put the ellipsis on the third line and still showed the fourth (Olga's screenshot, 11.12.2026). */
-  [data-direction="a"] .chapter-list li:not(.chapter-list__lead) .chapter-list__about { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 3; max-block-size: 3lh; overflow: hidden; }
-}
-/* The tile's action, [Open] in its top corner on hover and keyboard focus, as every card on the page says its
-   action (Olga, 11.12.2026). Over the corner, so it moves nothing; never the only cue: the tile darkens too. */
-[data-direction="a"] .chapter-list__state {
-  position: absolute;
-  inset-block-start: var(--space-2);
-  inset-inline-end: var(--space-2);
-  color: var(--ink-2);
-  opacity: 0;
-  transition: opacity var(--dur-small-out) var(--ease-out);
-}
-[data-direction="a"] .chapter-list li:has(.chapter-list__link:focus-visible) .chapter-list__state { opacity: 1; transition: none; }
+/* Under the pointer the title and its arrow turn the blue, as every row and link on the page does; the arrow
+   springs on (boop.ts). The card itself stays white. */
 @media (hover: hover) and (pointer: fine) {
-  [data-direction="a"] .chapter-list li:hover { background: var(--surface-hover); }
-  [data-direction="a"] .chapter-list li:hover .chapter-list__state { opacity: 1; transition-duration: var(--dur-small); }
-  [data-direction="a"] .chapter-list li:hover .chapter-list__link { color: var(--ink); } /* the tile darkens; a title of four lines underlined read heavy (Olga, 11.12.2026) */
+  /* The card answers as a whole: its outer line darkens, so a pointer anywhere on a large card shows the card is the
+     target, not only its title (Olga, 11.12.2026). */
+  [data-direction="a"] .chapter-list li { transition: box-shadow var(--dur-hover) var(--ease-out); }
+  [data-direction="a"] .chapter-list li:hover { background: var(--sheet); box-shadow: inset 0 0 0 1px color-mix(in oklab, var(--ink) 14%, transparent), 0 0 0 4px color-mix(in oklab, var(--ink) 3%, var(--sheet)), 0 0 0 5px color-mix(in oklab, var(--ink) 12%, transparent); }
+  [data-direction="a"] .chapter-list li:hover .chapter-list__link { color: var(--ink-hover); }
+}
+/* Cards of statements and files say their action by the same arrow, not a word in brackets: one sign for every
+   link in this theme (Olga, 11.12.2026). Themes B and C keep their marks for now. */
+[data-direction="a"] .card__state { display: none; }
+[data-direction="a"] .card__go { margin-inline-start: auto; }
+@media (hover: hover) and (pointer: fine) {
+  [data-direction="a"] .card:hover .card__link { color: var(--ink-hover); }
 }
 
 /* The report's documents: three grey tiles side by side (co2.is navigation tiles), each with what
@@ -607,7 +677,7 @@
    fully round; a menu's small chevron stands before its word; the section being read is filled with the ink
    and white text, the only fill in the row (co2.is current category). Under the pointer a step darker.
    One kind of item for all, so none reads as chosen by accident (Olga, 11.12.2026). */
-[data-direction="a"] :is(.header-menu__button, .lang-menu__button) {
+[data-direction="a"] :is(.header-menu__button, .lang-menu__button, .feedback__button) {
   min-block-size: 40px;
   padding: 0 var(--space-2);
   border: 0;
@@ -628,10 +698,10 @@
 }
 /* Under a finger the capsules keep the project's 44 px (a11y.md §1); 40 is a desktop row. */
 @media (pointer: coarse), (max-width: 63.99rem) {
-  [data-direction="a"] :is(.header-menu__button, .lang-menu__button) { min-block-size: 44px; }
+  [data-direction="a"] :is(.header-menu__button, .lang-menu__button, .feedback__button) { min-block-size: 44px; }
 }
 @media (hover: hover) and (pointer: fine) {
-  [data-direction="a"] :is(.header-menu__button, .lang-menu__button):hover { background: var(--tint-hover); color: var(--ink); }
+  [data-direction="a"] :is(.header-menu__button, .lang-menu__button, .feedback__button):hover { background: var(--tint-hover); color: var(--ink); }
 }
 [data-direction="a"] :is(.header-menu__button:has(+ .header-menu__list:popover-open), .lang-menu__button:has(+ .lang-menu:popover-open)) { background: var(--tint-hover); }
 /* One rule for every mark in the header: after the word, it says what will happen: the chevron opens a menu here,

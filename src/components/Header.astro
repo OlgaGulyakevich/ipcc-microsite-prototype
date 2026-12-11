@@ -2,6 +2,7 @@
 import LangMenu from "./LangMenu.astro";
 import HeaderMenu from "./HeaderMenu.astro";
 import MobileMenu from "./MobileMenu.astro";
+import Feedback from "./Feedback.astro";
 import { t, type Lang } from "../lib/i18n.ts";
 import type { ResourceGroup } from "../content/schemas.ts";
 
@@ -15,9 +16,11 @@ type Props = {
   alternates: Alternate[];
   /** The report's ways in on its own site, for the Resources menu. */
   resources?: Link[];
+  /** Names the page in the feedback note. */
+  pageTitle: string;
 };
 
-const { lang, homeHref, homeLabel, alternates, resources = [] } = Astro.props;
+const { lang, homeHref, homeLabel, alternates, resources = [], pageTitle } = Astro.props;
 const l = t(lang);
 /** The logo's words: part of the mark, so the same in every language (Olga, 11.12.2026). */
 const SITE_NAME = "Climate report";
@@ -54,10 +57,13 @@ const SITE_NAME = "Climate report";
   </a>
   <div class="site-header__actions">
     {resources.length > 0 && <HeaderMenu name="resources" label={l.menuResources} items={resources} groupLabels={l.resourceGroups} />}
+    {/* Feedback beside the resources: a capsule that opens in place, as the menus do, and grows into a card with
+        the field. The language stays at the edge, where a reader looks for it. */}
+    <Feedback lang={lang} pageTitle={pageTitle} place="header" />
     {/* The language last, at the edge: it changes the whole page, and that is where a reader looks for it. */}
     {alternates.length > 1 && <LangMenu lang={lang} alternates={alternates} />}
     {/* A phone: one burger at the edge holds it all, the language first (MobileMenu). */}
-    <MobileMenu lang={lang} alternates={alternates} items={resources} />
+    <MobileMenu lang={lang} alternates={alternates} items={resources} pageTitle={pageTitle} />
   </div>
 </header>
 

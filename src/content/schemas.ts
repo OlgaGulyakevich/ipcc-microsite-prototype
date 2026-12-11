@@ -83,6 +83,10 @@ const slidesDownload = z.object({
 export const downloadSchema = z.discriminatedUnion("kind", [pdfDownload, figuresDownload, slidesDownload]);
 export type Download = z.infer<typeof downloadSchema>;
 
+/** The tile drawings a part can carry (ChapterSketch.astro). */
+export const SKETCHES = ["decades", "attribution", "scenarios", "airborne", "forcers", "energy", "rain", "sealevel", "regional", "extremes", "risk", "atlas"] as const;
+export type SketchKind = (typeof SKETCHES)[number];
+
 export const reportSchema = z.object({
   code: z.string().regex(/^[a-z0-9-]+$/),
   direction: directionSchema,
@@ -117,6 +121,10 @@ export const reportSchema = z.object({
             title: z.string().min(3),
             /** What the part covers, one sentence from the report's own page. */
             about: z.string().min(20).optional(),
+            /** A small drawing of what the part found, for its tile (theme A): which drawing, and the figures it
+             *  prints. A figure is the report's own, from the chapter's Executive Summary, never made up; a drawing
+             *  without figures shows the subject only. */
+            sketch: z.object({ kind: z.enum(SKETCHES), labels: z.array(z.string()).default([]) }).optional(),
           }),
         )
         .default([]),

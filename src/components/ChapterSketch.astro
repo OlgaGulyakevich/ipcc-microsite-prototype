@@ -1,0 +1,118 @@
+---
+/**
+ * A small drawing of what a chapter found, for its tile in theme A (Jakub Krehel's Interfaces: each issue's card
+ * shows a piece of the issue itself, grey strokes and one blue accent). Ours, drawn for the report: the figures it
+ * prints are the report's own, from the chapter's Executive Summary (passed in `labels`, checked on ipcc.ch);
+ * a drawing without figures shows the subject only. Decorative: the title beside it names the chapter.
+ */
+import type { SketchKind } from "../content/schemas.ts";
+
+type Props = { kind: SketchKind; labels?: readonly string[] };
+const { kind, labels = [] } = Astro.props;
+const [a = "", b = "", c = ""] = labels;
+---
+
+<svg class="sketch" viewBox="0 0 200 140" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+  {kind === "decades" && (
+    <>
+      <path class="sketch__faint" d="M20 112h160" />
+      {[0, 1, 2, 3].map((i) => <rect class={i === 3 ? "sketch__accent sketch__fill" : undefined} x={40 + i * 34} y={96 - i * 20} width="22" height={16 + i * 20} rx="4" />)}
+      {["1980s", "1990s", "2000s", "2010s"].map((t, i) => <text x={51 + i * 34} y="130" text-anchor="middle">{t}</text>)}
+    </>
+  )}
+  {kind === "attribution" && (
+    <>
+      <path class="sketch__faint" d="M24 104h152" />
+      <path class="sketch__faint" stroke-dasharray="3 5" d="M24 100c40 0 80 2 152-2" />
+      <path class="sketch__accent sketch__bold" d="M24 100c30 0 50-2 70-4s40-4 52-26 18-40 30-44" />
+      {a && <text class="sketch__accent-text" x="176" y="18" text-anchor="end">{a}</text>}
+    </>
+  )}
+  {kind === "scenarios" && (
+    <>
+      <path d="M24 96h56" />
+      <path class="sketch__accent sketch__bold" d="M80 96c30-6 60-30 96-70" />
+      <path d="M80 96c34-4 66-14 96-26" />
+      <path d="M80 96c36 0 66-2 96-8" />
+      {a && <text class="sketch__accent-text" x="176" y="18" text-anchor="end">{a}</text>}
+      {b && <text x="176" y="106" text-anchor="end">{b}</text>}
+    </>
+  )}
+  {kind === "airborne" && (
+    <>
+      <path class="sketch__faint" d="M20 112h160" />
+      <path d="M100 112V70" />
+      <path class="sketch__accent sketch__bold" d="M100 70V28m-6 8 6-8 6 8" />
+      <path d="M100 74c-14 12-30 22-52 30m4-8-4 8 9 1" />
+      <path d="M100 74c14 12 30 22 52 30m-4-8 4 8-9 1" />
+      {a && <text class="sketch__accent-text" x="112" y="40">{a}</text>}
+    </>
+  )}
+  {kind === "forcers" && (
+    <>
+      <path class="sketch__faint" d="M20 70h160" />
+      <path class="sketch__accent sketch__bold" d="M70 62V26m-7 8 7-8 7 8" />
+      <path d="M130 78v36m-7-8 7 8 7-8" />
+      {[[58, 96], [76, 104], [66, 116]].map(([x, y]) => <circle cx={x} cy={y} r="3" />)}
+      {[[122, 34], [138, 26], [146, 44]].map(([x, y]) => <circle cx={x} cy={y} r="3" />)}
+    </>
+  )}
+  {kind === "energy" && (
+    <>
+      <circle cx="46" cy="38" r="14" />
+      <path d="M64 50l30 22m-10-1 10 1-2-9" />
+      <path d="M74 36l30 22m-10-1 10 1-2-9" />
+      <path class="sketch__faint" d="M20 112c40-22 120-22 160 0" />
+      <path class="sketch__accent sketch__bold" d="M140 92c6-20 16-34 30-46m-9 1 9-1-1 9" />
+    </>
+  )}
+  {kind === "rain" && (
+    <>
+      <path d="M66 52a20 20 0 0 1 38-9 16 16 0 0 1 31 7 13 13 0 0 1-2 27H70a12 12 0 0 1-4-25z" />
+      {[0, 1, 2, 3, 4].map((i) => <path class={i === 4 ? "sketch__accent" : undefined} d={`M${78 + i * 12} 86l-5 12`} />)}
+      {a && <text class="sketch__accent-text" x="100" y="122" text-anchor="middle">{a}</text>}
+    </>
+  )}
+  {kind === "sealevel" && (
+    <>
+      <path d="M44 20v94" />
+      {[0, 1, 2, 3, 4, 5].map((i) => <path d={`M44 ${112 - i * 18}h${i % 2 ? 6 : 10}`} />)}
+      <path class="sketch__faint" stroke-dasharray="3 5" d="M56 96c12-5 22-5 34 0s22 5 34 0 22-5 34 0" />
+      <path class="sketch__accent sketch__bold" d="M56 68c12-5 22-5 34 0s22 5 34 0 22-5 34 0" />
+      {a && <text class="sketch__accent-text" x="158" y="56" text-anchor="end">{a}</text>}
+      {b && <text x="60" y="110">{b}</text>}
+      {c && <text x="60" y="56">{c}</text>}
+    </>
+  )}
+  {kind === "regional" && (
+    <>
+      <circle cx="66" cy="70" r="38" />
+      <path class="sketch__faint" d="M28 70h76M66 32c14 14 14 62 0 76M66 32c-14 14-14 62 0 76" />
+      <rect class="sketch__accent" x="74" y="48" width="16" height="14" rx="3" />
+      <path class="sketch__faint" d="M90 52l38-14M90 62l38 30" />
+      <rect class="sketch__accent sketch__bold" x="128" y="32" width="46" height="62" rx="6" />
+    </>
+  )}
+  {kind === "extremes" && (
+    <>
+      <path class="sketch__faint" d="M20 112h160" />
+      <path d="M20 92c14 0 18-4 26 0s12-28 18-28 10 32 18 28 16-2 24-4 10-50 18-50 10 52 18 50 18 4 38 4" />
+      <path class="sketch__accent sketch__bold" d="M118 38c4 0 8 26 10 50" />
+    </>
+  )}
+  {kind === "risk" && (
+    <>
+      {[0, 1, 2].map((r) => [0, 1, 2, 3].map((col) => {
+        const hot = (r === 1 && col === 2) || (r === 2 && col === 3);
+        return <rect class={hot ? "sketch__accent sketch__fill" : undefined} x={44 + col * 30} y={26 + r * 30} width="24" height="24" rx="5" />;
+      }))}
+    </>
+  )}
+  {kind === "atlas" && (
+    <>
+      <circle cx="100" cy="68" r="46" />
+      <path class="sketch__faint" d="M54 68h92M100 22c18 18 18 74 0 92M100 22c-18 18-18 74 0 92M62 46h76M62 90h76" />
+      <path class="sketch__accent sketch__soft" d="M104 42c10 2 18 8 16 18s-12 10-18 6-8-20 2-24z" />
+    </>
+  )}
+</svg>

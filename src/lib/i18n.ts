@@ -70,6 +70,9 @@ const en = {
   resourceGroups: { read: "Read", explore: "Explore", media: "Media" },
   feedback: "Feedback",
   feedbackNewTab: "opens GitHub in a new tab",
+  feedbackPrompt: "What is unclear or missing on this page?",
+  feedbackSend: "Send",
+  feedbackThanks: "Thank you for your feedback.",
 };
 
 export type Labels = typeof en;
@@ -83,6 +86,9 @@ const fr: Labels = {
   resourceGroups: { read: "Lire", explore: "Explorer", media: "Médias" },
   feedback: "Avis",
   feedbackNewTab: "ouvre GitHub dans un nouvel onglet",
+  feedbackPrompt: "Qu’est-ce qui manque ou n’est pas clair sur cette page ?",
+  feedbackSend: "Envoyer",
+  feedbackThanks: "Merci pour votre retour.",
   skip: "Aller au contenu",
   headline: "Messages clés",
   downloads: "Téléchargements",
@@ -129,6 +135,9 @@ const ru: Labels = {
   resourceGroups: { read: "Читать", explore: "Исследовать", media: "Медиа" },
   feedback: "Отзыв",
   feedbackNewTab: "откроет GitHub в новой вкладке",
+  feedbackPrompt: "Что на этой странице непонятно или чего не хватает?",
+  feedbackSend: "Отправить",
+  feedbackThanks: "Спасибо за отзыв.",
   skip: "Перейти к содержанию",
   headline: "Главные выводы",
   downloads: "Файлы",

@@ -6,6 +6,7 @@ import Cover from "../../../components/Cover.astro";
 import Diagram from "../../../components/Diagram.astro";
 import Video from "../../../components/Video.astro";
 import Confidence from "../../../components/Confidence.astro";
+import ChapterSketch from "../../../components/ChapterSketch.astro";
 import Icon from "../../../components/Icon.astro";
 import { withoutTrailingConfidence } from "../../../lib/confidence.ts";
 import { formatBytes, formatPages, t, type Lang } from "../../../lib/i18n.ts";
@@ -205,20 +206,26 @@ const pageTitle = `${title}: ${r.kicker} (prototype)`;
                 {tiles && chapters.map((c) => (
                   <li class="chapter-list__lead" data-press="surface">
                     <span class="chapter-list__art chapter-list__art--chart"><Diagram kind={c.data.diagram} /></span>
-                    <span class="chapter-list__number">Chapter {c.data.number}</span>
-                    <span class="chapter-list__state label" aria-hidden="true">{l.markOpen}</span>
+                    <span class="chapter-list__number">Chapter <span class="chapter-list__n">{c.data.number}</span></span>
                     <a class="chapter-list__link" href={fromHere(chapterHref("en", r.code, chapterSlug(c)))} hreflang={lang === "en" ? undefined : "en"}>{c.data.title}</a>
+                    <span class="chapter-list__go" aria-hidden="true"><Icon name="arrow" /></span>
                     {c.data.description && <p class="chapter-list__about">{c.data.description}</p>}
                   </li>
                 ))}
+                {/* Theme A: a card per part, as Jakub Krehel's Interfaces issues: the pill on the left, a small drawing of
+                    what the part found in the middle (its figures from the chapter's Executive Summary), the title at
+                    the foot with the arrow every row on the page carries. The title sits inside the card, so titles of
+                    one line and of three leave no holes in the grid (Olga, 11.12.2026). Other themes: rows. */}
                 {outline.chapters.map((c) => (
                   <li data-press={tiles ? "surface" : undefined}>
-                    <span class="chapter-list__number">{tiles ? c.kicker : c.mark}</span>
-                    {tiles && <span class="chapter-list__state label" aria-hidden="true">{l.markOpen}</span>}
+                    {tiles ? (
+                      <span class="chapter-list__number">{c.number ? <>Chapter <span class="chapter-list__n">{c.number}</span></> : c.kicker}</span>
+                    ) : (
+                      <span class="chapter-list__number">{c.mark}</span>
+                    )}
+                    {tiles && c.sketch && <span class="chapter-list__sketch"><ChapterSketch kind={c.sketch.kind} labels={c.sketch.labels} /></span>}
                     <a class="chapter-list__link" href={fromHere(partHref(r.code, c.slug))} hreflang={lang === "en" ? undefined : "en"}>{c.title}</a>
-                    {/* What the part covers, from the report's own page: a tile with a title alone read as an empty
-                        box (Olga, 11.12.2026). Theme A only, where the parts are tiles. */}
-                    {tiles && c.about && <p class="chapter-list__about">{c.about}</p>}
+                    {tiles && <span class="chapter-list__go" aria-hidden="true"><Icon name="arrow" /></span>}
                   </li>
                 ))}
               </ol>}
