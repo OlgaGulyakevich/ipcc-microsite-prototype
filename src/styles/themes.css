@@ -350,14 +350,12 @@
   padding-block: var(--section-gap); /* the band's heading stands as far from its edge as every section's from the one before: 96 against 80 on a phone broke the rhythm (Olga, 11.12.2026) */
   color: var(--ink);
   background: var(--sheet);
-  border-image: conic-gradient(var(--sheet) 0 0) fill 0 / 0 / 0 100vmax;
 }
 /* The band is a large rounded card, not a strip to the window's edges: one family with the tiles, and a softer
    change of ground than a straight cut (Olga, 11.12.2026; a fade from white was tried and left: white into near
    black passes a muddy grey). 48 px inside and 24 out past the column on a wide screen; on a phone 8 px from the
    screen's edges, so the text keeps its width. */
 [data-direction="a"] .report__statements {
-  border-image: none;
   border-radius: calc(var(--radius-l) + var(--space-1));
   /* On the column's edges, with the hero's picture, the header and the chapter cards: it ran 24 px past them on each
      side and read wider than the page (Olga, 11.12.2026). The cards keep their place, 24 px inside it. */
@@ -766,6 +764,10 @@
      12 on the globe's. */
   [data-direction="a"] :is(.header-menu__button, .lang-menu__button) { padding-inline-end: calc(var(--space-2) - 6px); }
   [data-direction="a"] .lang-menu__button { padding-inline-start: calc(var(--space-2) - 4px); }
+  /* The word's side wants a little more: an upright capital at the edge reads closer than its ink says, a light chevron
+     at the other edge reads further, so equal room by the ink still looked tight on the left (Olga, 12.12.2026; 16 / 18
+     / 20 side by side, 18 kept). English has a mark on both sides and balances by itself. */
+  [data-direction="a"] .header-menu__button { padding-inline-start: calc(var(--space-2) + 2px); }
 }
 /* Two kinds of capsule, two groups: the ways out (resources, feedback), then the language. A wider gap before the
    language (8 + 16 px) parts them without a rule or a frame (Olga, 11.12.2026). */

@@ -6,7 +6,7 @@
  * boop-icons.md` (our code, after the React Spring model).
  *
  * Every mark does what it names: an arrow forward steps forward, an arrow out steps out, a chevron dips, the globe
- * turns, the logo's three lines run as a wave. Written straight to the element's `translate` / `rotate`, not
+ * turns. The logo does not move: it leads home and is no action. Written straight to the element's `translate` / `rotate`, not
  * through a custom property. From the keyboard nothing moves (`pointerenter` does not fire on Tab), a touch does not
  * boop (no hover there; the press answers), and under reduced motion the push is skipped: the hover's colour answers.
  */
@@ -56,10 +56,10 @@ const setTarget = (spring: Spring, target: number): void => {
   if (lastTime === null) requestAnimationFrame(tick);
 };
 
-type Kind = "forward" | "nudge" | "down" | "turn" | "wave";
+type Kind = "forward" | "nudge" | "down" | "turn";
 
 /** How each kind of mark moves at the push's full height (t = 1); t overshoots past 1 and under 0 on the spring. */
-const MOVES: Record<Exclude<Kind, "wave">, { config: SpringConfig; apply: (el: HTMLElement | SVGElement, t: number) => void }> = {
+const MOVES: Record<Kind, { config: SpringConfig; apply: (el: HTMLElement | SVGElement, t: number) => void }> = {
   forward: { config: SPRINGY, apply: (el, t) => { el.style.translate = `${3 * t}px 0`; } },
   // A soft push for the arrow in a card's round button: 2 px on the light spring, nearly no overshoot (Olga,
   // 11.12.2026: the springy push was too much in a 32 px button).
@@ -78,7 +78,6 @@ const MARKS: [selector: string, kind: Kind][] = [
   [":is(.header-menu__chevron, .lang-menu__chevron)", "down"],
   [".hero__to-list svg", "down"],
   [".lang-menu__button > svg", "turn"],
-  [".site-header__mark path", "wave"],
 ];
 
 type Part = { spring: Spring; delay: number };
@@ -109,14 +108,8 @@ export const mountBoops = (): void => {
       const trigger = el.closest("a, button, summary, [data-press]"); // a card whose link covers it answers as a whole
       if (!trigger) return;
       const parts = byTrigger.get(trigger) ?? [];
-      if (kind === "wave") {
-        // The logo's lines one after another, 40 ms apart, each 2 px along: a wave across the mark.
-        const spring: Spring = { value: 0, velocity: 0, target: 0, config: SPRINGY, onChange: (t) => { el.style.translate = `${2 * t}px 0`; } };
-        parts.push({ spring, delay: parts.length * 40 });
-      } else {
-        const { config, apply } = MOVES[kind];
-        parts.push({ spring: { value: 0, velocity: 0, target: 0, config, onChange: (t) => apply(el, t) }, delay: 0 });
-      }
+      const { config, apply } = MOVES[kind];
+      parts.push({ spring: { value: 0, velocity: 0, target: 0, config, onChange: (t) => apply(el, t) }, delay: 0 });
       byTrigger.set(trigger, parts);
     });
   });

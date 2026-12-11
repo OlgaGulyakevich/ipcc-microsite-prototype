@@ -201,7 +201,7 @@ main { view-transition-name: page-main; }
 }
 /* No underline on the logo: under the pointer its lines run as a wave (boop.ts). */
 .site-header__brand { min-inline-size: 0; }
-/* The mark: a 32 px plate of the theme's picture ground, the lines cut by its edge. */
+/* The mark: a 32 px plate of the theme's picture ground, two circles on it and their shared lens. */
 .site-header__mark {
   display: grid;
   flex: none;
@@ -213,7 +213,7 @@ main { view-transition-name: page-main; }
   box-shadow: inset 0 0 0 1px rgb(0 0 0 / 0.06);
 }
 .site-header__mark svg { inline-size: 100%; block-size: 100%; fill: none; stroke: var(--field, var(--accent)); stroke-linecap: round; }
-.site-header__mark .site-header__mark-accent { stroke: var(--glacier-700, var(--ink)); }
+.site-header__mark .site-header__mark-accent { stroke: none; fill: var(--glacier-700, var(--ink)); }
 /* The two names share one cell; the one not in use steps aside, 4 px and a 2 px blur, the new one coming in from
    below (a change of text, motion.md §8), 200 ms on the ease-out: one answer, nothing else moves. */
 .site-header__words { display: grid; min-inline-size: 0; }
