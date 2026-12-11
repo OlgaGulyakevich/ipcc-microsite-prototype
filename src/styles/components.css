@@ -798,7 +798,7 @@ em.calibrated { font-style: italic; }
    the start of the sentence, the term, its definition. */
 .lookup[data-open="true"] .lookup__text { opacity: 0; }
 .lookup[data-open="true"] .lookup__ghost { visibility: visible; opacity: 0.45; }
-.lookup[data-open="true"] .lookup__copy { visibility: visible; }
+.lookup[data-open="true"] .lookup__copy { visibility: visible; pointer-events: auto; } /* the term the reader sees is the button while open */
 .lookup__definition { color: var(--ink); }
 .lookup__definition > span { opacity: 0; animation: lookup-type 200ms var(--ease-out) forwards; }
 .lookup__definition .lookup__source { display: inline; color: var(--ink-2); font-size: var(--small-size); }

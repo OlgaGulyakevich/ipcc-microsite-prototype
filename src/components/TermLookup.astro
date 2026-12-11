@@ -43,6 +43,11 @@ const labels = { source: t(lang).source, back: t(lang).backToText };
   const close = (box: HTMLElement, mode: Mode): void => {
     const layer = box.querySelector(".lookup__layer");
     const from = box.offsetHeight;
+    const focusWasIn = layer?.contains(document.activeElement) ?? false;
+    const shownTerm = box.querySelector<HTMLElement>('.lookup__text .term[aria-expanded="true"]');
+    box.querySelectorAll<HTMLElement>(".lookup__text .term").forEach((each) => each.removeAttribute("tabindex"));
+    // The copy goes with the layer: focus it held returns to the paragraph's term, where the reader is.
+    if (focusWasIn) shownTerm?.focus({ preventScroll: true });
     box.dataset["open"] = "false";
     box.querySelectorAll<HTMLElement>(".term[aria-expanded]").forEach((term) => term.setAttribute("aria-expanded", "false"));
     delete box.dataset["term"];
@@ -106,14 +111,40 @@ const labels = { source: t(lang).source, back: t(lang).backToText };
     ghost.className = "lookup__ghost";
     ghost.setAttribute("aria-hidden", "true");
     ghost.append(textBefore.cloneContents());
+    // Open, the paragraph is invisible, and the copy in the line is the term the reader sees: it takes over
+    // as the button, focus included. The paragraph's own terms leave the Tab order until it closes, or Tab
+    // walks through words nobody sees (motion-debug left-behind and a blind review, 12.12.2026). Other
+    // terms of the paragraph still take clicks through the layer, so they open as before.
     const copy = term.cloneNode(true) as HTMLElement;
     copy.className = "term lookup__copy";
     copy.removeAttribute("href");
     copy.removeAttribute("id");
-    copy.removeAttribute("role");
-    copy.removeAttribute("aria-expanded");
-    copy.removeAttribute("aria-controls");
-    copy.setAttribute("aria-hidden", "true");
+    copy.setAttribute("role", "button");
+    copy.setAttribute("tabindex", "0");
+    copy.setAttribute("aria-expanded", "true");
+    copy.setAttribute("aria-controls", `def-${id}`);
+    // The copy takes its own press: through the layer it would land on the invisible term under it.
+    copy.addEventListener("click", (event) => {
+      event.preventDefault();
+      event.stopPropagation();
+      close(box, modeOf(event));
+    });
+    copy.addEventListener("keydown", (event) => {
+      if (event.key !== "Enter" && event.key !== " ") return;
+      event.preventDefault();
+      close(box, "keyboard");
+    });
+    paragraph.querySelectorAll<HTMLElement>(".term").forEach((each) => each.setAttribute("tabindex", "-1"));
+    // A bracket or quote the term closes stays in the line, before the definition: "(high confidence): …".
+    // Without it the line opened a bracket and never closed it.
+    const textAfter = document.createRange();
+    textAfter.setStartAfter(term);
+    textAfter.setEnd(paragraph, paragraph.childNodes.length);
+    const closing = /^[)\]»”’"]+/.exec(textAfter.toString())?.[0] ?? "";
+    const ghostAfter = document.createElement("span");
+    ghostAfter.className = "lookup__ghost";
+    ghostAfter.setAttribute("aria-hidden", "true");
+    ghostAfter.textContent = closing;
     const definition = document.createElement("span");
     definition.className = "lookup__definition";
     definition.id = `def-${id}`;
@@ -148,11 +179,14 @@ const labels = { source: t(lang).source, back: t(lang).backToText };
     definition.append(" ", back);
 
     const before = box.offsetHeight;
-    layer.append(ghost, copy, definition);
+    layer.append(ghost, copy, ghostAfter, definition);
     box.append(layer);
+    const termHadFocus = document.activeElement === term;
     box.dataset["motion"] = mode === "full" && typedOnce.has(id) ? "reduced" : mode;
     if (mode === "full") typedOnce.add(id);
     box.dataset["open"] = "true";
+    // After data-open: until then the copy is visibility: hidden and cannot take focus.
+    if (termHadFocus) copy.focus({ preventScroll: true });
     growFrom(box, before, mode);
     term.setAttribute("aria-expanded", "true");
     box.dataset["term"] = id;
