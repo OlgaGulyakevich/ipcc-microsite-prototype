@@ -8,11 +8,14 @@ import download from "../icons/download.svg?raw";
 import close from "../icons/close.svg?raw";
 import play from "../icons/play.svg?raw";
 import arrow from "../icons/arrow.svg?raw";
+// The mark beside words, drawn to the edges of a 16 px box, so the box is the ink and can be sized from the text
+// (the 24 px arrow turned 45° left 40 % of its box as ink: a speck far from its word, Olga, 11.12.2026).
+import arrowInline from "../icons/arrow-inline.svg?raw";
 import expand from "../icons/expand.svg?raw";
 import globe from "../icons/globe.svg?raw";
 import chevron from "../icons/chevron.svg?raw";
 
-const ICONS = { pdf, figures, slides, download, close, play, arrow, expand, globe, chevron } as const;
+const ICONS = { pdf, figures, slides, download, close, play, arrow, "arrow-inline": arrowInline, expand, globe, chevron } as const;
 
 type Props = { name: keyof typeof ICONS };
 

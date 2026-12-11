@@ -1,9 +1,9 @@
 {
   "code": "wg1",
   "direction": "a",
-  "kicker": "Working Group I contribution to AR7",
+  "kicker": "Working Group I contribution to AR6",
   "title": "The Physical Science Basis",
-  "description": "Prototype report home for the Working Group I contribution to AR7: headline statements, downloads, video and a sample chapter.",
+  "description": "Prototype report home for the Working Group I contribution to AR6: headline statements, downloads, video and a sample chapter.",
   "coverSeed": "wg1-physical-science-basis",
   "heroStatement": "A.1",
   "video": {
@@ -154,6 +154,11 @@
       "href": "https://www.ipcc.ch/report/ar6/wg1/resources/frequently-asked-questions/",
       "group": "read",
       "about": "FAQs explain important processes and aspects that are relevant to the whole report for a broad audience."
+    },
+    {
+      "title": "Figures, by chapter",
+      "href": "https://www.ipcc.ch/report/ar6/wg1/figures",
+      "group": "read"
     },
     {
       "title": "Fact sheets",

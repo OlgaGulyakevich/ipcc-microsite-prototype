@@ -29,7 +29,7 @@ const loose = items.filter((i) => !i.group);
         <p class="header-menu__heading" id={`${id}-${g}`}>{groupLabels[g]}</p>
         <ul aria-labelledby={`${id}-${g}`}>
           {list.map((item) => (
-            <li><a href={item.href} hreflang={item.hreflang}>{item.label}<span class="header-menu__out" aria-hidden="true"><Icon name="arrow" /></span></a></li>
+            <li><a href={item.href} hreflang={item.hreflang}><span>{item.label}<span class="header-menu__out" aria-hidden="true"><Icon name="arrow-inline" /></span></span></a></li>
           ))}
         </ul>
       </div>
@@ -37,7 +37,7 @@ const loose = items.filter((i) => !i.group);
     {loose.length > 0 && (
       <ul>
         {loose.map((item) => (
-          <li><a href={item.href} hreflang={item.hreflang}>{item.label}<span class="header-menu__out" aria-hidden="true"><Icon name="arrow" /></span></a></li>
+          <li><a href={item.href} hreflang={item.hreflang}><span>{item.label}<span class="header-menu__out" aria-hidden="true"><Icon name="arrow-inline" /></span></span></a></li>
         ))}
       </ul>
     )}

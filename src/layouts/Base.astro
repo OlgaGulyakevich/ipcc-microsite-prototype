@@ -231,17 +231,21 @@ const FONTS_FOR: Record<Direction, string[]> = {
           notice and its own links small at the bottom. Tab meets them in the order the eye does. */}
       <footer class="site-footer wrap" lang="en">
         <div class="site-footer__index">
-          <nav class="site-footer__group" aria-labelledby="footer-page">
-            <h2 class="site-footer__heading label" id="footer-page" lang={lang}>{l.onThisPage}</h2>
-            <ul class="site-footer__links">
-              <slot name="index" />
-            </ul>
-          </nav>
+          {/* Only where a page gives its sections: an empty "On this page" was a second landmark with the chapter's
+              contents' name (axe landmark-unique, 11.12.2026). */}
+          {Astro.slots.has("index") && (
+            <nav class="site-footer__group" aria-labelledby="footer-page">
+              <h2 class="site-footer__heading label" id="footer-page" lang={lang}>{l.onThisPage}</h2>
+              <ul class="site-footer__links">
+                <slot name="index" />
+              </ul>
+            </nav>
+          )}
           {resources.length > 0 && (
             <nav class="site-footer__group" aria-labelledby="footer-report">
               <h2 class="site-footer__heading label" id="footer-report" lang={lang}>{l.fromReport}</h2>
               <ul class="site-footer__links site-footer__links--report">
-                {resources.map((r) => <li><a href={r.href}>{r.label}<span class="site-footer__out" aria-hidden="true"><Icon name="arrow" /></span></a></li>)}
+                {resources.map((r) => <li><a href={r.href}><span>{r.label}<span class="site-footer__out" aria-hidden="true"><Icon name="arrow-inline" /></span></span></a></li>)}
               </ul>
             </nav>
           )}
@@ -259,9 +263,9 @@ const FONTS_FOR: Record<Direction, string[]> = {
         <p class="site-footer__sign">Designed and built with <button class="hand-heart" type="button" aria-pressed="false" aria-label="love" data-heart><svg viewBox="0 0 120 120" aria-hidden="true" focusable="false"><path d={HEART} /></svg></button> by <a href="https://github.com/OlgaGulyakevich">Olga Gulyakevich</a></p>
         <ul class="site-footer__meta">
           {!isOverview && (
-            <li><a href={withBase("/")}>Back to the overview<span class="site-footer__out" aria-hidden="true"><Icon name="arrow" /></span></a></li>
+            <li><a href={withBase("/")}><span>Back to the overview<span class="site-footer__out" aria-hidden="true"><Icon name="arrow-inline" /></span></span></a></li>
           )}
-          <li><a href={kitHref}>Components in this theme<span class="site-footer__out" aria-hidden="true"><Icon name="arrow" /></span></a></li>
+          <li><a href={kitHref}><span>Components in this theme<span class="site-footer__out" aria-hidden="true"><Icon name="arrow-inline" /></span></span></a></li>
           <li lang={lang}><Feedback lang={lang} pageTitle={title} place="footer" /></li>
         </ul>
         </div>

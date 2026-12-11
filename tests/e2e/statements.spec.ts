@@ -29,7 +29,8 @@ test("a chapter row opens its part's page", async ({ page }) => {
 // a file card that opened a list over the page looked like its neighbours and did something else).
 test("every annex is a visible link to its file", async ({ page }) => {
   await page.goto("/en/wg1/");
-  await expect(page.getByRole("heading", { level: 3, name: /Annexes and index/ })).toBeVisible();
+  // a section of its own since 11.12.2026, so a heading of the second level
+  await expect(page.getByRole("heading", { level: 2, name: /Annexes and index/ })).toBeVisible();
   await expect(page.getByRole("button", { name: /Annexes and index/ })).toHaveCount(0);
   const glossary = page.getByRole("link", { name: "Annex VII: Glossary" });
   await expect(glossary).toBeVisible();

@@ -359,13 +359,19 @@
 [data-direction="a"] .report__statements {
   border-image: none;
   border-radius: calc(var(--radius-l) + var(--space-1));
-  margin-inline: calc(var(--space-3) * -1);
-  padding-inline: var(--space-5);
+  /* On the column's edges, with the hero's picture, the header and the chapter cards: it ran 24 px past them on each
+     side and read wider than the page (Olga, 11.12.2026). The cards keep their place, 24 px inside it. */
+  margin-inline: 0;
+  padding-inline: var(--space-3);
 }
 @media (max-width: 63.99rem) {
   [data-direction="a"] .report__statements { margin-block-start: 0; margin-inline: calc(var(--gutter) * -1 + var(--space-1)); padding-inline: calc(var(--gutter) - var(--space-1)); }
 }
 [data-direction="a"] .report__statements > .section__head { padding-block-end: calc(var(--space-3) - 1px); border-block-end: 1px solid var(--rule); } /* less the rule's 1 px: the cards stay on the grid */
+/* The band's heading and source start where the cards' text starts, not at their edge: on the night a card's ground
+   (0.26 on 0.18) barely shows, so the eye follows the text, and the heading stood 16 px left of it on a phone, 32 on a
+   wide screen (Olga, 11.12.2026). The rule under it still runs from edge to edge of the cards. */
+[data-direction="a"] .report__statements > .section__head { padding-inline: var(--space-4); }
 [data-direction="a"] .stat-grid { gap: var(--space-2); }
 @media (min-width: 48rem) {
   [data-direction="a"] .stat-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
@@ -544,6 +550,7 @@
   /* The statements' cards keep 16 inside on a phone, as the documents and chapters below them: 32 took the narrow
      card's width and set its text 16 px in from every other card's (craft-layout, 11.12.2026). */
   [data-direction="a"] .stat-grid .card { padding: var(--space-2); }
+  [data-direction="a"] .report__statements > .section__head { padding-inline: var(--space-2); } /* with the cards' 16 */
 }
 /* Under the pointer the title and its arrow turn the blue, as every row and link on the page does; the arrow
    springs on (boop.ts). The card itself stays white. */
@@ -557,6 +564,27 @@
 /* Cards of statements and files say their action by the same arrow, not a word in brackets: one sign for every
    link in this theme (Olga, 11.12.2026). Themes B and C keep their marks for now. */
 [data-direction="a"] .card__state { display: none; }
+/* Every statement's source line is as tall as the confidence pill (24 px), so a card without one keeps its code on
+   its neighbour's line: it stood 2 px higher (the layout test, 11.12.2026). */
+[data-direction="a"] .card--statement .card__source { min-block-size: var(--space-3); }
+/* All the file's facts in one quiet line over its name, "PDF · 3.4 MB · 32 pages": the pages stood under the
+   description at its size and colour and read as its last sentence (Olga, 11.12.2026). */
+[data-direction="a"] .card--download .card__pages { display: inline; }
+[data-direction="a"] .card--download .card__meta { display: none; }
+
+/* The arrow comes where the pointer is (Olga, 11.12.2026: 23 arrows at rest on a wide screen read as noise). A list in
+   the footer or a menu is a list of links by its form, so its items carry none: the blue under the pointer says it.
+   A file row shows its arrow under the pointer or the keyboard's focus, as the cards do: in 150 ms, 4 px along its
+   way. A touch screen has no hover: there the rows keep their arrows, as the cards keep their buttons. */
+[data-direction="a"] :is(.site-footer__out, .mobile-menu__out, .header-menu__out) { display: none; }
+@media (hover: hover) and (pointer: fine) {
+  [data-direction="a"] .link-mark { opacity: 0; translate: -4px 0; transition: opacity 150ms var(--ease-out), translate 150ms var(--ease-out); }
+  [data-direction="a"] a:is(:hover, :focus-visible) .link-mark { opacity: 1; translate: 0 0; }
+  [data-direction="a"] a:focus-visible .link-mark { transition: none; } /* from the keyboard at once (motion.md §9) */
+}
+@media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: reduce) {
+  [data-direction="a"] .link-mark { translate: none; }
+}
 /* The statement cards share their rows with their neighbours (a subgrid of four rows, components.css); in this theme a
    fifth row is their foot, for the arrow: placed by auto-flow, it had landed over the quote (Olga, 11.12.2026). */
 @supports (grid-template-rows: subgrid) {
@@ -654,11 +682,11 @@
 [data-direction="a"] .faq__question {
   grid-template-columns: minmax(0, 1fr) 32px;
   /* The plus is a round button as the cards' arrows are: one sign for every action on the page, a circle, with an
-     arrow inside to go on and a plus or a minus to open here (Olga, 11.12.2026). It stands on their vertical axis
-     (Puckett: lines first, counted across the sections): 16 px in from the column's edge on a phone, 25 on a wide
-     screen, where the cards' button stands inside their 5 px ring (measured). */
-  padding-inline-end: var(--space-2);
-  align-items: start; /* the button on the question's first line, not between its lines (below) */
+     arrow inside to go on and a plus or a minus to open here (Olga, 11.12.2026). It ends where the rule ends, as the
+     question starts where the rule starts, and on the line of the files' sizes below: the rows have no frame, the
+     rule is their edge. On the cards' axis, 16 to 25 px in, it stood apart from both (Olga, 11.12.2026). */
+  padding-inline-end: 0;
+  align-items: start;
   padding-block: calc(var(--space-3) - 1px) var(--space-3); /* less the row's 1 px rule: rows stay on the 4 px grid */
   font-weight: 400;
   font-size: 1.5rem;
@@ -669,7 +697,8 @@
   content: "";
   inline-size: 32px;
   block-size: 32px;
-  margin-block-start: calc((1lh - 32px) / 2); /* centred on the first line, whatever the line's height */
+  align-self: center; /* centred on the question, as every row's arrow is on its row: on the first line it stood high
+                          beside a question of three lines while the arrows sat mid-row (Olga, 11.12.2026) */
   border-radius: 50%;
   background:
     linear-gradient(currentColor 0 0) center / 14px 1.5px no-repeat,
@@ -688,7 +717,6 @@
 }
 [data-direction="a"] .faq__question:focus-visible::after { transition: none; }
 @media (min-width: 48rem) {
-  [data-direction="a"] .faq__question { padding-inline-end: calc(var(--space-3) + 1px); }
   [data-direction="a"] .card--download .card__go { margin-inline-end: -4px; }
 }
 @media (max-width: 39.99rem) {
@@ -727,10 +755,12 @@
   [data-direction="a"] .site-header .site-header__actions { margin-inline-end: 0; }
   /* Optical padding (Jakub, better-ui: less room on the icon's side). A glyph is narrower than its box: the chevron
      draws 6 px of its 16, the globe 13 of its 18, so at 16 px a side the capsules with marks read off-centre, 16
-     before "Resources" against 20.7 after its chevron, 18.6 before the globe (measured, Olga, 11.12.2026). 12 on
-     the chevron's side and 14 on the globe's bring each to 16-17 of ink-free room, as on "Feedback". */
-  [data-direction="a"] :is(.header-menu__button, .lang-menu__button) { padding-inline-end: calc(var(--space-2) - 4px); }
-  [data-direction="a"] .lang-menu__button { padding-inline-start: calc(var(--space-2) - 2px); }
+     before "Resources" against 20.7 after its chevron, 18.6 before the globe (measured, Olga, 11.12.2026). Equal
+     room by the box still read emptier by the chevron, whose tip carries almost no ink: 14 px of room on the icon's
+     side against 16 on the word's (Jakub's -2), chosen from 16 / 14 / 12 side by side: 10 px on the chevron's side,
+     12 on the globe's. */
+  [data-direction="a"] :is(.header-menu__button, .lang-menu__button) { padding-inline-end: calc(var(--space-2) - 6px); }
+  [data-direction="a"] .lang-menu__button { padding-inline-start: calc(var(--space-2) - 4px); }
 }
 /* Two kinds of capsule, two groups: the ways out (resources, feedback), then the language. A wider gap before the
    language (8 + 16 px) parts them without a rule or a frame (Olga, 11.12.2026). */
@@ -776,6 +806,11 @@
 
 /* The page ends in an index (co2.is pale closing field): an icy band to the window's edges, the page's ways
    back in as large plain links, then a wide gap and the notice and facts, small. */
+/* Past the page's ends, where iOS and macOS let it spring, the browser shows the root's background: it was the body's
+   white, a white strip under the ice footer (Olga, 11.12.2026). The root gets two halves that repeat beyond the
+   page: above its top shows the bottom of the picture, the prototype bar's dark; below its end the top, the
+   footer's ice. Inside the page the body covers it. */
+[data-direction="a"] { background: linear-gradient(to bottom, var(--ice) 50%, var(--frame-ground) 50%); }
 [data-direction="a"] .site-footer {
   padding-block: var(--space-6);
   border: 0;

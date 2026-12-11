@@ -134,10 +134,11 @@ test("video: the poster stays and the frame is busy until the player has loaded"
   await expect(frameBox.locator("iframe")).toBeFocused();
 });
 
+// Theme A: the chapter cards' arrow button stands from the keyboard at once (it waits for the pointer otherwise).
 test("chapter cards and the report link work with Tab and Enter", async ({ page }) => {
   await page.goto("/en/wg1/");
   await page.getByRole("link", { name: "The current state of the climate" }).focus();
-  await expect(page.locator(".card--chapter .card__state")).toHaveCSS("opacity", "1");
+  await expect(page.locator(".chapter-list li:has(:focus-visible) .chapter-list__go")).toHaveCSS("opacity", "1");
   await page.keyboard.press("Enter");
   await expect(page).toHaveURL(/\/en\/wg1\/chapter-1\/$/);
 });

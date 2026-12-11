@@ -36,6 +36,12 @@ const firstChapter = chapters[0];
 // Chapters are in English. From a French or Russian home the link says where the reader came from, so
 // the chapter's way back leads to that home, not to the English one ([chapter].astro, ?from=).
 const fromHere = (href: string): string => (lang === "en" ? href : `${href}?from=${lang}`);
+// A row's last word and its arrow are kept on one line (.link-tail): before an inline icon a browser may break even
+// after a word joiner, and "Annex IV: Modes of Variability" left its arrow alone on a second line (11.12.2026).
+const lastWordApart = (text: string): [string, string] => {
+  const cut = text.lastIndexOf(" ");
+  return cut < 0 ? ["", text] : [text.slice(0, cut + 1), text.slice(cut + 1)];
+};
 // Every statement card leads to its section of the chapter, in every language: the chapter's sections carry
 // the same SPM codes, so a French or Russian card ends like the English one, and says the chapter is in English.
 const chapterLink = (anchor?: string): string | undefined =>
@@ -276,12 +282,12 @@ const pageTitle = `${title}: ${r.kicker} (prototype)`;
             said neither, and the two lines were built two ways). */}
         <ul class="file-list faq__files">
           <li>
-            <a href={faq.href} hreflang="en" lang={faq.fileTitle && lang !== "en" ? "en" : undefined}>{faq.fileTitle ?? `${l.allFaqs} ${faqChapter ?? ""}`.trim()}<span class="link-mark" aria-hidden="true"><Icon name="arrow" /></span></a>
+            <a href={faq.href} hreflang="en" lang={faq.fileTitle && lang !== "en" ? "en" : undefined}><span>{lastWordApart(faq.fileTitle ?? `${l.allFaqs} ${faqChapter ?? ""}`.trim())[0]}<span class="link-tail">{lastWordApart(faq.fileTitle ?? `${l.allFaqs} ${faqChapter ?? ""}`.trim())[1]}<span class="link-mark" aria-hidden="true"><Icon name="arrow-inline" /></span></span></span></a>
             <span class="meta">PDF, {formatBytes(faq.sizeBytes, lang)}, {formatPages(faq.pages, lang)}</span>
           </li>
           {faq.allHref && (
             <li>
-              <a href={faq.allHref} hreflang="en"><span>{allFaqsHead} <span class="faq__tail">{allFaqsTail}<span class="link-mark" aria-hidden="true"><Icon name="arrow" /></span></span></span></a>
+              <a href={faq.allHref} hreflang="en"><span>{allFaqsHead} <span class="faq__tail">{allFaqsTail}<span class="link-mark" aria-hidden="true"><Icon name="arrow-inline" /></span></span></span></a>
               <span class="meta">ipcc.ch</span>
             </li>
           )}
@@ -300,10 +306,13 @@ const pageTitle = `${title}: ${r.kicker} (prototype)`;
         </div>
         {/* Rows, each a link to its file with its size and pages, as GOV.UK and ONS list a publication's
             attachments: reference at the page's end (Olga, 11.12.2026). */}
+        {/* The words and their arrow in one span: on a touch screen the link is a flex row 44 px high, and a bare
+            text node and the arrow became two items, the arrow parted from a wrapped title and squeezed (craft-review,
+            11.12.2026); "All questions of the report" was already built so. */}
         <ul class="file-list">
           {annexFiles.map((d) => (
             <li>
-              <a href={d.href} hreflang={d.lang} lang={d.lang === lang ? undefined : d.lang}>{d.title}<span class="link-mark" aria-hidden="true"><Icon name="arrow" /></span></a>
+              <a href={d.href} hreflang={d.lang} lang={d.lang === lang ? undefined : d.lang}><span>{lastWordApart(d.title)[0]}<span class="link-tail">{lastWordApart(d.title)[1]}<span class="link-mark" aria-hidden="true"><Icon name="arrow-inline" /></span></span></span></a>
               <span class="meta">{formatBytes(d.sizeBytes, lang)}{d.kind === "pdf" && `, ${formatPages(d.pages, lang)}`}</span>
             </li>
           ))}

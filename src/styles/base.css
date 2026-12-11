@@ -248,10 +248,14 @@ main { view-transition-name: page-main; }
 /* A tap is a tap: no wait for a second tap to zoom on links and buttons (Emil, mobile-native §5). */
 a, button, summary, [role="button"] { touch-action: manipulation; }
 
-/* The arrows beside words, out (↗) or on (→): sized from their words, 0.6 em and 14 px at the least, and drawn with
-   a stroke of 2, not the set's 1.5. At 14 px a 1.5 stroke on the 24 px grid comes out under a pixel, beside letters
-   whose stems are near 2: a speck by its words (Olga, 11.12.2026). */
-:is(.site-footer__out, .mobile-menu__out, .header-menu__out, .link-mark) svg { stroke-width: 2; }
+/* The mark beside words: one arrow, →, after every link that leaves its line, inside the site or out of it (Olga,
+   11.12.2026: the diagonal ↗ out of the site read steep and she stumbled on it; three variants side by side). The icon is
+   drawn to the edges of a 16 px box, so the box is the ink: 0.75 em of the words, centred on the lower case, a word
+   space from the last letter (its ink starts 0.09 em in). The stroke keeps the weight of the letters' stems. Before, a
+   24 px arrow turned 45° left 40 % of its box as ink: beside 32 px links a speck half a word away. */
+:is(.site-footer__out, .mobile-menu__out, .header-menu__out, .link-mark) { display: inline-flex; margin-inline-start: 0.16em; vertical-align: -0.105em; } /* its middle on the middle of the lower case (0.27 em), where the body of a word is; the words and the arrow share one span, so a flex link cannot centre them apart */
+:is(.site-footer__out, .mobile-menu__out, .header-menu__out, .link-mark) svg { inline-size: max(12px, 0.75em); block-size: max(12px, 0.75em); }
+:is(.site-footer__out, .mobile-menu__out, .header-menu__out, .link-mark) svg path { vector-effect: non-scaling-stroke; stroke-width: max(1.5px, 0.075em); }
 
 /* ---------- Feedback (Feedback.astro) ----------
    The capsule grows into a card with the field: the card lies over the capsule, its top right corner on the
@@ -522,8 +526,7 @@ a, button, summary, [role="button"] { touch-action: manipulation; }
   text-decoration: none;
 }
 .mobile-menu__group a:focus-visible { outline: var(--focus-ring); outline-offset: 2px; border-radius: var(--radius-m); }
-.mobile-menu__out { display: inline-flex; margin-inline-start: var(--space-1); color: var(--ink-2); }
-.mobile-menu__out svg { inline-size: max(14px, 0.6em); block-size: max(14px, 0.6em); rotate: -45deg; }
+.mobile-menu__out { color: var(--ink-2); }
 
 /* Motion. The sheet comes down from under the header on the drawer's curve, 500 ms as the UGC sheet (a surface over
    half the screen: at 320 ms it covered 85 % of 619 px in the first 100 ms and read as a jerk, motion-debug
@@ -629,8 +632,7 @@ a, button, summary, [role="button"] { touch-action: manipulation; }
 /* Groups: a quiet one-word heading over its links, a little air between groups instead of a rule. */
 .header-menu__group + .header-menu__group { margin-block-start: var(--space-1); }
 .header-menu__heading { margin: 0; padding: var(--space-1) var(--space-1) var(--u); color: var(--ink-2); font-size: var(--label-size); line-height: var(--label-leading); }
-.header-menu__out { display: inline-flex; margin-inline-start: var(--u); color: var(--ink-2); }
-.header-menu__out svg { inline-size: max(14px, 0.6em); block-size: max(14px, 0.6em); rotate: -45deg; } /* the arrow out, as in the footer */
+.header-menu__out { color: var(--ink-2); } /* the arrow out, as in the footer */
 @media (hover: hover) and (pointer: fine) {
   .header-menu__list a:hover { background: var(--surface); }
 }
@@ -855,7 +857,7 @@ a, button, summary, [role="button"] { touch-action: manipulation; }
 .site-footer__heading { margin: 0 0 var(--space-1); color: var(--ink-2); }
 .site-footer__links,
 .site-footer__meta { display: flex; flex-wrap: wrap; gap: 0 var(--space-4); margin: 0; padding: 0; list-style: none; }
-:is(.site-footer__links, .site-footer__meta) a { display: inline-flex; align-items: center; gap: var(--space-1); min-block-size: 44px; color: var(--ink); }
+:is(.site-footer__links, .site-footer__meta) a { display: inline-flex; align-items: center; min-block-size: 44px; color: var(--ink); } /* no gap: the arrow keeps a word space of its own, as everywhere ("The marks beside words") */
 /* The author's signature: the heart grey as the text, her coral on the pointer and once pressed (a lamp: on at
    once, off softly), pressed in on a tap; a hit area beyond its drawing, no neighbours to cover. */
 /* Her part of the footer stands apart from the notice and facts: a hairline, then the signature on the left and
@@ -879,7 +881,6 @@ a, button, summary, [role="button"] { touch-action: manipulation; }
      lines (Olga, 11.12.2026: crowded and unclear). */
   .site-footer__meta { flex-direction: column; align-items: start; gap: 0; }
 }
-.site-footer__meta .site-footer__out { margin-inline-start: 0; } /* the link's own 8 px gap is the space; two spaces sent the arrow off */
 .site-footer__sign { color: var(--ink-2); }
 .site-footer__sign a { color: var(--ink); }
 .hand-heart {
@@ -912,5 +913,4 @@ a, button, summary, [role="button"] { touch-action: manipulation; }
 .hand-heart:focus-visible { outline: 2px solid currentColor; outline-offset: 3px; border-radius: 4px; }
 /* The arrow on the footer's links, as in the Resources menu: turned up and out, grey, after the words, its size
    from the link's own text. The meta links take it too, one sign for every link here (Olga, 11.12.2026). */
-.site-footer__out { display: inline-flex; margin-inline-start: 0.2em; color: var(--ink-2); }
-.site-footer__out svg { inline-size: max(14px, 0.6em); block-size: max(14px, 0.6em); rotate: -45deg; }
+.site-footer__out { color: var(--ink-2); }

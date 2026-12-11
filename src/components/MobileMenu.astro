@@ -45,7 +45,7 @@ const groups = RESOURCE_GROUPS.map((g) => ({ g, list: items.filter((i) => i.grou
           <p class="mobile-menu__heading" id={`${id}-${g}`}>{l.resourceGroups[g]}</p>
           <ul aria-labelledby={`${id}-${g}`}>
             {list.map((item) => (
-              <li><a href={item.href} hreflang={item.hreflang}>{item.label}<span class="mobile-menu__out" aria-hidden="true"><Icon name="arrow" /></span></a></li>
+              <li><a href={item.href} hreflang={item.hreflang}><span>{item.label}<span class="mobile-menu__out" aria-hidden="true"><Icon name="arrow-inline" /></span></span></a></li>
             ))}
           </ul>
         </div>

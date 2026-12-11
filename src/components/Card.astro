@@ -64,7 +64,7 @@ const ICON = { pdf: "pdf", figures: "figures", slides: "slides" } as const;
     {/* As on the chapter card: a label line on top (what the file is, how heavy), [DOWNLOAD] at its right
         end, then the title and the length (Olga, 10.12.2026). */}
     <div>
-      <p class="card__line"><span class="label">{fileKind(props.download)}</span><span class="card__state label" aria-hidden="true">{l.markDownload}</span></p>
+      <p class="card__line"><span class="label">{fileKind(props.download)}<span class="card__pages"> · {fileLength(props.download)}</span></span><span class="card__state label" aria-hidden="true">{l.markDownload}</span></p>
       <Heading class="card__title">
         <a class="card__link" href={props.download.href} hreflang={props.download.lang} lang={props.download.lang === props.lang ? undefined : props.download.lang}>
           {props.download.title}

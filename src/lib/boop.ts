@@ -56,7 +56,7 @@ const setTarget = (spring: Spring, target: number): void => {
   if (lastTime === null) requestAnimationFrame(tick);
 };
 
-type Kind = "forward" | "nudge" | "out" | "down" | "turn" | "wave";
+type Kind = "forward" | "nudge" | "down" | "turn" | "wave";
 
 /** How each kind of mark moves at the push's full height (t = 1); t overshoots past 1 and under 0 on the spring. */
 const MOVES: Record<Exclude<Kind, "wave">, { config: SpringConfig; apply: (el: HTMLElement | SVGElement, t: number) => void }> = {
@@ -64,18 +64,17 @@ const MOVES: Record<Exclude<Kind, "wave">, { config: SpringConfig; apply: (el: H
   // A soft push for the arrow in a card's round button: 2 px on the light spring, nearly no overshoot (Olga,
   // 11.12.2026: the springy push was too much in a 32 px button).
   nudge: { config: LIGHT, apply: (el, t) => { el.style.translate = `${2 * t}px 0`; } },
-  out: { config: SPRINGY, apply: (el, t) => { el.style.translate = `${2 * t}px ${-2 * t}px`; } },
   down: { config: SPRINGY, apply: (el, t) => { el.style.translate = `0 ${2.5 * t}px`; } },
   turn: { config: LIGHT, apply: (el, t) => { el.style.rotate = `${14 * t}deg`; } },
 };
 
 /** Where the marks are and what kind each is; the trigger is the control around the mark. */
 const MARKS: [selector: string, kind: Kind][] = [
-  [".link-mark", "forward"],
+  [".link-mark svg", "forward"], // the icon, not its span: theme A fades the span in by translate (themes.css)
   [":is(.card__go, .chapter-list__go) svg", "nudge"],
   // The video's play button does not move: its hover is the deeper shadow (Olga, 11.12.2026: the triangle twitched).
   [".button--primary:not(.hero__to-list) svg", "forward"],
-  [":is(.site-footer__out, .header-menu__out, .mobile-menu__out)", "out"],
+  [":is(.site-footer__out, .header-menu__out, .mobile-menu__out)", "forward"], // one arrow for every link, out of the site too (Olga, 11.12.2026)
   [":is(.header-menu__chevron, .lang-menu__chevron)", "down"],
   [".hero__to-list svg", "down"],
   [".lang-menu__button > svg", "turn"],
