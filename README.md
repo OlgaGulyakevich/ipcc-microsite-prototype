@@ -34,7 +34,7 @@ The same first screen on a laptop.
 
 [The report](https://olgagulyakevich.github.io/ipcc-microsite-prototype/en/wg1/) · [Chapter&nbsp;1](https://olgagulyakevich.github.io/ipcc-microsite-prototype/en/wg1/chapter-1/) · [français](https://olgagulyakevich.github.io/ipcc-microsite-prototype/fr/wg1/) · [русский](https://olgagulyakevich.github.io/ipcc-microsite-prototype/ru/wg1/)
 
-Chapter&nbsp;1 is built to show the chapter template. Its text is quoted from the Summary for Policymakers, and the page says so under its title.
+Chapter&nbsp;1 is built to show the chapter template. Its text is quoted from the Summary for Policymakers, and the page says so under its title. In it, tap a term like *likely* to see what it means, or open a figure: full screen, its numbers, PNG and SVG.
 
 ## Two decisions
 
