@@ -1,0 +1,9 @@
+{
+  "ignore": [
+    {
+      "code": "long-group",
+      "element": "span",
+      "why": "the definition of a term types in letter by letter on purpose, the point of the lookup; a keyboard open and reduced motion show it whole"
+    }
+  ]
+}

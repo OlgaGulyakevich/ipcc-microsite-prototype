@@ -227,7 +227,9 @@
 @media (prefers-reduced-motion: reduce) {
   [data-direction="a"]:not([data-relief-drawn]) .hero__cover svg { animation: relief-fade 400ms var(--ease-out) both; }
 }
-@keyframes relief-print { from { clip-path: inset(0 100% 0 0); } }
+/* Both ends are inset(): to none the browser cannot blend, and swaps the two halfway along the curve, so the
+   wipe showed at once at about 128 ms (motion-debug plays-at-once, 13.12.2026). */
+@keyframes relief-print { from { clip-path: inset(0 100% 0 0); } to { clip-path: inset(0); } }
 @keyframes relief-fade { from { opacity: 0; } }
 
 /* Narrow screens: the field is a band at the top of the first screen, its lines whole, and it dissolves into the
