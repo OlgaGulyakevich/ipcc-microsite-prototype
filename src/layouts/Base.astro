@@ -40,6 +40,9 @@ const canonical = new URL(Astro.url.pathname, site).href;
 const isOverview = withoutBase(Astro.url.pathname) === "/";
 // The kit opens in the theme of the page the reader came from.
 const kitHref = withBase(direction === "a" ? "/ui-kit/" : `/ui-kit/?direction=${direction}`);
+// The footer's links back into the prototype (the overview of themes, the components, a GitHub issue) are hidden
+// until those pages are ready (Olga, 12.12.2026); true brings them back.
+const SHOW_PROTOTYPE_LINKS = false;
 const og = new URL(ogImage, site).href;
 // Self-hosted fonts. Declared here, not in the stylesheet, so their address follows the base path.
 const FONT_FACES: [string, string, string, string][] = [
@@ -266,6 +269,7 @@ const FONTS_FOR: Record<Direction, string[]> = {
             rather than the report. The same in every theme. */}
         <div class="site-footer__author">
         <p class="site-footer__sign" lang="en">Designed and built with <button class="hand-heart" type="button" aria-pressed="false" aria-label="love" data-heart><svg viewBox="0 0 120 120" aria-hidden="true" focusable="false"><path d={HEART} /></svg></button> by <a href="https://github.com/OlgaGulyakevich">Olga Gulyakevich</a></p>
+        {SHOW_PROTOTYPE_LINKS && (
         <ul class="site-footer__meta">
           {!isOverview && (
             <li lang="en"><a href={withBase("/")}><span>Back to the overview<span class="site-footer__out" aria-hidden="true"><Icon name="arrow-inline" /></span></span></a></li>
@@ -273,6 +277,7 @@ const FONTS_FOR: Record<Direction, string[]> = {
           <li lang="en"><a href={kitHref}><span>Components in this theme<span class="site-footer__out" aria-hidden="true"><Icon name="arrow-inline" /></span></span></a></li>
           <li lang={lang}><Feedback lang={lang} pageTitle={title} place="footer" /></li>
         </ul>
+        )}
         </div>
       </footer>
     </div>

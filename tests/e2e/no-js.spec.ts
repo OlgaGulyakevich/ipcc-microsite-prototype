@@ -10,9 +10,8 @@ test("chapter is complete without JavaScript", async ({ page }) => {
   await expect(page.locator(".term").first()).toHaveAttribute("href", /#term-/);
   await expect(page.locator(".glossary dt")).not.toHaveCount(0);
   await expect(page.locator(".toc a")).toHaveCount(6);
-  // the way back to the prototype's overview is a plain link: it works without JavaScript (theme A's pages have no
-  // strip of themes, so it is the footer's)
-  await expect(page.getByRole("link", { name: "Back to the overview" })).toBeVisible();
+  // the footer's links into the prototype are hidden until those pages are ready (Olga, 12.12.2026)
+  await expect(page.locator(".site-footer__meta")).toHaveCount(0);
 });
 
 test("UI kit theme preview needs JavaScript, so without it it is not shown", async ({ page }) => {

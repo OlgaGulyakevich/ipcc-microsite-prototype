@@ -13,15 +13,15 @@ for (const page of PAGES) {
     await expect(tab.locator('meta[property="og:image"]')).toHaveAttribute("content", /\/og\/.+\.png$/);
     expect(await tab.locator("h1").count()).toBe(1);
     await expect(tab.locator("main#main")).toHaveCount(1);
-    // the reviewer can always get back to the overview: by the strip, where the page has it, and by the footer on the
-    // pages of theme A, which have no strip (Olga, 12.12.2026: the other themes are not ready to be switched to)
+    // the strip leads back to the overview where the page has it; the pages of theme A have no strip, and their
+    // footer's way back is hidden with the other links into the prototype until those pages are ready (Olga, 12.12.2026)
     const nav = tab.getByRole("navigation", { name: "Prototype pages" });
     if (await nav.count()) {
       await expect(nav.getByRole("link", { name: "Overview" })).toHaveAttribute("href", "/");
       await expect(nav.locator("a[aria-current]")).toHaveCount(1);
     } else {
       await expect(tab.locator('html[data-direction="a"]')).toHaveCount(1);
-      await expect(tab.getByRole("link", { name: "Back to the overview" })).toHaveAttribute("href", "/");
+      await expect(tab.getByRole("link", { name: "Back to the overview" })).toHaveCount(0);
     }
   });
 
