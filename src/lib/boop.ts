@@ -5,8 +5,9 @@
  * transition starts a new curve from rest there and the mark hits a wall. Recipe: `_гайды-паттерны/animations/
  * boop-icons.md` (our code, after the React Spring model).
  *
- * Every mark does what it names: an arrow forward steps forward, an arrow out steps out, a chevron dips, the globe
- * turns. The logo does not move: it leads home and is no action. Written straight to the element's `translate` / `rotate`, not
+ * Every mark does what it names: an arrow forward steps forward, the hero's arrow down dips. The header's controls do
+ * not move (Olga, 12.12.2026: a dipping chevron and a turning globe were noise on controls met many times a visit;
+ * the capsule's ground answers the pointer), nor does the logo, which leads home and is no action. Written straight to the element's `translate` / `rotate`, not
  * through a custom property. From the keyboard nothing moves (`pointerenter` does not fire on Tab), a touch does not
  * boop (no hover there; the press answers), and under reduced motion the push is skipped: the hover's colour answers.
  */
@@ -56,7 +57,7 @@ const setTarget = (spring: Spring, target: number): void => {
   if (lastTime === null) requestAnimationFrame(tick);
 };
 
-type Kind = "forward" | "nudge" | "down" | "turn";
+type Kind = "forward" | "nudge" | "down";
 
 /** How each kind of mark moves at the push's full height (t = 1); t overshoots past 1 and under 0 on the spring. */
 const MOVES: Record<Kind, { config: SpringConfig; apply: (el: HTMLElement | SVGElement, t: number) => void }> = {
@@ -65,7 +66,6 @@ const MOVES: Record<Kind, { config: SpringConfig; apply: (el: HTMLElement | SVGE
   // 11.12.2026: the springy push was too much in a 32 px button).
   nudge: { config: LIGHT, apply: (el, t) => { el.style.translate = `${2 * t}px 0`; } },
   down: { config: SPRINGY, apply: (el, t) => { el.style.translate = `0 ${2.5 * t}px`; } },
-  turn: { config: LIGHT, apply: (el, t) => { el.style.rotate = `${14 * t}deg`; } },
 };
 
 /** Where the marks are and what kind each is; the trigger is the control around the mark. */
@@ -75,9 +75,7 @@ const MARKS: [selector: string, kind: Kind][] = [
   // The video's play button does not move: its hover is the deeper shadow (Olga, 11.12.2026: the triangle twitched).
   [".button--primary:not(.hero__to-list) svg", "forward"],
   [":is(.site-footer__out, .header-menu__out, .mobile-menu__out)", "forward"], // one arrow for every link, out of the site too (Olga, 11.12.2026)
-  [":is(.header-menu__chevron, .lang-menu__chevron)", "down"],
   [".hero__to-list svg", "down"],
-  [".lang-menu__button > svg", "turn"],
 ];
 
 type Part = { spring: Spring; delay: number };

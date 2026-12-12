@@ -527,24 +527,27 @@
     grid-template-columns: 80px minmax(0, 1fr);
     grid-template-rows: 1fr auto auto 1fr;
     column-gap: var(--space-2);
-    row-gap: var(--u);
+    row-gap: var(--space-1); /* 8 between the pill and the title: at 4 they read as one block (Olga, 12.12.2026) */
     padding: var(--space-1) calc(var(--space-2) - 5px); /* with the 5 px ring: 16 from the column's edges, the one inner line of every card on a phone */
   }
   /* The drawing's square takes the row's whole height, its drawing centred: pinned to the top it left a hole under
      it in every row of two or three lines. */
-  [data-direction="a"] .chapter-list li:not(.chapter-list__lead) .chapter-list__sketch { grid-column: 1; grid-row: 1 / -1; align-self: stretch; padding: var(--u); border-radius: calc(var(--radius-l) - var(--space-1)); background: var(--surface); }
+  /* One square, 80 by 80, in every row, centred on the row: stretched to the row it came out 88, 98 and 122 px high
+     with one 72 by 50 drawing in it, three sizes of thumbnail in one column (Olga, 12.12.2026). */
+  [data-direction="a"] .chapter-list li:not(.chapter-list__lead) .chapter-list__sketch { grid-column: 1; grid-row: 1 / -1; align-self: center; display: grid; place-items: center; block-size: 80px; padding: var(--u); border-radius: calc(var(--radius-l) - var(--space-1)); background: var(--surface); }
   [data-direction="a"] .chapter-list li:not(.chapter-list__lead) .chapter-list__sketch text { display: none; }
   [data-direction="a"] .chapter-list li:not(.chapter-list__lead) .chapter-list__number { grid-column: 2; grid-row: 2; justify-self: start; }
-  [data-direction="a"] .chapter-list li:not(.chapter-list__lead) .chapter-list__go { inset-block: 0; inset-inline-end: calc(var(--space-2) - 5px); margin-block: auto; } /* 16 from the column's edge, as the documents' and statements' arrows (craft-layout, 11.12.2026) */
-  [data-direction="a"] .chapter-list li:not(.chapter-list__lead) .chapter-list__link { grid-column: 2; grid-row: 3; font-size: 1rem; line-height: calc(var(--u) * 6); }
+  /* No arrow button on a phone's row: the framed card that presses as a whole already says it opens, and the grey
+     disc beside the grey disc of the number read as two marks of one kind (Olga, 12.12.2026). */
+  [data-direction="a"] .chapter-list li:not(.chapter-list__lead) .chapter-list__go { display: none; }
+  [data-direction="a"] .chapter-list li:not(.chapter-list__lead) .chapter-list__link { grid-column: 2; grid-row: 3; margin-inline: 0; font-size: 1rem; line-height: calc(var(--u) * 6); }
   /* The report's documents: the tile without its description, 16 px inside, 8 px apart. */
   [data-direction="a"] .card-grid--documents { gap: var(--space-1); }
   [data-direction="a"] .card--download { padding: calc(var(--space-2) - 1px); } /* less its 1 px border: 104 px, on the grid */
   [data-direction="a"] .card--download .card__about { display: none; }
-  /* The arrow button centred on the card's right, as on the chapter rows (Olga, 11.12.2026: on the top line it sat
-     apart from the row it opens); the text keeps clear of it. */
-  [data-direction="a"] .card--download { padding-inline-end: calc(var(--space-2) + 32px + var(--space-1)); }
-  [data-direction="a"] .card--download .card__go { position: absolute; inset-block: 0; inset-inline-end: calc(var(--space-2) - 1px); margin-block: auto; } /* less the card's 1 px border: 16 from the column's edge */
+  /* No arrow buttons on a phone, on any card: a framed card that presses as a whole says it opens by itself (Olga,
+     12.12.2026, after the chapter rows). */
+  [data-direction="a"] .card__go { display: none; }
   /* The statements' cards keep 16 inside on a phone, as the documents and chapters below them: 32 took the narrow
      card's width and set its text 16 px in from every other card's (craft-layout, 11.12.2026). */
   [data-direction="a"] .stat-grid .card { padding: var(--space-2); }
@@ -683,8 +686,7 @@
      arrow inside to go on and a plus or a minus to open here (Olga, 11.12.2026). It ends where the rule ends, as the
      question starts where the rule starts, and on the line of the files' sizes below: the rows have no frame, the
      rule is their edge. On the cards' axis, 16 to 25 px in, it stood apart from both (Olga, 11.12.2026). On a phone
-     the questions follow the chapter rows in one column, so there the plus keeps their arrows' axis, 16 px in
-     (below): at the rule's end it stood 16 px off the arrows right above it (Olga's iPhone, 11.12.2026). */
+     too: there it had kept the arrows' axis, 16 px in, until the cards lost their arrows (Olga, 12.12.2026). */
   padding-inline-end: 0;
   align-items: start;
   padding-block: calc(var(--space-3) - 1px) var(--space-3); /* less the row's 1 px rule: rows stay on the 4 px grid */
@@ -706,9 +708,6 @@
     color-mix(in oklab, var(--ink) 6%, transparent);
 }
 [data-direction="a"] .faq__item[open] > .faq__question::after { background-size: 14px 1.5px, 1.5px 0, auto; }
-@media (max-width: 47.99rem) {
-  [data-direction="a"] .faq__question { padding-inline-end: var(--space-2); }
-}
 /* The plus turns into the minus (Olga, 11.12.2026: the instant swap read rough): its upright draws in while the
    mark makes half a turn, so the bar that stays ends where it began. On the answer's clock: 300 ms in, 220 out; from
    the keyboard at once (motion.md §9); under reduced motion the upright still draws in, with no turn. A 32 px mark:

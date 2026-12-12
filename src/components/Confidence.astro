@@ -1,12 +1,15 @@
 ---
 // IPCC calibrated confidence: the words carry it, the five dots repeat it for scanning.
 import type { Confidence as Level } from "../content/schemas.ts";
-import { CONFIDENCE_LEVELS } from "../lib/confidence.ts";
+import { CONFIDENCE_LEVELS, confidenceLabel } from "../lib/confidence.ts";
+import type { Lang } from "../lib/i18n.ts";
 
-type Props = { level: Level };
+/** `text`: the statement, so the label repeats the words it ends with in a translation. */
+type Props = { level: Level; lang?: Lang; text?: string };
 
-const { level } = Astro.props;
-const { label, dots } = CONFIDENCE_LEVELS[level];
+const { level, lang = "en", text } = Astro.props;
+const { dots } = CONFIDENCE_LEVELS[level];
+const label = confidenceLabel(level, lang, text);
 ---
 
 <span class="confidence" data-level={dots}>

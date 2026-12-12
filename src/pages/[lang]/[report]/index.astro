@@ -23,7 +23,10 @@ const l = t(lang);
 const r = report.data;
 const translation = r.translations.find((tr) => tr.lang === lang);
 const title = translation?.title ?? r.title;
-const downloads = lang === "en" ? r.downloads : (translation?.downloads ?? []);
+// A French or Russian home lists its translated files first, then every English file none of them holds, marked
+// as English on its card: one translated summary did not show the reader the rest of the report (Olga, 12.12.2026).
+const covered = new Set((translation?.downloads ?? []).flatMap((d) => (d.kind === "pdf" ? (d.covers ?? []) : [])));
+const downloads = lang === "en" ? r.downloads : [...(translation?.downloads ?? []), ...r.downloads.filter((d) => !covered.has(d.title)).map((d) => ({ ...d, title: translation?.titles?.[d.title] ?? d.title }))];
 const video = lang === "en" ? r.video : translation?.video ? { ...translation.video, lang } : r.video;
 
 const statements = await statementsFor(r.code, lang);
@@ -70,6 +73,7 @@ const pageTitle = `${title}: ${r.kicker} (prototype)`;
 ---
 
 <Base
+  prototypeBar={r.direction !== "a"}
   lang={lang}
   title={pageTitle}
   description={r.description}
@@ -78,7 +82,7 @@ const pageTitle = `${title}: ${r.kicker} (prototype)`;
   alternates={alternates}
   homeHref={reportHref(lang, r.code)}
   homeLabel={title}
-  resources={(r.resources ?? []).map((x) => ({ label: x.title, href: x.href, group: x.group }))}
+  resources={(r.resources ?? []).map((x) => ({ label: translation?.titles?.[x.title] ?? x.title, href: x.href, group: x.group, ...(lang === "en" ? {} : { hreflang: "en" }) }))}
   titleBelow
 >
   <main id="main" class="wrap report">
@@ -102,10 +106,10 @@ const pageTitle = `${title}: ${r.kicker} (prototype)`;
           <h1 id="report-title">{title}</h1>
           {hero && (
             <blockquote class="hero__statement" cite={hero.data.source.url}>
-              <p>{typo(withoutTrailingConfidence(hero.data.text, hero.data.confidence), lang)}</p>
+              <p>{typo(withoutTrailingConfidence(hero.data.text, hero.data.confidence, lang), lang)}</p>
               <footer class="hero__source">
-                <span class="meta">{l.source}: <a href={hero.data.source.url} hreflang={lang}>{l.spm} (SPM) {hero.data.code}</a></span>
-                {hero.data.confidence && <Confidence level={hero.data.confidence} />}
+                <span class="meta">{l.source}{l.colon}<a href={hero.data.source.url} hreflang={lang}>{l.spm} (SPM) {hero.data.code}</a></span>
+                {hero.data.confidence && <Confidence level={hero.data.confidence} lang={lang} text={hero.data.text} />}
               </footer>
             </blockquote>
           )}
@@ -118,7 +122,7 @@ const pageTitle = `${title}: ${r.kicker} (prototype)`;
                 </a>
               ) : firstChapterHref && firstChapter && (
                 <a class="button button--primary" href={firstChapterHref} hreflang={lang === "en" ? undefined : "en"} data-press="large">
-                  {l.readChapter} {firstChapter.data.number}{lang !== "en" && <> ({l.inEnglish})</>}
+                  {l.readChapter} {firstChapter.data.number}
                   <Icon name="arrow" />
                 </a>
               )}
@@ -126,7 +130,7 @@ const pageTitle = `${title}: ${r.kicker} (prototype)`;
                 <a class="button button--secondary" href={mainPdf.href} hreflang={mainPdf.lang} data-press="large">
                   <Icon name="pdf" />
                   {/* Says which document, not only the format (Olga, 10.12.2026: "PDF, 3.4 MB" did not say what loads). */}
-                  <span>{l.spm}<span class="hero__file">PDF, {formatBytes(mainPdf.sizeBytes, lang)}</span>{mainPdf.title !== l.spm && <span class="visually-hidden">: {mainPdf.title}</span>}</span>
+                  <span>{mainPdf.kind === "pdf" && mainPdf.shortTitle ? mainPdf.shortTitle : l.spm}<span class="hero__file">PDF, {formatBytes(mainPdf.sizeBytes, lang)}</span>{mainPdf.title !== (mainPdf.kind === "pdf" && mainPdf.shortTitle ? mainPdf.shortTitle : l.spm) && <span class="visually-hidden">: {mainPdf.title}</span>}</span>
                 </a>
               )}
             </p>
@@ -137,7 +141,7 @@ const pageTitle = `${title}: ${r.kicker} (prototype)`;
       <section class="section report__statements" aria-labelledby="h-statements">
         <div class="section__head">
           <h2 id="h-statements">{l.headline}</h2>
-          {hero && <p class="section__source meta">{l.source}: {hero.data.source.document}</p>}
+          {hero && <p class="section__source meta">{l.source}{l.colon}{hero.data.source.document}</p>}
         </div>
         <ul class="stat-grid">
           {cards.map((s) => (
@@ -146,7 +150,7 @@ const pageTitle = `${title}: ${r.kicker} (prototype)`;
                 variant="statement"
                 lang={lang}
                 code={s.data.code}
-                text={typo(withoutTrailingConfidence(s.data.text, s.data.confidence), lang)}
+                text={typo(withoutTrailingConfidence(s.data.text, s.data.confidence, lang), lang)}
                 confidence={s.data.confidence}
                 stat={s.data.stat}
                 href={chapterLink(s.data.chapterAnchor)}
@@ -212,8 +216,8 @@ const pageTitle = `${title}: ${r.kicker} (prototype)`;
                     title as the rest (Olga, 11.12.2026: the first part stays marked out). */}
                 {tiles && chapters.map((c) => (
                   <li class="chapter-list__lead" data-press="surface">
-                    <span class="chapter-list__art chapter-list__art--chart"><Diagram kind={c.data.diagram} /></span>
-                    <span class="chapter-list__number">Chapter <span class="chapter-list__n">{c.data.number}</span></span>
+                    <span class="chapter-list__art chapter-list__art--chart">{c.data.sketch ? <ChapterSketch kind={c.data.sketch} /> : <Diagram kind={c.data.diagram} />}</span>
+                    <span class="chapter-list__number" lang={lang}>{l.chapter} <span class="chapter-list__n">{c.data.number}</span></span>
                     <a class="chapter-list__link" href={fromHere(chapterHref("en", r.code, chapterSlug(c)))} hreflang={lang === "en" ? undefined : "en"}>{c.data.title}</a>
                     <span class="chapter-list__go" aria-hidden="true"><Icon name="arrow" /></span>
                     {c.data.description && <p class="chapter-list__about">{c.data.description}</p>}
@@ -226,7 +230,7 @@ const pageTitle = `${title}: ${r.kicker} (prototype)`;
                 {outline.chapters.map((c) => (
                   <li data-press={tiles ? "surface" : undefined}>
                     {tiles ? (
-                      <span class="chapter-list__number">{c.number ? <>Chapter <span class="chapter-list__n">{c.number}</span></> : c.kicker}</span>
+                      <span class="chapter-list__number" lang={c.number ? lang : undefined}>{c.number ? <>{l.chapter} <span class="chapter-list__n">{c.number}</span></> : c.kicker}</span>
                     ) : (
                       <span class="chapter-list__number">{c.mark}</span>
                     )}
@@ -262,7 +266,7 @@ const pageTitle = `${title}: ${r.kicker} (prototype)`;
     {faq && (
       <section class="section" aria-labelledby="h-faq">
         <div class="section__head">
-          <h2 id="h-faq">{l.faq}{lang !== "en" && <span class="section__aside meta"> · {l.inEnglish}</span>}</h2>
+          <h2 id="h-faq">{l.faq}</h2>
         </div>
         {/* The questions, and under them one way to every answer: the FAQ file as a line closing the list, as
             question lists end with "see all" (Olga, 10.12.2026: a file card beside them read as odd). */}
@@ -272,7 +276,7 @@ const pageTitle = `${title}: ${r.kicker} (prototype)`;
               <summary class="faq__question"><span>{item.question}</span><Icon name="chevron" /></summary>
               <blockquote class="faq__answer" cite={faq.href}>
                 <p>{typo(item.answer, "en")}</p>
-                <footer class="meta"><a href={faq.href} hreflang="en">{l.fullAnswer}: {item.code} (PDF)</a></footer>
+                <footer class="meta"><a href={faq.href} hreflang="en">{l.fullAnswer}{l.colon}{item.code} (PDF)</a></footer>
               </blockquote>
             </details>
           ))}

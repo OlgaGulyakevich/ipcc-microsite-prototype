@@ -44,6 +44,7 @@ const homes = Object.fromEntries(
 ---
 
 <Base
+  prototypeBar={r.direction !== "a"}
   lang={lang}
   title={`${part.kicker}: ${part.title}. ${r.title} (prototype)`}
   description={`${part.kicker} of ${r.title}: not built in this prototype.`}
@@ -83,7 +84,7 @@ const homes = Object.fromEntries(
           </a>
         )}
         <a class="button button--secondary" href={`${reportHref(lang, r.code)}#h-chapters`} data-press="large" data-report-home="button">
-          <span data-report-home-label>{l.reportHome}: {r.title}</span>
+          <span data-report-home-label>{l.reportHome}{l.colon}{r.title}</span>
           <Icon name="arrow" />
         </a>
       </p>

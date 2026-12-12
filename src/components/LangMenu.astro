@@ -17,7 +17,7 @@ const l = t(lang);
     {/* The width of the longest language name, held by invisible copies: the button never changes size
         between languages, and the menu below takes exactly this width. */}
     <span class="lang-menu__label">
-      <span><span class="visually-hidden">{l.languages}: </span><span lang={lang}>{LANG_NAMES[lang]}</span></span>
+      <span><span class="visually-hidden">{l.languages}{l.colon}</span><span lang={lang}>{LANG_NAMES[lang]}</span></span>
       {alternates.map((a) => <span class="lang-menu__sizer" aria-hidden="true">{LANG_NAMES[a.lang]}</span>)}
     </span>
     <span class="lang-menu__chevron"><Icon name="chevron" /></span>

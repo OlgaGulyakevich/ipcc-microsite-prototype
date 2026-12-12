@@ -192,7 +192,7 @@
     }
   ],
   "outline": {
-    "note": "Chapters 2 to 12 and the Atlas carry the titles from the table of contents of the AR6 Working Group I report, so the list is seen at its real length. Only the sample chapter is built.",
+    "note": "Chapters 1 to 12 and the Atlas carry the titles from the table of contents of the AR6 Working Group I report, so the list is seen at its real length. Only the sample chapter is built.",
     "partsIn": {
       "name": "the Full Report",
       "download": "Full Report"
@@ -349,8 +349,19 @@
     {
       "lang": "fr",
       "title": "Les bases scientifiques physiques",
-      "kicker": "Contribution du Groupe de travail I au septième Rapport d’évaluation",
-      "outlineNote": "Les chapitres 2 à 12 et l’Atlas portent les titres de la table des matières du rapport du Groupe de travail I de l’AR6, en anglais, pour montrer la liste à sa vraie longueur. Seul le chapitre d’exemple est construit.",
+      "kicker": "Contribution du Groupe de travail I au sixième Rapport d’évaluation",
+      "outlineNote": "Les chapitres 1 à 12 et l’Atlas portent les titres de la table des matières du rapport du Groupe de travail I de l’AR6, en anglais, pour montrer la liste à sa vraie longueur. Seul le chapitre d’exemple est construit.",
+      "titles": {
+        "Technical Summary": "Résumé technique",
+        "Full Report": "Rapport complet",
+        "All FAQs, by chapter": "Toutes les FAQ, par chapitre",
+        "Figures, by chapter": "Figures, par chapitre",
+        "Fact sheets": "Fiches d’information",
+        "Interactive Atlas": "Atlas interactif",
+        "Press release": "Communiqué de presse",
+        "Presentations and multimedia": "Présentations et multimédia",
+        "Data and code access": "Accès aux données et au code"
+      },
       "video": {
         "youtubeId": "o1qrNV7cwTE",
         "title": "Climate Change 2021: The Physical Science Basis (French)"
@@ -362,15 +373,28 @@
           "href": "https://www.ipcc.ch/report/ar6/wg1/downloads/report/IPCC_AR6_WGI_SummaryVolume_French.pdf",
           "lang": "fr",
           "sizeBytes": 42600174,
-          "pages": 308
+          "pages": 308,
+          "covers": ["Summary for Policymakers", "Annex VII: Glossary"],
+          "shortTitle": "Résumés, FAQ et glossaire"
         }
       ]
     },
     {
       "lang": "ru",
       "title": "Физическая научная основа",
-      "kicker": "Вклад Рабочей группы I в Седьмой оценочный доклад",
-      "outlineNote": "Главы 2–12 и Атлас названы по оглавлению доклада Рабочей группы I ОД6, на английском, чтобы список был виден в настоящую длину. Собрана только глава-пример.",
+      "kicker": "Вклад Рабочей группы I в Шестой доклад об оценке",
+      "outlineNote": "Главы 1–12 и Атлас названы по оглавлению доклада Рабочей группы I ДО6, на английском, чтобы список был виден в настоящую длину. Собрана только глава-пример.",
+      "titles": {
+        "Technical Summary": "Техническое резюме",
+        "Full Report": "Полный доклад",
+        "All FAQs, by chapter": "Все вопросы, по главам",
+        "Figures, by chapter": "Рисунки, по главам",
+        "Fact sheets": "Информационные листки",
+        "Interactive Atlas": "Интерактивный атлас",
+        "Press release": "Пресс-релиз",
+        "Presentations and multimedia": "Презентации и мультимедиа",
+        "Data and code access": "Данные и код"
+      },
       "video": {
         "youtubeId": "fxLU4M3QTKc",
         "title": "Climate Change 2021: The Physical Science Basis (Russian)"
@@ -382,7 +406,8 @@
           "href": "https://www.ipcc.ch/report/ar6/wg1/downloads/report/IPCC_AR6_WG1_SPM_Russian.pdf",
           "lang": "ru",
           "sizeBytes": 6348601,
-          "pages": 48
+          "pages": 48,
+          "covers": ["Summary for Policymakers"]
         }
       ]
     }

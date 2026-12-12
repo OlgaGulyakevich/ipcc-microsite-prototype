@@ -2,14 +2,15 @@
 report: wg1
 lang: en
 number: 1
-title: The current state of the climate
-description: Observed warming, greenhouse gases, ice, ocean and extremes. Sample chapter quoting section A of the AR6 Working Group I Summary for Policymakers.
+title: Framing, Context and Methods
+description: "Chapter 1 introduces the WGI contribution to AR6, its framing and context, and the methods used in the report."
 diagram: temperature
+sketch: framing
 figures:
   - wg1-observed-warming
   - wg1-sea-level-rate
   - wg1-scenario-warming
-sampleNote: "Sample chapter: every paragraph is quoted from the AR6 Working Group I Summary for Policymakers (2021), with its code. Footnote markers are removed."
+sampleNote: "Sample content. To show the chapter template, every paragraph here is quoted from section A of the AR6 Working Group I Summary for Policymakers (2021), with its code. The chapter’s own text is in the Full Report. Footnote markers are removed."
 pdf:
   kind: pdf
   title: Summary for Policymakers

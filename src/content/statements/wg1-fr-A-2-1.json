@@ -3,6 +3,7 @@
   "lang": "fr",
   "code": "A.2.1",
   "text": "Depuis 1750, les augmentations des concentrations de CO₂ (47 %) et de CH₄ (156 %) dépassent largement – et les augmentations de N₂O (23 %) sont similaires à – l’ampleur de leurs variations naturelles plurimillénaires entre les périodes glaciaires et interglaciaires des derniers 800 000 ans au moins (confiance très élevée).",
+  "confidence": "very-high-confidence",
   "stat": {
     "value": "47",
     "unit": "%",

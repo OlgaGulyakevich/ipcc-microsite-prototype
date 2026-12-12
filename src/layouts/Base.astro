@@ -25,12 +25,15 @@ type Props = {
   homeHref?: string;
   homeLabel?: string;
   /** The report's resources on its own site (header menu and footer index). */
-  resources?: { label: string; href: string; group?: ResourceGroup }[];
+  resources?: { label: string; href: string; hreflang?: string; group?: ResourceGroup }[];
   /** The report's home: its title stands under the header (Header.astro, titleBelow). */
   titleBelow?: boolean;
+  /** The prototype's strip of themes at the top. Off on the pages of theme A, the one theme finished: the others
+      are not ready to be switched to (Olga, 12.12.2026). The footer keeps the disclaimer on every page. */
+  prototypeBar?: boolean;
 };
 
-const { lang, title, description, direction, ogImage, alternates = [], homeHref = withBase("/"), homeLabel = "IPCC report microsite prototype", resources = [], titleBelow = false } = Astro.props;
+const { lang, title, description, direction, ogImage, alternates = [], homeHref = withBase("/"), homeLabel = "IPCC report microsite prototype", resources = [], titleBelow = false, prototypeBar = true } = Astro.props;
 const l = t(lang);
 const site = Astro.site ?? new URL("http://localhost:4321");
 const canonical = new URL(Astro.url.pathname, site).href;
@@ -219,7 +222,7 @@ const FONTS_FOR: Record<Direction, string[]> = {
   </head>
   <body>
     <a class="skip-link" href="#main">{l.skip}</a>
-    <PrototypeBar direction={direction} />
+    {prototypeBar && <PrototypeBar direction={direction} />}
     <div class="sheet">
       {/* The overview is the prototype's own page, not a report site: the strip above already says
           "prototype" and the title says what it is, so the report header would be a third caption and a
@@ -247,13 +250,13 @@ const FONTS_FOR: Record<Direction, string[]> = {
             <nav class="site-footer__group" aria-labelledby="footer-report">
               <h2 class="site-footer__heading label" id="footer-report" lang={lang}>{l.fromReport}</h2>
               <ul class="site-footer__links site-footer__links--report">
-                {resources.map((r) => <li><a href={r.href}><span>{r.label}<span class="site-footer__out" aria-hidden="true"><Icon name="arrow-inline" /></span></span></a></li>)}
+                {resources.map((r) => <li><a href={r.href} hreflang={r.hreflang}><span>{r.label}<span class="site-footer__out" aria-hidden="true"><Icon name="arrow-inline" /></span></span></a></li>)}
               </ul>
             </nav>
           )}
         </div>
         <p class="site-footer__notice">{t("en").disclaimer}</p>
-        <div class="site-footer__facts">
+        <div class="site-footer__facts" lang="en">
           <p>An independent study by Olga Gulyakevich: one template for IPCC report microsites, built on public IPCC texts. No IPCC or WMO logos are used.</p>
           <p>Statements are quoted from IPCC reports with their codes and source links; charts are redrawn from IPCC data and labelled as such.</p>
           <p>Fonts {isOverview ? "on this site: Source Serif 4, Inter, IBM Plex Sans and Mono, Manrope, Roboto Condensed" : `on this page: ${PAGE_FONTS[direction]}`}, under the SIL Open Font License, served from this site.</p>
@@ -262,12 +265,12 @@ const FONTS_FOR: Record<Direction, string[]> = {
             coral when pressed, the name a link to her GitHub), and the links that lead back into the prototype
             rather than the report. The same in every theme. */}
         <div class="site-footer__author">
-        <p class="site-footer__sign">Designed and built with <button class="hand-heart" type="button" aria-pressed="false" aria-label="love" data-heart><svg viewBox="0 0 120 120" aria-hidden="true" focusable="false"><path d={HEART} /></svg></button> by <a href="https://github.com/OlgaGulyakevich">Olga Gulyakevich</a></p>
+        <p class="site-footer__sign" lang="en">Designed and built with <button class="hand-heart" type="button" aria-pressed="false" aria-label="love" data-heart><svg viewBox="0 0 120 120" aria-hidden="true" focusable="false"><path d={HEART} /></svg></button> by <a href="https://github.com/OlgaGulyakevich">Olga Gulyakevich</a></p>
         <ul class="site-footer__meta">
           {!isOverview && (
-            <li><a href={withBase("/")}><span>Back to the overview<span class="site-footer__out" aria-hidden="true"><Icon name="arrow-inline" /></span></span></a></li>
+            <li lang="en"><a href={withBase("/")}><span>Back to the overview<span class="site-footer__out" aria-hidden="true"><Icon name="arrow-inline" /></span></span></a></li>
           )}
-          <li><a href={kitHref}><span>Components in this theme<span class="site-footer__out" aria-hidden="true"><Icon name="arrow-inline" /></span></span></a></li>
+          <li lang="en"><a href={kitHref}><span>Components in this theme<span class="site-footer__out" aria-hidden="true"><Icon name="arrow-inline" /></span></span></a></li>
           <li lang={lang}><Feedback lang={lang} pageTitle={title} place="footer" /></li>
         </ul>
         </div>

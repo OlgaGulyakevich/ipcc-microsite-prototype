@@ -127,7 +127,6 @@
 .faq__tail { white-space: nowrap; }
 .card__pages { display: none; } /* theme A sets the length in the file's line (themes.css) */
 .link-tail { white-space: nowrap; } /* a row's last word and its arrow: index.astro, lastWordApart */
-.section__aside { font-family: var(--font-text); font-size: var(--small-size); font-weight: 400; letter-spacing: 0; }
 
 /* FAQ: a question per row, the answer opens in place. The question is the target (44 px at least). */
 .faq { display: grid; border-block-end: 1px solid var(--line); }
@@ -203,7 +202,7 @@
 }
 
 .card-grid > li,
-.stat-grid > li { display: grid; } /* the card fills its cell: no gaps under short cards */
+.stat-grid > li { display: grid; grid-template-columns: minmax(0, 1fr); } /* the card fills its cell: no gaps under short cards; one column no wider than the cell, or a card's longest line set its width (a Russian document card ran 66 px past a 320 px phone, 12.12.2026) */
 
 .card {
   position: relative;

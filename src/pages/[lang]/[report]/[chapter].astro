@@ -48,6 +48,7 @@ const next = parts.chapters[0] ?? parts.papers[0];
 ---
 
 <Base
+  prototypeBar={r.direction !== "a"}
   lang={lang}
   title={`${l.chapter} ${c.number}: ${c.title}. ${r.title} (prototype)`}
   description={c.description}
@@ -105,7 +106,7 @@ const next = parts.chapters[0] ?? parts.papers[0];
             </a>
           )}
           <a class="button button--secondary" href={reportHref(lang, c.report)} data-report-home="button">
-            <span data-report-home-label>{l.reportHome}: {r.title}</span>
+            <span data-report-home-label>{l.reportHome}{l.colon}{r.title}</span>
             <Icon name="arrow" />
           </a>
         </p>

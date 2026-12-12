@@ -66,11 +66,11 @@ const ICON = { pdf: "pdf", figures: "figures", slides: "slides" } as const;
     <div>
       <p class="card__line"><span class="label">{fileKind(props.download)}<span class="card__pages"> · {fileLength(props.download)}</span></span><span class="card__state label" aria-hidden="true">{l.markDownload}</span></p>
       <Heading class="card__title">
-        <a class="card__link" href={props.download.href} hreflang={props.download.lang} lang={props.download.lang === props.lang ? undefined : props.download.lang}>
+        <a class="card__link" href={props.download.href} hreflang={props.download.lang}>
           {props.download.title}
         </a>
       </Heading>
-      {props.download.kind === "pdf" && props.download.about && <p class="card__about" lang={props.download.lang === props.lang ? undefined : props.download.lang}>{props.download.about}</p>}
+      {props.download.kind === "pdf" && props.download.about && props.download.lang === props.lang && <p class="card__about">{props.download.about}</p>}
       <p class="card__meta meta">{fileLength(props.download)}</p>
     </div>
     {/* The way on stands where reading the card ends: its foot on the right (theme A). */}
@@ -83,7 +83,7 @@ const ICON = { pdf: "pdf", figures: "figures", slides: "slides" } as const;
     <p class="card__line">
       <span class="card__source">
         <span class="label">SPM {props.code}</span>
-        {props.confidence && <ConfidenceLabel level={props.confidence} />}
+        {props.confidence && <ConfidenceLabel level={props.confidence} lang={props.lang} />}
       </span>
       {props.href && <span class="card__state label" aria-hidden="true">{l.markOpen}</span>}
     </p>
@@ -112,7 +112,7 @@ const ICON = { pdf: "pdf", figures: "figures", slides: "slides" } as const;
     {props.href && (
       <>
         <a class="card__link" href={props.href} hreflang={props.hrefLang}>
-          <span class="visually-hidden">{l.openSection}{props.hrefLang && props.hrefLang !== props.lang && <> · {l.inEnglish}</>}: SPM {props.code}</span>
+          <span class="visually-hidden">{l.openSection}{props.hrefLang && props.hrefLang !== props.lang && <> · {l.inEnglish}</>}{l.colon}SPM {props.code}</span>
         </a>
       </>
     )}

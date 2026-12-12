@@ -3,6 +3,7 @@
   "lang": "fr",
   "code": "A.1.7",
   "text": "Sur l'ensemble du globe, le niveau moyen de la mer s'est élevé de 0,20 m [0,15 à 0,25 m] entre 1901 et 2018. Le rythme moyen de cette élévation était de 1,3 mm/an [0,6 à 2,1 mm/an] entre 1901 et 1971. Il est passé à 1,9 mm/an [0,8–2,9 mm/an] entre 1971 et 2006, puis a encore augmenté pour atteindre 3,7 mm/an [3,2–4,2 mm/an] entre 2006 et 2018 (degré de confiance élevé).",
+  "confidence": "high-confidence",
   "stat": {
     "value": "3,7",
     "unit": "mm/an",

@@ -42,7 +42,7 @@ const top = topLabel ?? l.topOfChapter;
   <div class="reader-pill">
     <button class="reader-pill__section" type="button" popovertarget="chapter-contents" data-press="surface">
       <span class="reader-pill__dot" aria-hidden="true"></span>
-      <span class="visually-hidden">{l.contents}. {l.currentSection}: </span>
+      <span class="visually-hidden">{l.contents}. {l.currentSection}{l.colon}</span>
       <span class="reader-pill__current" data-reader-current>{headings[0]?.text}</span>
     </button>
     {/* A second segment, as Rauno's pill has Settings: back to the top in one press. */}

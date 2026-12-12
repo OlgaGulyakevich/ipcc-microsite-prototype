@@ -2,13 +2,13 @@
 report: wg2
 lang: en
 number: 1
-title: Observed impacts and adaptation
-description: Losses and damages, vulnerability, food and water, health, and adaptation so far. Sample chapter quoting the AR6 Synthesis Report SPM.
+title: Point of Departure and Key Concepts
+description: "Sample content: to show the chapter template, this page quotes the AR6 Synthesis Report SPM. The chapter’s own text is in the Full Report."
 diagram: people
 figures:
   - wg2-sea-level-rate
   - wg2-scenario-warming
-sampleNote: "Sample chapter: every paragraph is quoted from the AR6 Synthesis Report, Summary for Policymakers (2023), with its code. Footnote markers are removed."
+sampleNote: "Sample content. To show the chapter template, every paragraph here is quoted from the AR6 Synthesis Report, Summary for Policymakers (2023), with its code. The chapter’s own text is in the Full Report. Footnote markers are removed."
 pdf:
   kind: pdf
   title: Synthesis Report, Summary for Policymakers

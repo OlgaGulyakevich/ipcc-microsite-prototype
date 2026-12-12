@@ -60,6 +60,11 @@ const pdfDownload = z.object({
   /** One line on what the document is for, from the report's own page, shown where the reader chooses where
       to start. */
   about: z.string().min(20).optional(),
+  /** A translation that holds several English documents in one file: their English titles, so a French or Russian
+      home lists the English files it does not hold, marked as English, and no document twice. */
+  covers: z.array(z.string().min(3)).optional(),
+  /** The button's words on the first screen, when the file is more than the Summary for Policymakers. */
+  shortTitle: z.string().min(3).optional(),
 });
 
 const figuresDownload = z.object({
@@ -84,7 +89,7 @@ export const downloadSchema = z.discriminatedUnion("kind", [pdfDownload, figures
 export type Download = z.infer<typeof downloadSchema>;
 
 /** The tile drawings a part can carry (ChapterSketch.astro). */
-export const SKETCHES = ["decades", "attribution", "scenarios", "airborne", "forcers", "energy", "rain", "sealevel", "regional", "extremes", "risk", "atlas"] as const;
+export const SKETCHES = ["framing", "decades", "attribution", "scenarios", "airborne", "forcers", "energy", "rain", "sealevel", "regional", "extremes", "risk", "atlas"] as const;
 export type SketchKind = (typeof SKETCHES)[number];
 
 export const reportSchema = z.object({
@@ -163,6 +168,10 @@ export const reportSchema = z.object({
         /** Interface text in this language (marked for review by the IPCC translation service), not report text. */
         kicker: z.string().optional(),
         outlineNote: z.string().optional(),
+        /** Names in this language for what exists in English only, by its English title: the report's resources and
+            its English files (their official names where the translation has them, as "Résumé technique"); interface
+            words otherwise, marked for review by the IPCC translation service. */
+        titles: z.record(z.string(), z.string().min(3)).optional(),
         video: z.object({ youtubeId: z.string().regex(/^[\w-]{11}$/), title: z.string() }).optional(),
         downloads: z.array(downloadSchema).default([]),
       }),
@@ -232,6 +241,8 @@ export const chapterSchema = z.object({
   title: z.string().min(3),
   description: z.string().min(50).max(170),
   diagram: z.enum(["temperature", "atmosphere", "water", "city", "people"]),
+  /** Theme A's lead tile: the chapter's own drawing, when the diagram shows another document's figures. */
+  sketch: z.enum(SKETCHES).optional(),
   figures: z.array(z.string()).default([]),
   sampleNote: z.string(),
   pdf: pdfDownload,

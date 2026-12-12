@@ -16,7 +16,7 @@ const l = t(lang);
     <div class="video__poster"><Cover seed={`${seed}-video`} width={1280} height={720} /></div>
     <a class="video__play" href={`https://www.youtube.com/watch?v=${youtubeId}`} data-video-play>
       <span class="video__icon"><Icon name="play" /></span>
-      <span class="visually-hidden">{l.playVideo}: <span lang={videoLang === lang ? undefined : videoLang}>{title}</span></span>
+      <span class="visually-hidden">{l.playVideo}{l.colon}<span lang={videoLang === lang ? undefined : videoLang}>{title}</span></span>
     </a>
   </div>
   <div class="video__text">

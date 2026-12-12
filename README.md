@@ -1,10 +1,30 @@
 # IPCC report microsite prototype
 
-**Unofficial prototype. Not an IPCC product.** A redesign of the IPCC AR6 report pages, one template with a theme per report.
+**Unofficial prototype. Not an IPCC product.** A redesign of the IPCC AR6 report pages: one design system and three themes on it, one per report. Theme A, for Working Group I, is done; themes B and C are in progress.
 
-## Before and after
+## On a phone
 
-The same Working Group I page, one part at a time, each pair at one scale.
+The same Working Group I page, ipcc.ch against the redesign. Most people open it on a phone, where the difference is widest: four places, one screen each.
+
+![The first screen on a phone. ipcc.ch: a world map filling the screen, the Feedback tab over the text, the browser's bar. The redesign: the report's finding, its source, the two ways in](docs/phone-top-2026-12.webp)
+
+**The first screen.** ipcc.ch describes the report under a map, a Feedback tab over the words. The redesign opens with what the report found, the first statement of its Summary for Policymakers word for word, and the two ways in. [On ipcc.ch](https://www.ipcc.ch/report/ar6/wg1/) · [In the redesign](https://olgagulyakevich.github.io/ipcc-microsite-prototype/en/wg1/)
+
+![Documents on a phone. ipcc.ch: two documents fill the screen, each with a blue header, a paragraph and three buttons stacked. The redesign: all three documents, one line each with format, size and pages, and the next section under them](docs/phone-docs-2026-12.webp)
+
+**Documents.** Two documents to a screen, each with three buttons stacked, or all three on one line each, the next section already in view. [On ipcc.ch](https://www.ipcc.ch/report/ar6/wg1/) · [In the redesign](https://olgagulyakevich.github.io/ipcc-microsite-prototype/en/wg1/#h-documents)
+
+![Chapters on a phone. ipcc.ch: a photograph, a sentence and three buttons stacked for each chapter. The redesign: chapter 1 as a card with its drawing and the same sentence, then one row per chapter with a small drawing, its number and title](docs/phone-ch-2026-12.webp)
+
+**Chapters.** The same chapter 1 and its sentence from ipcc.ch. Three buttons stacked under each of the twelve chapters and the Atlas, or one row per chapter that opens as a whole. [On ipcc.ch](https://www.ipcc.ch/report/ar6/wg1/) · [In the redesign](https://olgagulyakevich.github.io/ipcc-microsite-prototype/en/wg1/#h-chapters)
+
+![Annexes on a phone. ipcc.ch: four annexes on a screen, a download button under each. The redesign: all twelve annexes on one screen, as rows with size and pages](docs/phone-annex-2026-12.webp)
+
+**Annexes.** Four files to a screen, a button under each, or all twelve on one screen with their size and pages. [On ipcc.ch](https://www.ipcc.ch/report/ar6/wg1/) · [In the redesign](https://olgagulyakevich.github.io/ipcc-microsite-prototype/en/wg1/#h-annexes)
+
+## On a wide screen
+
+The same page on a laptop, one element at a time, each pair at one scale.
 
 ![The first screen. ipcc.ch: the report's name over a world map in bright colours. The redesign: the report's main finding, its source, a button to all chapters and the Summary for Policymakers, a quiet relief beside them](docs/before-after-hero-2026-12.webp)
 
@@ -20,17 +40,15 @@ The same Working Group I page, one part at a time, each pair at one scale.
 
 ![An annex. ipcc.ch: a tile with the annex's name and a download button. The redesign: one row with the name, the size and the pages](docs/before-after-annex-2026-12.webp)
 
-**An annex.** A tile and a button for each of twelve files, or a row with its size and pages: all twelve fit on one phone screen. [On ipcc.ch](https://www.ipcc.ch/report/ar6/wg1/) · [In the redesign](https://olgagulyakevich.github.io/ipcc-microsite-prototype/en/wg1/#h-annexes)
-
-![A chapter on a phone. ipcc.ch: a photograph, the title, a sentence and three buttons stacked, with the Feedback tab over the text. The redesign: one row with a small drawing, the chapter's number and title, and one arrow](docs/before-after-phone-chapter-2026-12.webp)
-
-**A chapter on a phone.** Three buttons stacked under each of the twelve chapters and the Atlas, or one row with one arrow. [On ipcc.ch](https://www.ipcc.ch/report/ar6/wg1/) · [In the redesign](https://olgagulyakevich.github.io/ipcc-microsite-prototype/en/wg1/#h-chapters)
+**An annex.** A tile and a button for each of twelve files, or a row with its size and pages. [On ipcc.ch](https://www.ipcc.ch/report/ar6/wg1/) · [In the redesign](https://olgagulyakevich.github.io/ipcc-microsite-prototype/en/wg1/#h-annexes)
 
 ## What it redesigns
 
 | Original on ipcc.ch | The redesign | Theme |
 | --- | --- | --- |
 | [AR6 Working Group I](https://www.ipcc.ch/report/ar6/wg1/) | [report](https://olgagulyakevich.github.io/ipcc-microsite-prototype/en/wg1/) · [chapter](https://olgagulyakevich.github.io/ipcc-microsite-prototype/en/wg1/chapter-1/) · [français](https://olgagulyakevich.github.io/ipcc-microsite-prototype/fr/wg1/) · [русский](https://olgagulyakevich.github.io/ipcc-microsite-prototype/ru/wg1/) | A, editorial: a quiet serif sheet, the statement first |
+
+One chapter is built, to show the chapter template: its page quotes section A of the Summary for Policymakers and says so under its title. The other chapters open a page that says where to read them.
 
 ## Where the density went
 
@@ -49,7 +67,7 @@ The template is a kit: a report shows the sections it has. The Working Group I p
 ## Only on the phone
 
 - The menu sits on the right, under the thumb, and opens as a sheet with the languages and the feedback form inside.
-- Chapters become rows: the drawing, the number, the title and one arrow, all on one vertical line with the document rows and the FAQ.
+- Chapters become rows: the drawing, the number and the title. The framed row opens as a whole, so it carries no arrow; the FAQ's plus ends on the column's edge with the cards.
 - The two main actions stand full width, 44 px tall, 48 px below the statement so they read as the way on.
 - Taps answer at once: no grey flash, no 300 ms wait, no hover that sticks after a tap.
 - A chapter shows where you are in a pill at the bottom, with the section’s name.
@@ -60,8 +78,8 @@ Each round named the problems first, then changed them one at a time and measure
 
 - **Arrows beside links.** A 24 px arrow turned 45° left 40% of its box as ink: a speck half a word away. Redrawn to fill its box, then the diagonal itself was dropped, too steep beside the words. Three variants side by side; the straight arrow won.
 - **Header buttons.** Equal padding by the box read uneven by eye, because a chevron’s tip carries almost no ink. Compared 16, 14 and 12 px on the icon’s side; 14 kept.
-- **One right edge.** The hero picture, the header and the chapter cards were measured against each other; the language button stood 32 px past the column. On a phone every arrow and plus now shares one vertical line, checked at 390 and 430 px.
-- **Fewer arrows.** An earlier version put an arrow after every link: 23 at rest on a wide screen. Now the arrow comes where the pointer is, and a phone keeps it on the rows that lead away.
+- **One right edge.** The hero picture, the header and the chapter cards were measured against each other; the language button stood 32 px past the column. On a phone the cards and the FAQ's plus end on one edge, checked at 320, 390 and 430 px.
+- **Fewer arrows.** An earlier version put an arrow after every link: 23 at rest on a wide screen. Now the arrow comes where the pointer is. A phone keeps it only on the file rows that lead away; a framed card opens as a whole and has none.
 - **Document cards.** The page count sat under the description at its size and read as its last sentence. All of a file’s facts now share one quiet line: “PDF · 3.4 MB · 32 pages”.
 - **The statement band.** It ran 24 px wider than the page and its heading stood left of the cards' text. Both put on the column’s lines.
 - **What a test caught.** A layout test found statement codes 2 px apart on cards with and without a confidence pill; an axe run found an empty footer menu with the same name as the chapter contents. Both fixed at the cause.
@@ -72,14 +90,14 @@ Each round named the problems first, then changed them one at a time and measure
 | --- | --- | --- |
 | Built on | Gatsby 4.25.5 (February 2023) | Astro 7, static files for any host |
 | Third-party servers on page open | 13–14: two icon-font CDNs, Google Fonts, YouTube, analytics, a session recorder | 0 |
-| Page weight over the network | 1.9–2.0 MB | 144 KB |
-| JavaScript | 1.4–1.5 MB, most of it the YouTube player, Google Tag Manager and Hotjar | No script file; 7 KB inline |
+| Page weight over the network | 1.9–2.0 MB | 257 KB |
+| JavaScript | 1.4–1.5 MB, most of it the YouTube player, Google Tag Manager and Hotjar | No script file; 17 KB inline |
 | Video | The YouTube player loads on page open | Loads on click, from `youtube-nocookie.com` |
 | Skip link and `<main>` | Neither | Both |
 | Links with no accessible name | 5 | 0, checked by axe on every page |
 | Languages | English only, no `hreflang` | `/en/ /fr/ /ru/` with `hreflang` |
 
-Measured with Playwright on a phone: the first load plus 5 seconds, two runs per page, cache off. AR6 on 7 December 2026, the prototype with `scripts/measure-weight.ts`. The prototype has no analytics; a real build would add one tag, loaded after the page.
+Measured with Playwright on a phone: the first load plus 5 seconds, two runs per page, cache off. AR6 on 7 December 2026, the prototype on 12 December 2026 with `scripts/measure-weight.ts`. The prototype has no analytics; a real build would add one tag, loaded after the page.
 
 ## What the template guarantees
 

@@ -137,7 +137,7 @@ test("video: the poster stays and the frame is busy until the player has loaded"
 // Theme A: the chapter cards' arrow button stands from the keyboard at once (it waits for the pointer otherwise).
 test("chapter cards and the report link work with Tab and Enter", async ({ page }) => {
   await page.goto("/en/wg1/");
-  await page.getByRole("link", { name: "The current state of the climate" }).focus();
+  await page.getByRole("link", { name: "Framing, Context and Methods" }).focus();
   await expect(page.locator(".chapter-list li:has(:focus-visible) .chapter-list__go")).toHaveCSS("opacity", "1");
   await page.keyboard.press("Enter");
   await expect(page).toHaveURL(/\/en\/wg1\/chapter-1\/$/);
@@ -167,7 +167,7 @@ const watchWindow = () => {
 const travelled = (page: import("@playwright/test").Page) => page.evaluate(() => (window as unknown as { __travelled: boolean }).__travelled);
 
 test("tab strip: the window stands over the current tab, and its copy is hidden from assistive tech", async ({ page }) => {
-  await page.goto("/en/wg1/");
+  await page.goto("/en/wg2/");
   await expect(page.locator("html")).toHaveAttribute("data-pill", "");
   const copy = page.locator("#proto-nav-copy");
   await expect(copy).toHaveAttribute("aria-hidden", "true");
@@ -187,17 +187,17 @@ test("tab strip: the window stands over the current tab, and its copy is hidden 
 
 test("tab strip: a mouse click moves the window to the new tab, on a report page too", async ({ page }) => {
   await page.addInitScript(watchWindow);
-  await page.goto("/en/wg1/");
+  await page.goto("/en/wg2/");
   // a report page loads before its first frame: the window used to land there at once (07.12.2026)
-  await page.getByRole("navigation", { name: "Prototype pages" }).getByRole("link", { name: "B · Data first" }).click();
-  await expect(page).toHaveURL(/wg2/);
+  await page.getByRole("navigation", { name: "Prototype pages" }).getByRole("link", { name: "C · Cover first" }).click();
+  await expect(page).toHaveURL(/cities/);
   await page.waitForTimeout(500);
   expect(await travelled(page)).toBe(true);
 });
 
 test("tab strip: a key press puts the window in place at once", async ({ page }) => {
   await page.addInitScript(watchWindow);
-  await page.goto("/en/wg1/");
+  await page.goto("/en/wg2/");
   await page.getByRole("navigation", { name: "Prototype pages" }).getByRole("link", { name: "Components" }).focus();
   await page.keyboard.press("Enter");
   await expect(page).toHaveURL(/ui-kit/);
