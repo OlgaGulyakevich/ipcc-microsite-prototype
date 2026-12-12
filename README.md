@@ -6,7 +6,7 @@
 
 The same Working Group I page, ipcc.ch against the redesign. Most people open it on a phone, where the difference is widest: four places, one screen each.
 
-![The first screen on a phone. ipcc.ch: a world map filling the screen, the Feedback tab over the text, the browser's bar. The redesign: the report's finding, its source, the two ways in](docs/phone-top-2026-12.webp)
+![The first screen on a phone. ipcc.ch: a world map, the report's name and a paragraph about it, the Feedback tab over the text, the Summary for Policymakers below. The redesign: the report's finding, its source, the two ways in](docs/phone-top-2026-12.webp)
 
 **The first screen.** ipcc.ch describes the report under a map, a Feedback tab over the words. The redesign opens with what the report found, the first statement of its Summary for Policymakers word for word, and the two ways in. [On ipcc.ch](https://www.ipcc.ch/report/ar6/wg1/) · [In the redesign](https://olgagulyakevich.github.io/ipcc-microsite-prototype/en/wg1/)
 
