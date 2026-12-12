@@ -375,7 +375,9 @@ a, button, summary, [role="button"] { touch-action: manipulation; }
   .feedback__panel:popover-open .feedback__card > :not(.feedback__thanks) { opacity: 0; }
 }
 .feedback__panel { transition: display 280ms allow-discrete, overlay 280ms allow-discrete; }
-.feedback__panel:not(:popover-open) .feedback__card { clip-path: inset(0 0 calc(100% - var(--from-h, 44px)) calc(100% - var(--from-w, 110px)) round 22px); transition: clip-path 200ms var(--ease-out) 80ms; } /* close: the content goes first, the shape 80 ms after it (Rauno) */
+.feedback__panel:not(:popover-open) .feedback__card { clip-path: inset(0 0 calc(100% - var(--from-h, 44px)) calc(100% - var(--from-w, 110px)) round 22px); opacity: 0; transition: clip-path 200ms var(--ease-out) 80ms, opacity 120ms var(--ease-out) 160ms; } /* close: the content goes first, the shape 80 ms after it (Rauno) */
+/* The shape lands on the button and fades as it lands, so the button shows through: an opaque blank capsule held
+   over the button until display ended read as a blink (Olga; motion-debug zoom, 12.12.2026). */
 .feedback__panel:not(:popover-open) .feedback__card > * { opacity: 0; transition-duration: 100ms; }
 .feedback__panel[data-instant] { transition: none; }
 .feedback__panel[data-instant] .feedback__card,
@@ -383,7 +385,7 @@ a, button, summary, [role="button"] { touch-action: manipulation; }
 @media (prefers-reduced-motion: reduce) {
   .feedback__card { clip-path: none !important; transition: opacity 200ms var(--ease-out); }
   @starting-style { .feedback__panel:popover-open .feedback__card { opacity: 0; } }
-  .feedback__panel:not(:popover-open) .feedback__card { opacity: 0; }
+  .feedback__panel:not(:popover-open) .feedback__card { opacity: 0; transition: opacity 150ms var(--ease-out); }
 }
 /* In the phone's burger: the same form under a row that opens as the languages' row does. */
 .feedback__card--inline { padding: 0 0 var(--space-2); background: transparent; box-shadow: none; clip-path: none; transition: none; }
