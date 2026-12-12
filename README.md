@@ -24,23 +24,11 @@ The same Working Group&nbsp;I page, ipcc.ch against the redesign. Most people op
 
 ## On a wide screen
 
-The same page on a laptop, one element at a time, each pair at one scale.
+The same first screen on a laptop.
 
 ![The first screen. ipcc.ch: the report's name over a world map in bright colours. The redesign: the report's main finding, its source, a button to all chapters and the Summary for Policymakers, a quiet relief beside them](docs/before-after-hero-2026-12.webp)
 
 **The first screen.** A world map and the report's name, or what the report found, with the two ways in under it. [On ipcc.ch](https://www.ipcc.ch/report/ar6/wg1/) · [In the redesign](https://olgagulyakevich.github.io/ipcc-microsite-prototype/en/wg1/)
-
-![A document. ipcc.ch: a blue header and three buttons, Explore, Downloads, Figures. The redesign: one card with the file's format, size and pages on one line, its name and what it holds](docs/before-after-document-2026-12.webp)
-
-**A document.** Three buttons on every document, or one card that opens the PDF, its facts on one line. [On ipcc.ch](https://www.ipcc.ch/report/ar6/wg1/) · [In the redesign](https://olgagulyakevich.github.io/ipcc-microsite-prototype/en/wg1/#h-documents)
-
-![A chapter. ipcc.ch: a photograph of trees at sunset, the chapter's title, a sentence and three buttons. The redesign: a drawing of what the chapter found, temperatures by decade, and its title](docs/before-after-chapter-2026-12.webp)
-
-**A chapter.** A photograph and three buttons, or a drawing of what the chapter found, made from its own figures. The whole card opens it. [On ipcc.ch](https://www.ipcc.ch/report/ar6/wg1/) · [In the redesign](https://olgagulyakevich.github.io/ipcc-microsite-prototype/en/wg1/#h-chapters)
-
-![An annex. ipcc.ch: a tile with the annex's name and a download button. The redesign: one row with the name, the size and the pages](docs/before-after-annex-2026-12.webp)
-
-**An annex.** A tile and a button for each of twelve files, or a row with its size and pages. [On ipcc.ch](https://www.ipcc.ch/report/ar6/wg1/) · [In the redesign](https://olgagulyakevich.github.io/ipcc-microsite-prototype/en/wg1/#h-annexes)
 
 ## Live
 
