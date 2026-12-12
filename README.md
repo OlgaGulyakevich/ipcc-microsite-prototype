@@ -42,77 +42,41 @@ The same page on a laptop, one element at a time, each pair at one scale.
 
 **An annex.** A tile and a button for each of twelve files, or a row with its size and pages. [On ipcc.ch](https://www.ipcc.ch/report/ar6/wg1/) · [In the redesign](https://olgagulyakevich.github.io/ipcc-microsite-prototype/en/wg1/#h-annexes)
 
-## What it redesigns
+## Live
 
-| Original on ipcc.ch | The redesign | Theme |
-| --- | --- | --- |
-| [AR6 Working Group&nbsp;I](https://www.ipcc.ch/report/ar6/wg1/) | [report](https://olgagulyakevich.github.io/ipcc-microsite-prototype/en/wg1/) · [chapter](https://olgagulyakevich.github.io/ipcc-microsite-prototype/en/wg1/chapter-1/) · [français](https://olgagulyakevich.github.io/ipcc-microsite-prototype/fr/wg1/) · [русский](https://olgagulyakevich.github.io/ipcc-microsite-prototype/ru/wg1/) | A, editorial: a quiet serif sheet, the statement first |
+[The report](https://olgagulyakevich.github.io/ipcc-microsite-prototype/en/wg1/) · [Chapter&nbsp;1](https://olgagulyakevich.github.io/ipcc-microsite-prototype/en/wg1/chapter-1/) · [français](https://olgagulyakevich.github.io/ipcc-microsite-prototype/fr/wg1/) · [русский](https://olgagulyakevich.github.io/ipcc-microsite-prototype/ru/wg1/)
 
-One chapter is built, to show the chapter template: its page quotes section A of the Summary for Policymakers and says so under its title. The other chapters open a page that says where to read them.
+Chapter&nbsp;1 is built to show the chapter template. Its text is quoted from the Summary for Policymakers, and the page says so under its title.
 
-## Where the density went
+## Two decisions
 
-The original is not short of content; it shows all of it at once, at one weight. The redesign keeps every way in and decides what comes first.
+**A drawing, not a photograph.** ipcc.ch puts a photograph over each chapter: a glacier says “climate”, not “this chapter”. Each card draws what its chapter found, with figures from the chapter’s own Executive Summary. Lost: the photographs’ colour. The page is quieter for it.
 
-| On ipcc.ch | In the redesign | Why |
-| --- | --- | --- |
-| Three buttons under each of the 13&nbsp;chapters: Explore, Downloads, Figures | One card per chapter, the whole card opens it, with a drawing of what the chapter found and its own figures from the Executive Summary | One target per thing; the picture says what is inside before the click |
-| A photograph over each chapter | The drawings above, in the page’s two blues | A photo of a glacier says “climate”, not “this chapter” |
-| A figure on a gallery page, then on a page of its own | The figure stays in the chapter text; full screen, PNG and SVG, and its numbers open in place. The full gallery is one link in the footer | The reader keeps their place in the text |
-| FAQ, fact sheets, atlas, press and data as boxed buttons in the page | One menu in the header and one list in the footer | The page leads into the report; the rest is one tap away |
-| A Feedback tab fixed over the text on every screen | A button in the header that opens a short form in place; on a phone, a row in the menu | Nothing covers what is being read |
-
-The template is a kit: a report shows the sections it has. The Working Group&nbsp;I page on ipcc.ch has no video; the redesign shows the section because other report pages have one, and it leaves when a report has none.
-
-## Only on the phone
-
-- The menu sits on the right, under the thumb, and opens as a sheet with the languages and the feedback form inside.
-- Chapters become rows: the drawing, the number and the title. The framed row opens as a whole, so it carries no arrow; the FAQ's plus ends on the column's edge with the cards.
-- The two main actions stand full width, 44&nbsp;px tall, 48&nbsp;px below the statement so they read as the way on.
-- Taps answer at once: no grey flash, no 300&nbsp;ms wait, no hover that sticks after a tap.
-- A chapter shows where you are in a pill at the bottom, with the section’s name.
-
-## How it was refined
-
-Each round named the problems first, then changed them one at a time and measured again. Some of the turns:
-
-- **Arrows beside links.** A 24&nbsp;px arrow turned 45° left 40% of its box as ink: a speck half a word away. Redrawn to fill its box, then the diagonal itself was dropped, too steep beside the words. Three variants side by side; the straight arrow won.
-- **Header buttons.** Equal padding by the box read uneven by eye, because a chevron’s tip carries almost no ink. Compared 16, 14 and 12&nbsp;px on the icon’s side; 14 kept.
-- **One right edge.** The hero picture, the header and the chapter cards were measured against each other; the language button stood 32&nbsp;px past the column. On a phone the cards and the FAQ's plus end on one edge, checked at 320, 390 and 430&nbsp;px.
-- **Fewer arrows.** An earlier version put an arrow after every link: 23 at rest on a wide screen. Now the arrow comes where the pointer is. A phone keeps it only on the file rows that lead away; a framed card opens as a whole and has none.
-- **Document cards.** The page count sat under the description at its size and read as its last sentence. All of a file’s facts now share one quiet line: “PDF · 3.4&nbsp;MB · 32&nbsp;pages”.
-- **The statement band.** It ran 24&nbsp;px wider than the page and its heading stood left of the cards' text. Both put on the column’s lines.
-- **What a test caught.** A layout test found statement codes 2&nbsp;px apart on cards with and without a confidence pill; an axe run found an empty footer menu with the same name as the chapter contents. Both fixed at the cause.
+**Twenty-three arrows, then none at rest.** An earlier version put an arrow after every link. Now the arrow comes under the pointer, and on a phone a framed card opens as a whole and carries none. Rejected on the way: a diagonal arrow, too steep beside the words.
 
 ## Measured against the original
 
-| | AR6 Working Group&nbsp;I page | Prototype page |
+| | ipcc.ch | Redesign |
 | --- | --- | --- |
-| Built on | Gatsby&nbsp;4.25.5 (February 2023) | Astro&nbsp;7, static files for any host |
-| Third-party servers on page open | 13–14: two icon-font CDNs, Google Fonts, YouTube, analytics, a session recorder | 0 |
+| Third-party servers on page open | 13–14 | 0 |
 | Page weight over the network | 1.9–2.0&nbsp;MB | 257&nbsp;KB |
-| JavaScript | 1.4–1.5&nbsp;MB, most of it the YouTube player, Google Tag Manager and Hotjar | No script file; 17&nbsp;KB inline |
-| Video | The YouTube player loads on page open | Loads on click, from `youtube-nocookie.com` |
-| Skip link and `<main>` | Neither | Both |
-| Links with no accessible name | 5 | 0, checked by axe on every page |
-| Languages | English only, no `hreflang` | `/en/ /fr/ /ru/` with `hreflang` |
+| Links with no accessible name | 5 | 0 |
+| Languages | English | English, French, Russian |
 
-Measured with Playwright on a phone: the first load plus 5 seconds, two runs per page, cache off. AR6 on 7 December 2026, the prototype on 12 December 2026 with `scripts/measure-weight.ts`. The prototype has no analytics; a real build would add one tag, loaded after the page.
+Playwright on a phone, first load plus 5 seconds, cache off; ipcc.ch on 7 December 2026, the redesign on 12 December 2026.
 
 ## What the template guarantees
 
-- No IPCC or WMO logos; every page carries the line “Unofficial prototype. Not an IPCC product.” and a `noindex` tag.
-- Every page works without JavaScript and from the keyboard: skip link, `<main>`, named links and buttons, visible focus.
-- The build stops on a figure without alt text, a PDF without size and page count, or a French or Russian statement that is not from an official IPCC translation.
-- Statements are quoted verbatim, each with its SPM code and a link to the source PDF. Charts are redrawn from IPCC numbers and labelled as such.
-- Reduced motion softens movement to fades.
+- No IPCC or WMO logos. Every page says “Unofficial prototype. Not an IPCC product.” and is kept out of search.
+- Every page works without JavaScript and from the keyboard.
+- Statements are quoted word for word with their SPM code. The build stops on a figure without alt text, or a French or Russian statement that is not from an official IPCC translation.
 
 ## Run and check
 
-Design and front end, solo, self-initiated · November to December 2026 · Astro&nbsp;7, TypeScript, plain CSS · Playwright and axe on every page
+Design and front end, solo, self-initiated · November to December 2026 · Astro&nbsp;7, TypeScript, plain CSS
 
 ```bash
 npm install
 npm run dev          # local site
-npm run check:full   # types, lint, schema tests, build, Playwright and axe on every page, optikit check
+npm run check:full   # types, lint, tests, build, Playwright and axe on every page
 ```
