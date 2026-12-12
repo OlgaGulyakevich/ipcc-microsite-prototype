@@ -52,7 +52,7 @@ Chapter&nbsp;1 is built to show the chapter template. Its text is quoted from th
 
 **A drawing, not a photograph.** ipcc.ch puts a photograph over each chapter: a glacier says “climate”, not “this chapter”. Each card draws what its chapter found, with figures from the chapter’s own Executive Summary. Lost: the photographs’ colour. The page is quieter for it.
 
-**Three buttons, then one card.** ipcc.ch puts Explore, Downloads and Figures under each of the twelve chapters and the Atlas: 39 buttons before a word of any chapter is read. Here the whole card opens its chapter, and the files and figures wait inside it. Lost: one tap from the home page straight to a chapter's PDF.
+**Sixty blue buttons, then one way in.** ipcc.ch sets more than 60 buttons in one blue at one size: Explore, Downloads and Figures under every document and chapter, Download under every annex. Nothing says which one is the way in. Here one dark button leads to the chapters and one quiet button to the Summary for Policymakers; a document or a chapter is a card that opens as a whole; an annex is a row with its size. Lost: one tap from the home page straight to a chapter's PDF.
 
 ## Measured against the original
 
